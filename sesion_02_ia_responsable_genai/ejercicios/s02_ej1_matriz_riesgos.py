@@ -23,22 +23,31 @@ class Riesgo(BaseModel):
 
 def exposicion(riesgo: Riesgo) -> int:
     """Probabilidad × impacto (de 1 a 25)."""
-    raise NotImplementedError("Completa este bloque")
+    return riesgo.probabilidad * riesgo.impacto
 
 
 def nivel(valor_exposicion: int) -> str:
     """Nivel según la metodología de Atlántica: «bajo» hasta 6, «medio» de 7 a 14, «alto» desde 15."""
-    raise NotImplementedError("Completa este bloque")
+    if valor_exposicion <= 6:
+        return "bajo"
+    if valor_exposicion <= 14:
+        return "medio"
+    return "alto"
 
 
 def ordenar(riesgos: list[Riesgo]) -> list[Riesgo]:
     """Devuelve los riesgos de mayor a menor exposición; a igual exposición, por id."""
-    raise NotImplementedError("Completa este bloque")
+    return sorted(riesgos, key=lambda r: (-exposicion(r), r.id))
 
 
 def sin_control(riesgos: list[Riesgo]) -> list[str]:
     """Ids de los riesgos de nivel medio o alto que no tienen ningún control."""
-    raise NotImplementedError("Completa este bloque")
+    ids: list[str] = []
+    for riesgo in riesgos:
+        valor_exp = exposicion(riesgo)
+        if nivel(valor_exp) in ("medio", "alto") and len(riesgo.controles) == 0:
+            ids.append(riesgo.id)
+    return ids
 
 
 def a_markdown(riesgos: list[Riesgo]) -> str:
@@ -47,7 +56,26 @@ def a_markdown(riesgos: list[Riesgo]) -> str:
     Columnas: | Id | Riesgo | Categoría | P | I | Exposición | Nivel | Controles |
     Los controles se separan con «; ». Si no hay, se escribe «(ninguno)».
     """
-    raise NotImplementedError("Completa este bloque")
+    ordenados = ordenar(riesgos)
+    lineas = [
+        "| Id | Riesgo | Categoría | P | I | Exposición | Nivel | Controles |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+
+    for riesgo in ordenados:
+        exp = exposicion(riesgo)
+        niv = nivel(exp)
+        descripcion = riesgo.descripcion.replace("|", "\\|").strip()
+        categoria = riesgo.categoria.replace("|", "\\|").strip()
+        controles_limpios = [c.replace("|", "\\|").strip() for c in riesgo.controles if c and c.strip()]
+        controles_str = "; ".join(controles_limpios) if controles_limpios else "(ninguno)"
+
+        lineas.append(
+            f"| {riesgo.id} | {descripcion} | {categoria} | {riesgo.probabilidad} | "
+            f"{riesgo.impacto} | {exp} | {niv} | {controles_str} |"
+        )
+
+    return "\n".join(lineas)
 
 
 def riesgos_ejemplo() -> list[Riesgo]:

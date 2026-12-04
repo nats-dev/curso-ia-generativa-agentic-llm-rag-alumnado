@@ -26,20 +26,80 @@ def ejecutar_en_modelo(pregunta: str, modelo: str) -> dict:
 
     Usa ``llm.chat(..., modelo=modelo, temperatura=0)`` y lee las métricas de ``llm.ultima_llamada``.
     """
-    raise NotImplementedError("Completa este bloque")
+    mensajes = [{"role": "user", "content": pregunta}]
+    respuesta = llm.chat(mensajes, modelo=modelo, temperatura=0)
+
+    info = getattr(llm, "ultima_llamada", None)
+
+    def _leer(claves: tuple[str, ...], defecto: float | int) -> float | int:
+        if info is None:
+            return defecto
+        if isinstance(info, dict):
+            for k in claves:
+                if k in info and info[k] is not None:
+                    return info[k]
+        for k in claves:
+            val = getattr(info, k, None)
+            if val is not None:
+                return val
+        return defecto
+
+    segundos = float(_leer(("segundos", "duracion", "tiempo", "elapsed"), 0.0) or 0.0)
+    tokens_salida = int(_leer(("tokens_salida", "tokens", "eval_count", "output_tokens"), 0) or 0)
+    tps = round(tokens_salida / segundos, 1) if segundos > 0 else 0.0
+
+    return {
+        "modelo": modelo,
+        "respuesta": respuesta,
+        "segundos": segundos,
+        "tokens_salida": tokens_salida,
+        "tokens_por_segundo": tps,
+    }
 
 
 def comparar_modelos(pregunta: str, modelos: list[str]) -> list[dict]:
     """Ejecuta la pregunta en cada modelo. Si un modelo falla, su ``respuesta`` empieza por ``ERROR:``
     y los números valen 0 (la comparación continúa con los demás)."""
-    raise NotImplementedError("Completa este bloque")
+    resultados: list[dict] = []
+    for modelo in modelos:
+        try:
+            resultados.append(ejecutar_en_modelo(pregunta, modelo))
+        except Exception as exc:
+            resultados.append(
+                {
+                    "modelo": modelo,
+                    "respuesta": f"ERROR: {exc}",
+                    "segundos": 0,
+                    "tokens_salida": 0,
+                    "tokens_por_segundo": 0,
+                }
+            )
+    return resultados
 
 
 def tabla_markdown(resultados: list[dict], ancho: int = 60) -> str:
     """Tabla: | Modelo | Segundos | Tokens | Tokens/s | Respuesta |
     Segundos con 1 decimal. La respuesta se recorta a ``ancho`` caracteres, sin saltos de línea
     (sustituidos por espacios) y añadiendo «…» si se ha recortado."""
-    raise NotImplementedError("Completa este bloque")
+    lineas = [
+        "| Modelo | Segundos | Tokens | Tokens/s | Respuesta |",
+        "| --- | --- | --- | --- | --- |",
+    ]
+
+    for fila in resultados:
+        modelo = str(fila.get("modelo", "")).replace("|", "\\|")
+        segundos = f"{float(fila.get('segundos', 0.0)):.1f}"
+        tokens = fila.get("tokens_salida", 0)
+        tps = f"{float(fila.get('tokens_por_segundo', 0.0)):.1f}"
+
+        texto = " ".join(str(fila.get("respuesta", "")).splitlines()).strip()
+        if len(texto) > ancho:
+            texto = texto[:ancho] + "…"
+        texto = texto.replace("|", "\\|")
+
+        lineas.append(f"| {modelo} | {segundos} | {tokens} | {tps} | {texto} |")
+
+    return "\n".join(lineas)
 
 
 if __name__ == "__main__":
