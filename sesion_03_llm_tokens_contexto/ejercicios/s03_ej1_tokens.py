@@ -13,22 +13,29 @@ def _codificador(nombre: str = CODIFICACION):
 
 def contar_tokens(texto: str, codificacion: str = CODIFICACION) -> int:
     """Número de tokens del texto con la codificación indicada."""
-    raise NotImplementedError("Completa este bloque")
+    enc = _codificador(codificacion)
+    return len(enc.encode(texto))
 
 
 def trozos(texto: str, codificacion: str = CODIFICACION) -> list[str]:
     """Lista de tokens como texto (cada id decodificado por separado)."""
-    raise NotImplementedError("Completa este bloque")
+    enc = _codificador(codificacion)
+    return [enc.decode([token_id]) for token_id in enc.encode(texto)]
 
 
 def tokens_por_palabra(texto: str) -> float:
     """Tokens divididos entre palabras (separadas por espacios), con 2 decimales. 0.0 si no hay palabras."""
-    raise NotImplementedError("Completa este bloque")
+    palabras = texto.split()
+    if not palabras:
+        return 0.0
+    total_tokens = contar_tokens(texto)
+    return round(total_tokens / len(palabras), 2)
 
 
 def estimar_coste(tokens_entrada: int, tokens_salida: int, precio_entrada: float, precio_salida: float) -> float:
     """Coste en euros con precios por millón de tokens, redondeado a 4 decimales."""
-    raise NotImplementedError("Completa este bloque")
+    coste = (tokens_entrada / 1_000_000) * precio_entrada + (tokens_salida / 1_000_000) * precio_salida
+    return round(coste, 4)
 
 
 def coste_mensual(peticiones_dia: int, tokens_entrada: int, tokens_salida: int,
@@ -36,12 +43,25 @@ def coste_mensual(peticiones_dia: int, tokens_entrada: int, tokens_salida: int,
     """Coste de un mes de uso (por defecto 22 días laborables), redondeado a 2 decimales.
 
     Redondea solo el resultado final: usar el coste por petición ya redondeado a 4 decimales acumula error."""
-    raise NotImplementedError("Completa este bloque")
+    total_peticiones = peticiones_dia * dias
+    coste_por_peticion = (tokens_entrada / 1_000_000) * precio_entrada + (tokens_salida / 1_000_000) * precio_salida
+    return round(coste_por_peticion * total_peticiones, 2)
 
 
 def comparar_textos(textos: dict[str, str]) -> list[dict]:
     """Para cada texto devuelve ``{"nombre", "palabras", "tokens", "tokens_por_palabra"}``, en el mismo orden."""
-    raise NotImplementedError("Completa este bloque")
+    resultado: list[dict] = []
+    for nombre, texto in textos.items():
+        palabras = len(texto.split())
+        num_tokens = contar_tokens(texto)
+        ratio = round(num_tokens / palabras, 2) if palabras > 0 else 0.0
+        resultado.append({
+            "nombre": nombre,
+            "palabras": palabras,
+            "tokens": num_tokens,
+            "tokens_por_palabra": ratio,
+        })
+    return resultado
 
 
 if __name__ == "__main__":
