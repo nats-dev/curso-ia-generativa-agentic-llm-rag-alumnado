@@ -9,6 +9,7 @@ pregunta por él. Variando la longitud del pajar, la posición de la aguja y
 
 from __future__ import annotations
 
+import re
 import sys
 import time
 from pathlib import Path
@@ -38,12 +39,21 @@ def construir_pajar(n_frases: int, aguja: str, posicion: float) -> str:
     La aguja se inserta antes de la frase de índice ``round(posicion * n_frases)``.
     Las frases se separan con un espacio. Lanza ``ValueError`` si ``posicion`` no está entre 0 y 1.
     """
-    raise NotImplementedError("Completa este bloque")
+    if not 0 <= posicion <= 1:
+        raise ValueError("posicion debe estar entre 0 y 1")
+    if n_frases < 0:
+        raise ValueError("n_frases no puede ser negativo")
+
+    frases = [FRASES[indice % len(FRASES)] for indice in range(n_frases)]
+    indice_aguja = round(posicion * n_frases)
+    frases.insert(indice_aguja, aguja)
+    return " ".join(frases)
 
 
 def encontrada(respuesta: str, valor: str = VALOR) -> bool:
     """True si el valor aparece en la respuesta (ignorando espacios y puntos de miles)."""
-    raise NotImplementedError("Completa este bloque")
+    normalizar = lambda texto: re.sub(r"[\s.]", "", texto)
+    return normalizar(valor) in normalizar(respuesta)
 
 
 def prueba(n_frases: int, posicion: float, num_ctx: int, modelo: str | None = None) -> dict:
@@ -60,7 +70,19 @@ def prueba(n_frases: int, posicion: float, num_ctx: int, modelo: str | None = No
 
 def tabla(resultados: list[dict]) -> str:
     """Tabla Markdown: | Frases | Posición | num_ctx | Tokens | ¿Encontrada? | Segundos |  («sí»/«no»)."""
-    raise NotImplementedError("Completa este bloque")
+    filas = [
+        "| Frases | Posición | num_ctx | Tokens | ¿Encontrada? | Segundos |",
+        "|---:|---:|---:|---:|---|---:|",
+    ]
+    for resultado in resultados:
+        tokens = resultado.get("tokens_entrada")
+        tokens_texto = str(tokens) if tokens is not None else "—"
+        encontrada_texto = "sí" if resultado["encontrada"] else "no"
+        filas.append(
+            f"| {resultado['frases']} | {resultado['posicion']} | {resultado['num_ctx']} | "
+            f"{tokens_texto} | {encontrada_texto} | {resultado['segundos']:.1f} |"
+        )
+    return "\n".join(filas)
 
 
 if __name__ == "__main__":

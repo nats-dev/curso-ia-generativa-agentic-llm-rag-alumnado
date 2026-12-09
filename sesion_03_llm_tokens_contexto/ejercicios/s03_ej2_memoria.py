@@ -10,13 +10,15 @@ BITS_FORMATO = {"F16": 16.0, "Q8_0": 8.5, "Q6_K": 6.6, "Q5_K_M": 5.7, "Q4_K_M": 
 
 def memoria_pesos_gb(miles_de_millones: float, bits: float) -> float:
     """Memoria de los pesos en GiB: parámetros × bits / 8. Redondeada a 2 decimales."""
-    raise NotImplementedError("Completa este bloque")
+    bytes_pesos = miles_de_millones * 1_000_000_000 * bits / 8
+    return round(bytes_pesos / GIB, 2)
 
 
 def memoria_kv_gb(capas: int, cabezas_kv: int, dim_cabeza: int, contexto: int, bytes_por_valor: int = 2) -> float:
     """Memoria de la caché KV en GiB: 2 (claves y valores) × capas × cabezas_kv × dim_cabeza × contexto × bytes.
     Redondeada a 2 decimales."""
-    raise NotImplementedError("Completa este bloque")
+    bytes_cache = 2 * capas * cabezas_kv * dim_cabeza * contexto * bytes_por_valor
+    return round(bytes_cache / GIB, 2)
 
 
 def memoria_total_gb(miles_de_millones: float, formato: str, capas: int, cabezas_kv: int, dim_cabeza: int,
@@ -25,18 +27,33 @@ def memoria_total_gb(miles_de_millones: float, formato: str, capas: int, cabezas
 
     Lanza ``ValueError`` si el formato no está en ``BITS_FORMATO``.
     """
-    raise NotImplementedError("Completa este bloque")
+    if formato not in BITS_FORMATO:
+        raise ValueError(f"Formato de cuantización no reconocido: {formato}")
+
+    pesos = miles_de_millones * 1_000_000_000 * BITS_FORMATO[formato] / 8 / GIB
+    cache_kv = 2 * capas * cabezas_kv * dim_cabeza * contexto * 2 / GIB
+    return round((pesos + cache_kv) * (1 + margen), 2)
 
 
 def cabe(memoria_necesaria_gb: float, ram_gb: float = 16, reservada_gb: float = 7) -> bool:
     """True si el modelo cabe en la RAM libre (RAM total menos lo que usan sistema, IDE y navegador)."""
-    raise NotImplementedError("Completa este bloque")
+    return memoria_necesaria_gb <= ram_gb - reservada_gb
 
 
 def contexto_maximo(miles_de_millones: float, formato: str, capas: int, cabezas_kv: int, dim_cabeza: int,
                     ram_gb: float = 16, reservada_gb: float = 7) -> int:
     """Mayor contexto, en múltiplos de 1.024 tokens, que cabe en la memoria libre. 0 si ni siquiera caben los pesos."""
-    raise NotImplementedError("Completa este bloque")
+    if formato not in BITS_FORMATO:
+        raise ValueError(f"Formato de cuantización no reconocido: {formato}")
+
+    contexto = 0
+    while cabe(
+        memoria_total_gb(miles_de_millones, formato, capas, cabezas_kv, dim_cabeza, contexto),
+        ram_gb=ram_gb,
+        reservada_gb=reservada_gb,
+    ):
+        contexto += 1024
+    return max(0, contexto - 1024)
 
 
 if __name__ == "__main__":
