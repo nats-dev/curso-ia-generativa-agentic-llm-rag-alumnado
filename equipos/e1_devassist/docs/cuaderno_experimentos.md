@@ -6,7 +6,7 @@ Práctica 3 (sesión 3). Equipo 1 · DevAssist.
 
 **Documentos de DevAssist:** `datos/atlantica/documentos/04_guia_estilo_python.md`, `datos/atlantica/documentos/05_arquitectura_referencia.md` y `datos/atlantica/codigo/tarifas/calculo.py`.
 
-**Código:** ejercicios `sesion_03_llm_tokens_contexto/ejercicios/s03_ej*.py`. `pytest sesion_03_llm_tokens_contexto` da 22 pruebas en verde.
+**Código:** ejercicios `sesion_03_llm_tokens_contexto/ejercicios/s03_ej*.py`. `pytest sesion_03_llm_tokens_contexto` da 22 pruebas en verde. Scripts de medida: los propios ejercicios ejecutados como programa y, para los documentos del reto, variantes que usan sus funciones.
 
 ---
 
@@ -69,32 +69,97 @@ Coste estimado por petición: unos 2.250 tokens de entrada (documentos más preg
 ## Experimento 3. La aguja en el pajar
 
 - **Hipótesis:** cuando el texto supera `num_ctx`, Ollama trunca el principio del prompt. Una aguja al principio se pierde y una al final se encuentra. Con `num_ctx` suficiente se encuentra en cualquier posición, y la latencia crece con el número de tokens procesados.
-- **Método:**
-  - Ejecutamos `s03_ej3_aguja.py` con 50 y 400 frases, en las posiciones 0, 0,5 y 1, y con `num_ctx` 2048 y 8192, a temperatura 0.
-  - Repetimos la prueba con nuestros documentos reales como pajar: primero guía + arquitectura + `calculo.py`, después los mismos documentos más otros seis del corpus. La aguja se inserta entre párrafos.
-- **Resultados:** *pendientes. La ejecución sigue en curso en CPU y las tablas se añadirán en el siguiente commit.*
-- **Conclusión:** *pendiente de los datos.*
+- **Método:** a temperatura 0 y con `num_predict` 20, preguntamos por un código escondido (la aguja, «7342») en tres posiciones: principio (0), medio (0,5) y final (1), con `num_ctx` 2048 y 8192. Una repetición por combinación, ya que a temperatura 0 la respuesta es estable.
+  - **3a:** `s03_ej3_aguja.py` con 50 y 400 frases de relleno.
+  - **3b:** como pajar, nuestros documentos reales. Primero guía + arquitectura + `calculo.py`, y después esos tres más otros seis documentos del corpus (9 en total). La aguja va entre párrafos.
+- **Resultados 3a (frases de relleno):**
+
+| Frases | Posición | num_ctx | Tokens procesados | ¿Encontrada? | Segundos |
+| --- | --- | --- | --- | --- | --- |
+| 50 | 0 | 2048 | 992 | sí | 29,2 |
+| 50 | 0 | 8192 | 992 | sí | 30,3 |
+| 50 | 0,5 | 2048 | 992 | sí | 31,2 |
+| 50 | 0,5 | 8192 | 992 | sí | 30,7 |
+| 50 | 1 | 2048 | 992 | sí | 30,1 |
+| 50 | 1 | 8192 | 992 | sí | 28,5 |
+| 400 | 0 | 2048 | 1.026 | **no** (responde «1234») | 31,1 |
+| 400 | 0 | 8192 | 7.423 | sí | 275,9 |
+| 400 | 0,5 | 2048 | 1.026 | **no** (responde «1234») | 27,6 |
+| 400 | 0,5 | 8192 | 7.423 | sí | 275,9 |
+| 400 | 1 | 2048 | 1.026 | sí | 29,7 |
+| 400 | 1 | 8192 | 7.423 | sí | 270,6 |
+
+- **Resultados 3b (documentos de DevAssist):**
+
+| Pajar | Posición | num_ctx | Tokens procesados | ¿Encontrada? | Segundos |
+| --- | --- | --- | --- | --- | --- |
+| Guía + arquitectura + `calculo.py` | 0 | 2048 | 2.004 | sí | 67,4 |
+| Guía + arquitectura + `calculo.py` | 0 | 8192 | 2.004 | sí | 72,7 |
+| Guía + arquitectura + `calculo.py` | 0,5 | 2048 | 2.004 | sí | 67,8 |
+| Guía + arquitectura + `calculo.py` | 0,5 | 8192 | 2.004 | sí | 68,6 |
+| Guía + arquitectura + `calculo.py` | 1 | 2048 | 2.004 | sí | 69,2 |
+| Guía + arquitectura + `calculo.py` | 1 | 8192 | 2.004 | sí | 68,9 |
+| 9 documentos | 0 | 2048 | 1.026 | **no** (responde «123456») | 35,7 |
+| 9 documentos | 0 | 8192 | 6.674 | sí | 262,8 |
+| 9 documentos | 0,5 | 2048 | 1.026 | **no** (responde «123456») | 34,3 |
+| 9 documentos | 0,5 | 8192 | 6.674 | sí | 258,2 |
+| 9 documentos | 1 | 2048 | 1.026 | sí | 34,4 |
+| 9 documentos | 1 | 8192 | 6.674 | sí | 268,5 |
+
+- **Conclusión:**
+  - **Qué se pierde al superar `num_ctx`.** Cuando el texto no cabe, Ollama solo procesa unos 1.026 tokens, la mitad del contexto, y conserva el final del prompt (donde está la pregunta). Lo que se pierde es el principio. Por eso la aguja se pierde al principio y en el medio, y sobrevive al final.
+  - **No avisa.** Ni Ollama ni el modelo indican que han recortado el texto. Además, el modelo no se abstiene: **inventa un código** («1234», «123456»). Es la alucinación por contexto truncado que vimos en la sesión 4.
+  - **La posición no influye si el texto cabe.** Con 8192, granite encuentra la aguja en las 12 pruebas en que el texto cabe (6 de 3a y 6 de 3b), en cualquier posición. Con estas longitudes no observamos el efecto «perdido en el medio».
+  - **Coste del contexto largo.** Pasar de unos 1.000 a unos 7.400 tokens multiplica la latencia por 9 (de 30 a 276 s). El tiempo lo domina el procesado del prompt en CPU.
+  - **Nuestros tres documentos caben en 2048 por muy poco** (2.004 tokens). Con una pregunta algo más larga, o con el prompt de sistema, ya se truncarían.
+  - **Contraste con la medición del equipo.** En la medición previa (`experimentos_resultados.json`, con 2048 y 4096) se perdió la aguja con 2048 y se encontró con 4096, lo que es coherente con estos resultados.
 
 ## Experimento 4. Diversidad de respuestas con tres temperaturas
 
-- **Hipótesis:** con temperatura 0 todas las respuestas son iguales (diversidad 0,2 con n = 5). Con 1,5 son casi todas distintas. En preguntas con una sola respuesta correcta, como la longitud de línea de la guía, la diversidad sube menos que en tareas creativas.
-- **Método:** usamos `experimento_temperatura` con n = 5 y temperaturas 0, 0,7 y 1,5 sobre tres prompts: el del enunciado (nombre de un asistente), una duda de la guía y la propuesta del nombre de un test de pytest.
-- **Resultados:** *pendientes.*
-- **Conclusión:** *pendiente de los datos.*
+- **Hipótesis:** con temperatura 0 todas las respuestas son iguales (diversidad 0,2 con n = 5). Con 1,5 son casi todas distintas. En preguntas con una sola respuesta correcta la diversidad sube menos que en tareas creativas.
+- **Método:** usamos `experimento_temperatura` con n = 5, `max_tokens` 30 y temperaturas 0, 0,7 y 1,5, sin documentos en el contexto, sobre tres prompts:
+  1. El nombre de un asistente logístico (el del enunciado).
+  2. Una duda de la guía: «¿Qué longitud de línea usa black?». La respuesta correcta es 100.
+  3. El nombre de un test de pytest que compruebe que `calcular_tarifa` rechaza un peso negativo.
+
+  Diversidad = respuestas distintas / 5.
+- **Resultados:**
+
+| Prompt | t = 0 | t = 0,7 | t = 1,5 | Ejemplos con t = 1,5 |
+| --- | --- | --- | --- | --- |
+| Nombre de asistente | 0,4 | 0,4 | 0,8 | LogiMax, LogiMax, LogisMaster |
+| Duda de la guía (sin contexto) | 0,4 | 1,0 | 1,0 | 40, 40, 4 |
+| Nombre de un test | 0,2 | 0,4 | 0,8 | `test_calcular_tarifa_rechaza_peso_negativo`, `test_calcular_tarifa_peso_negativo` |
+
+- **Conclusión:**
+  - **La temperatura aumenta la variedad** en los tres prompts, de 0,2–0,4 a 0,8–1,0.
+  - **Temperatura 0 no garantiza la misma respuesta.** En dos prompts obtuvimos 2 respuestas distintas de 5. En CPU y con la API compatible con OpenAI hay pequeñas variaciones numéricas. Para reproducibilidad estricta habrá que fijar también la semilla (`seed`).
+  - **La hipótesis falló en la duda de la guía.** Sin la guía en el contexto, el modelo no sabe la respuesta y cada muestra inventa una cifra distinta («40», «4»; la correcta es 100). Por eso la diversidad sale máxima. Una diversidad alta en una pregunta factual es **una señal de que el modelo no sabe**, no de creatividad. Es otro argumento para usar RAG.
+  - **Generar nombres de tests:** con 0,7 las variantes son razonables y todas válidas, así que es útil para proponer varias opciones.
 
 ## Experimento 5. Velocidad del portátil frente al servidor compartido
 
 - **Hipótesis:** sin GPU, el portátil genera entre 5 y 15 tokens/s con granite4:micro. El servidor del curso es al menos 3 veces más rápido con un modelo mayor.
-- **Método:** usamos `benchmark` con tres repeticiones más una llamada de calentamiento y un prompt de 150 palabras.
-- **Resultados:** *pendientes. Para medir el servidor falta añadir `SERVIDOR_CURSO_URL`, `SERVIDOR_CURSO_CLAVE` y `SERVIDOR_CURSO_MODELO` al `.env`.*
-- **Conclusión:** *pendiente de los datos.*
+- **Método:** usamos `benchmark` con tres repeticiones más una llamada de calentamiento, `max_tokens` 200, temperatura 0 y el prompt «Explica en 150 palabras qué es la gestión de almacenes».
+- **Resultados:**
+
+| Motor | Modelo | Media (tokens/s) | Mínimo | Máximo |
+| --- | --- | --- | --- | --- |
+| Portátil (Ryzen 5 5500U, solo CPU) | granite4:micro | 11,8 | 11,0 | 12,6 |
+| Servidor del curso | — | *sin medir: no tenemos `SERVIDOR_CURSO_URL`* | | |
+
+- **Conclusión:**
+  - **El portátil cumple la hipótesis** (11,8 tokens/s): una respuesta de 200 tokens tarda unos 17 s, más el procesado del prompt. Con 2.000 tokens de documentos son otros ~70 s (experimento 3b). Es aceptable para pruebas, pero lento para revisar código de forma interactiva.
+  - **Diferencia con la comparativa de la sesión 2.** En la Práctica 2 se midieron 24,9 tokens/s con el mismo modelo, en otro portátil y con respuestas más cortas. La velocidad depende mucho del equipo: hay que medir en el portátil de la demo.
+  - **Pendiente:** medir el servidor cuando el docente facilite la URL y la clave del equipo, y añadir aquí la fila.
 
 ---
 
-## Decisiones para el asistente (provisionales)
+## Decisiones para el asistente
 
-1. **Modelo por defecto:** `granite4:micro` en local. Cabe de sobra (menos de 3 GB con 8K) y su tokenizador coincide con `cl100k`, lo que facilita estimar los tokens.
-2. **`num_ctx`: 8192.** Guía, arquitectura y un fichero de código suman unos 1.950 tokens, sin contar la pregunta, el prompt de sistema ni la respuesta. Con 2048 ya no caben. Con 8K queda margen para revisar un fichero mediano sin superar los 3 GB de RAM.
-3. **Temperatura:** 0 para responder dudas de la guía y para la revisión de código, que debe ser reproducible. Entre 0,5 y 0,7 solo para proponer nombres o casos de prueba. Se confirmará con el experimento 4.
-4. **Local frente a servidor:** el código y los documentos internos se procesan en local por su clasificación. El servidor queda para evaluaciones por lotes y para comparar con un modelo mayor, una vez medido en el experimento 5.
-5. **¿Contexto o RAG?** Los tres documentos de DevAssist caben hoy en el contexto, pero el asistente tiene que crecer al resto del repositorio de Faro y a más guías, y eso no cabe en 8K. Además, el código es lo que más tokens consume. Por eso **necesitamos RAG**, también para citar la sección exacta de la guía.
+1. **Modelo por defecto:** `granite4:micro` en local. Ocupa menos de 3 GB con 8K de contexto (exp. 2), encontró la aguja en todas las pruebas en que el texto cabía (exp. 3) y su tokenizador coincide con `cl100k`, lo que permite estimar los tokens sin llamar al modelo (exp. 1).
+2. **`num_ctx`: 8192.** Nuestros tres documentos ya ocupan 2.004 tokens, al límite de 2048. Si se superan, el modelo pierde el principio del texto sin avisar e inventa la respuesta (exp. 3). 8192 deja sitio para prompt de sistema, fragmentos recuperados, el fichero que se revisa y la respuesta, por menos de 3 GB.
+3. **Comprobar el tamaño antes de llamar al modelo:** contar los tokens del prompt y, si superan `num_ctx`, recortar los fragmentos menos relevantes o avisar. No hay que dejar que Ollama trunque en silencio.
+4. **Temperatura:** 0 para dudas de la guía y revisión de código, con `seed` fija para que sea reproducible. 0,7 solo para proponer nombres o variantes de casos de prueba (exp. 4).
+5. **Local frente a servidor:** el código y los documentos internos se procesan en local por su clasificación (Práctica 2). A 11,8 tokens/s y con ~30 s por cada 1.000 tokens de prompt, el portátil sirve para el desarrollo y la demo, pero no para evaluar 30 casos o más de forma repetida. Si el servidor resulta más rápido, las evaluaciones por lotes con datos sintéticos irán allí.
+6. **Hace falta RAG.** Meter todo el corpus en el contexto no es viable: 9 documentos ya son 6.674 tokens y tardan unos 4,5 minutos por pregunta en CPU (exp. 3b). Sin la guía en el contexto, el modelo inventa (exp. 4). Recuperaremos solo los fragmentos relevantes (3–5 trozos, menos de 2.000 tokens) y citaremos la sección de la guía.
