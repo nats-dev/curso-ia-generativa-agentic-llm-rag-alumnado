@@ -29,17 +29,57 @@ class PlantillaPrompt:
         («1. …», «2. …») y las restricciones van como viñetas («- …»). Las secciones se
         separan con una línea en blanco.
         """
-        raise NotImplementedError("Completa este bloque")
+        secciones = []
+
+        if self.rol:
+            secciones.append(f"# Rol\n{self.rol}")
+        if self.objetivo:
+            secciones.append(f"# Objetivo\n{self.objetivo}")
+        if self.contexto:
+            secciones.append(f"# Contexto\n{self.contexto}")
+        if self.instrucciones:
+            instrucciones = "\n".join(
+                f"{indice}. {instruccion}"
+                for indice, instruccion in enumerate(self.instrucciones, start=1)
+            )
+            secciones.append(f"# Instrucciones\n{instrucciones}")
+        if self.formato:
+            secciones.append(f"# Formato de salida\n{self.formato}")
+        if self.restricciones:
+            restricciones = "\n".join(f"- {restriccion}" for restriccion in self.restricciones)
+            secciones.append(f"# Restricciones\n{restricciones}")
+
+        return "\n\n".join(secciones)
 
     def mensajes(self, entrada: str) -> list[dict[str, Any]]:
         """Lista de mensajes: el de sistema, después un par ``user``/``assistant`` por ejemplo y,
         al final, la entrada del usuario envuelta en ``<entrada>`` y ``</entrada>`` (en líneas propias)."""
-        raise NotImplementedError("Completa este bloque")
+        mensajes: list[dict[str, Any]] = [
+            {"role": "system", "content": self.sistema()}
+        ]
+
+        for pregunta, respuesta in self.ejemplos:
+            mensajes.append({"role": "user", "content": pregunta})
+            mensajes.append({"role": "assistant", "content": respuesta})
+
+        mensajes.append({
+            "role": "user",
+            "content": f"<entrada>\n{entrada}\n</entrada>",
+        })
+        return mensajes
 
     def huella(self) -> str:
         """Primeros 8 caracteres del SHA-256 del mensaje de sistema más los ejemplos.
         Sirve para saber con qué versión exacta del prompt se obtuvo un resultado."""
-        raise NotImplementedError("Completa este bloque")
+        partes_ejemplos = [
+            f"<ejemplo-user>{pregunta}</ejemplo-user>\n<ejemplo-assistant>{respuesta}</ejemplo-assistant>"
+            for pregunta, respuesta in self.ejemplos
+        ]
+        prompt_completo = self.sistema()
+        if partes_ejemplos:
+            prompt_completo += "\n\n" + "\n\n".join(partes_ejemplos)
+
+        return hashlib.sha256(prompt_completo.encode("utf-8")).hexdigest()[:8]
 
 
 def plantilla_infrapilot() -> PlantillaPrompt:
