@@ -29,17 +29,51 @@ class PlantillaPrompt:
         («1. …», «2. …») y las restricciones van como viñetas («- …»). Las secciones se
         separan con una línea en blanco.
         """
-        raise NotImplementedError("Completa este bloque")
+        secciones: list[str] = []
+
+        if self.rol.strip():
+            secciones.append(f"# Rol\n{self.rol.strip()}")
+        if self.objetivo.strip():
+            secciones.append(f"# Objetivo\n{self.objetivo.strip()}")
+        if self.contexto.strip():
+            secciones.append(f"# Contexto\n{self.contexto.strip()}")
+        if self.instrucciones:
+            cuerpo_inst = "\n".join(f"{i}. {item}" for i, item in enumerate(self.instrucciones, start=1))
+            secciones.append(f"# Instrucciones\n{cuerpo_inst}")
+        if self.formato.strip():
+            secciones.append(f"# Formato de salida\n{self.formato.strip()}")
+        if self.restricciones:
+            cuerpo_rest = "\n".join(f"- {item}" for item in self.restricciones)
+            secciones.append(f"# Restricciones\n{cuerpo_rest}")
+
+        return "\n\n".join(secciones)
 
     def mensajes(self, entrada: str) -> list[dict[str, Any]]:
         """Lista de mensajes: el de sistema, después un par ``user``/``assistant`` por ejemplo y,
         al final, la entrada del usuario envuelta en ``<entrada>`` y ``</entrada>`` (en líneas propias)."""
-        raise NotImplementedError("Completa este bloque")
+        lista: list[dict[str, Any]] = [
+            {"role": "system", "content": self.sistema()}
+        ]
+
+        for ejemplo_usuario, ejemplo_asistente in self.ejemplos:
+            lista.append({"role": "user", "content": ejemplo_usuario})
+            lista.append({"role": "assistant", "content": ejemplo_asistente})
+
+        contenido_final = f"<entrada>\n{entrada}\n</entrada>"
+        lista.append({"role": "user", "content": contenido_final})
+        return lista
 
     def huella(self) -> str:
         """Primeros 8 caracteres del SHA-256 del mensaje de sistema más los ejemplos.
         Sirve para saber con qué versión exacta del prompt se obtuvo un resultado."""
-        raise NotImplementedError("Completa este bloque")
+        hasher = hashlib.sha256()
+        hasher.update(self.sistema().encode("utf-8"))
+        for ejemplo_usuario, ejemplo_asistente in self.ejemplos:
+            hasher.update(b"\x00")
+            hasher.update(ejemplo_usuario.encode("utf-8"))
+            hasher.update(b"\x00")
+            hasher.update(ejemplo_asistente.encode("utf-8"))
+        return hasher.hexdigest()[:8]
 
 
 def plantilla_infrapilot() -> PlantillaPrompt:
