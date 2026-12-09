@@ -37,8 +37,7 @@ def resumen(muestras: list[float]) -> dict[str, float]:
     """``{"media", "minimo", "maximo"}`` de una lista de velocidades, con 1 decimal. Lista vacía: todo 0.0."""
     if not muestras:
         return {"media": 0.0, "minimo": 0.0, "maximo": 0.0}
-    return {"media": round(statistics.mean(muestras), 1), "minimo": round(min(muestras), 1),
-            "maximo": round(max(muestras), 1)}
+    return {"media": round(statistics.mean(muestras), 1), "minimo": round(min(muestras), 1), "maximo": round(max(muestras), 1)}
 
 
 def benchmark(url: str, clave: str, modelo: str, prompt: str, repeticiones: int = 3) -> dict[str, float]:
