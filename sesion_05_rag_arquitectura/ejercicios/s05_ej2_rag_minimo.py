@@ -27,7 +27,13 @@ SISTEMA = (
 
 def coseno(a: list[float] | np.ndarray, b: list[float] | np.ndarray) -> float:
     """Similitud coseno entre dos vectores. 0.0 si alguno tiene norma 0."""
-    raise NotImplementedError("Completa este bloque")
+    va = np.asarray(a, dtype=float)
+    vb = np.asarray(b, dtype=float)
+    norma_a = np.linalg.norm(va)
+    norma_b = np.linalg.norm(vb)
+    if norma_a == 0 or norma_b == 0:
+        return 0.0
+    return float(np.dot(va, vb) / (norma_a * norma_b))
 
 
 class IndiceMemoria:
@@ -39,11 +45,23 @@ class IndiceMemoria:
 
     def agregar(self, trozos: list[Trozo]) -> None:
         """Calcula los embeddings de los textos de los trozos con UNA llamada a ``llm.embeddings`` y los guarda."""
-        raise NotImplementedError("Completa este bloque")
+        if not trozos:
+            return
+        vectores = llm.embeddings([t.texto for t in trozos])  # una sola llamada para todos
+        self.trozos.extend(trozos)
+        self.vectores.extend(vectores)
 
     def buscar(self, consulta: str, k: int = 3) -> list[tuple[Trozo, float]]:
         """Los ``k`` trozos más similares a la consulta, de mayor a menor similitud coseno."""
-        raise NotImplementedError("Completa este bloque")
+        if not self.trozos or k <= 0:
+            return []
+        vector_consulta = llm.embeddings([consulta])[0]
+        puntuados = [
+            (trozo, coseno(vector_consulta, vector))
+            for trozo, vector in zip(self.trozos, self.vectores)
+        ]
+        puntuados.sort(key=lambda par: par[1], reverse=True)
+        return puntuados[:k]
 
 
 def construir_mensajes(pregunta: str, resultados: list[tuple[Trozo, float]]) -> list[dict]:
@@ -58,13 +76,30 @@ def construir_mensajes(pregunta: str, resultados: list[tuple[Trozo, float]]) -> 
 
         Pregunta: <pregunta>
     """
-    raise NotImplementedError("Completa este bloque")
+    bloques = [
+        f"[{i}] {trozo.documento} › {trozo.seccion}\n{trozo.texto}"
+        for i, (trozo, _puntuacion) in enumerate(resultados, start=1)
+    ]
+    bloques.append(f"Pregunta: {pregunta}")
+    return [
+        {"role": "system", "content": SISTEMA},
+        {"role": "user", "content": "\n\n".join(bloques)},
+    ]
 
 
 def fuentes_citadas(respuesta: str, resultados: list[tuple[Trozo, float]]) -> list[str]:
     """Referencias ``documento › seccion`` de los fragmentos citados con [n] en la respuesta,
     sin repetir y en orden de primera aparición. Se ignoran números fuera de rango."""
-    raise NotImplementedError("Completa este bloque")
+    fuentes: list[str] = []
+    for numero in re.findall(r"\[(\d+)\]", respuesta):
+        n = int(numero)
+        if not 1 <= n <= len(resultados):  # [0] o números mayores que los fragmentos
+            continue
+        trozo = resultados[n - 1][0]
+        referencia = f"{trozo.documento} › {trozo.seccion}"
+        if referencia not in fuentes:
+            fuentes.append(referencia)
+    return fuentes
 
 
 @dataclass
@@ -81,7 +116,14 @@ class RespuestaRAG:
 def responder(pregunta: str, indice: IndiceMemoria, k: int = 3) -> RespuestaRAG:
     """Recupera, construye los mensajes, genera (temperatura 0) y devuelve la respuesta con
     las fuentes citadas y las referencias de todos los trozos recuperados."""
-    raise NotImplementedError("Completa este bloque")
+    resultados = indice.buscar(pregunta, k=k)
+    mensajes = construir_mensajes(pregunta, resultados)
+    texto = llm.chat(mensajes, temperatura=0)
+    return RespuestaRAG(
+        texto=texto,
+        fuentes=fuentes_citadas(texto, resultados),
+        recuperados=[f"{trozo.documento} › {trozo.seccion}" for trozo, _ in resultados],
+    )
 
 
 if __name__ == "__main__":
