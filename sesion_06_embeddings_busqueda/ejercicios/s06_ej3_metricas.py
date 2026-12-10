@@ -17,17 +17,27 @@ RUTA_PREGUNTAS = Path(__file__).resolve().parents[2] / "datos" / "atlantica" / "
 
 def acierto_en_k(documentos: list[str], relevante: str, k: int) -> bool:
     """True si ``relevante`` está entre los ``k`` primeros documentos."""
-    raise NotImplementedError("Completa este bloque")
+    return k > 0 and relevante in documentos[:k]
 
 
 def rango_reciproco(documentos: list[str], relevante: str) -> float:
     """1 / posición de la primera aparición de ``relevante`` (posiciones desde 1). 0.0 si no aparece."""
-    raise NotImplementedError("Completa este bloque")
+    try:
+        return 1.0 / (documentos.index(relevante) + 1)
+    except ValueError:
+        return 0.0
 
 
 def cargar_preguntas(ruta: Path = RUTA_PREGUNTAS) -> list[dict]:
     """Preguntas del JSONL que tienen ``fuente`` (se descartan las de fuente null)."""
-    raise NotImplementedError("Completa este bloque")
+    preguntas = []
+    for linea in ruta.read_text(encoding="utf-8").splitlines():
+        if not linea.strip():
+            continue
+        pregunta = json.loads(linea)
+        if pregunta.get("fuente"):
+            preguntas.append(pregunta)
+    return preguntas
 
 
 def evaluar(buscar: Callable[[str, int], list], preguntas: list[dict], k: int = 5) -> dict:
@@ -37,13 +47,42 @@ def evaluar(buscar: Callable[[str, int], list], preguntas: list[dict], k: int = 
     Devuelve ``{"hit@k": proporción con 3 decimales, "mrr": media con 3 decimales,
     "fallos": [ids de las preguntas sin acierto en k]}``.
     """
-    raise NotImplementedError("Completa este bloque")
+    if not preguntas:
+        return {"hit@k": 0.0, "mrr": 0.0, "fallos": []}
+
+    aciertos = 0
+    rangos = []
+    fallos = []
+    for pregunta in preguntas:
+        resultados = buscar(pregunta["pregunta"], k)
+        documentos = [trozo.documento for trozo, _ in resultados]
+        relevante = pregunta["fuente"]
+        acierto = acierto_en_k(documentos, relevante, k)
+        aciertos += acierto
+        rangos.append(rango_reciproco(documentos, relevante))
+        if not acierto:
+            fallos.append(pregunta["id"])
+
+    return {
+        "hit@k": round(aciertos / len(preguntas), 3),
+        "mrr": round(sum(rangos) / len(preguntas), 3),
+        "fallos": fallos,
+    }
 
 
 def tabla(resultados: dict[str, dict], k: int) -> str:
     """Tabla Markdown ``| Estrategia | Hit@<k> | MRR | Fallos |`` en el orden del diccionario.
     Hit y MRR con 3 decimales; los fallos separados por comas o «—» si no hay."""
-    raise NotImplementedError("Completa este bloque")
+    lineas = [
+        f"| Estrategia | Hit@{k} | MRR | Fallos |",
+        "| --- | ---: | ---: | --- |",
+    ]
+    for estrategia, resultado in resultados.items():
+        fallos = ", ".join(resultado["fallos"]) or "—"
+        lineas.append(
+            f"| {estrategia} | {resultado['hit@k']:.3f} | {resultado['mrr']:.3f} | {fallos} |"
+        )
+    return "\n".join(lineas)
 
 
 if __name__ == "__main__":

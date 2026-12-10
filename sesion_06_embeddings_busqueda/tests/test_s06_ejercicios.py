@@ -61,6 +61,11 @@ def test_ej2_bm25_encuentra_codigos_exactos():
     assert resultados[0][1] > resultados[1][1]
 
 
+def test_ej2_bm25_corpus_sin_tokens():
+    buscador = ej2.BuscadorBM25([trozo(0, "a de y")])
+    assert buscador.buscar("de y", k=3) == []
+
+
 def test_ej2_semantico():
     resultados = ej2.BuscadorSemantico(TROZOS).buscar("etiquetas obligatorias proyecto", k=4)
     assert resultados[0][0].id == "t1" and len(resultados) == 4
