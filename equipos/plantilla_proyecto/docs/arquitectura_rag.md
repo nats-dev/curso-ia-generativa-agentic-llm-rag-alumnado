@@ -128,7 +128,10 @@ No comparamos tiempos. La primera llamada en contexto fijo tardó 76 s porque Ol
 
 ## 5. Revisión cruzada
 
-- **Revisión que hacemos:** dejamos al Equipo 2 (InfraPilot) un acierto, un riesgo y una pregunta en una issue de su repositorio.
+- **Revisión que hacemos:** al Equipo 2 (InfraPilot), en la issue [#34 de su repositorio](https://github.com/ivicenteem/curso-ia-generativa-agentic-llm-rag-alumnado/issues/34) (2026-12-10). En resumen:
+  - **Acierto:** el núcleo fijo de 223 tokens con las reglas sin excepción, justificado con la medida del corte silencioso de Ollama (2.050 de 4.616 tokens).
+  - **Riesgo:** una petición de tarea con herramientas ocupa unos 1.900 tokens, cerca del límite de 2.048 por defecto. Si se desborda, el corte suele eliminar el principio del prompt, que es donde está el núcleo fijo. Propuesta: fijar `num_ctx` y vigilar `prompt_eval_count`.
+  - **Pregunta:** su prueba de concepto no incluye el núcleo fijo ni las reglas de abstención del ADR-003. ¿Siguen las abstenciones indebidas de E2-02 y E2-15 con ellos en el prompt?
 - **Revisión que recibimos:** del Equipo 3 (PMO Copilot), por mensaje.
 
 ### Comentarios del Equipo 3
