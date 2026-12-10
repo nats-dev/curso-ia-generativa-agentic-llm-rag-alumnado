@@ -17,17 +17,29 @@ RUTA_PREGUNTAS = Path(__file__).resolve().parents[2] / "datos" / "atlantica" / "
 
 def acierto_en_k(documentos: list[str], relevante: str, k: int) -> bool:
     """True si ``relevante`` está entre los ``k`` primeros documentos."""
-    raise NotImplementedError("Completa este bloque")
+    return relevante in documentos[:k]
 
 
 def rango_reciproco(documentos: list[str], relevante: str) -> float:
     """1 / posición de la primera aparición de ``relevante`` (posiciones desde 1). 0.0 si no aparece."""
-    raise NotImplementedError("Completa este bloque")
+    for posicion, documento in enumerate(documentos, start=1):
+        if documento == relevante:
+            return 1 / posicion
+    return 0.0
 
 
 def cargar_preguntas(ruta: Path = RUTA_PREGUNTAS) -> list[dict]:
     """Preguntas del JSONL que tienen ``fuente`` (se descartan las de fuente null)."""
-    raise NotImplementedError("Completa este bloque")
+    preguntas = []
+    with open(ruta, encoding="utf-8") as fichero:
+        for linea in fichero:
+            linea = linea.strip()
+            if not linea:  # saltamos líneas vacías
+                continue
+            pregunta = json.loads(linea)
+            if pregunta.get("fuente"):
+                preguntas.append(pregunta)
+    return preguntas
 
 
 def evaluar(buscar: Callable[[str, int], list], preguntas: list[dict], k: int = 5) -> dict:
@@ -37,13 +49,35 @@ def evaluar(buscar: Callable[[str, int], list], preguntas: list[dict], k: int = 
     Devuelve ``{"hit@k": proporción con 3 decimales, "mrr": media con 3 decimales,
     "fallos": [ids de las preguntas sin acierto en k]}``.
     """
-    raise NotImplementedError("Completa este bloque")
+    aciertos = 0
+    suma_rr = 0.0
+    fallos = []
+    for pregunta in preguntas:
+        documentos = [trozo.documento for trozo, _ in buscar(pregunta["pregunta"], k)]
+        if acierto_en_k(documentos, pregunta["fuente"], k):
+            aciertos += 1
+        else:
+            fallos.append(pregunta["id"])
+        suma_rr += rango_reciproco(documentos, pregunta["fuente"])
+    total = len(preguntas)
+    return {
+        "hit@k": round(aciertos / total, 3) if total else 0.0,
+        "mrr": round(suma_rr / total, 3) if total else 0.0,
+        "fallos": fallos,
+    }
 
 
 def tabla(resultados: dict[str, dict], k: int) -> str:
     """Tabla Markdown ``| Estrategia | Hit@<k> | MRR | Fallos |`` en el orden del diccionario.
     Hit y MRR con 3 decimales; los fallos separados por comas o «—» si no hay."""
-    raise NotImplementedError("Completa este bloque")
+    lineas = [
+        f"| Estrategia | Hit@{k} | MRR | Fallos |",
+        "|---|---|---|---|",
+    ]
+    for nombre, r in resultados.items():
+        fallos = ", ".join(r["fallos"]) if r["fallos"] else "—"
+        lineas.append(f"| {nombre} | {r['hit@k']:.3f} | {r['mrr']:.3f} | {fallos} |")
+    return "\n".join(lineas)
 
 
 if __name__ == "__main__":
