@@ -27,14 +27,36 @@ _OPERADORES = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.
 def calcular(expresion: str) -> float:
     """Evalúa una expresión aritmética de forma SEGURA (sin ``eval``): solo números, + - * / ** %,
     signo negativo y paréntesis. Lanza ``ValueError`` con cualquier otra cosa."""
-    raise NotImplementedError("Completa este bloque")
+    try:
+        arbol = ast.parse(expresion.replace(",", ".").strip(), mode="eval")
+    except SyntaxError as e:
+        raise ValueError(f"Expresión no válida: {expresion!r}") from e
+
+    def evaluar(nodo: ast.AST) -> float:
+        if isinstance(nodo, ast.Expression):
+            return evaluar(nodo.body)
+        # type(...) y no isinstance: bool es subclase de int y True no es un número válido aquí.
+        if isinstance(nodo, ast.Constant) and type(nodo.value) in (int, float):
+            return nodo.value
+        if isinstance(nodo, ast.BinOp) and type(nodo.op) in _OPERADORES:
+            return _OPERADORES[type(nodo.op)](evaluar(nodo.left), evaluar(nodo.right))
+        if isinstance(nodo, ast.UnaryOp) and type(nodo.op) in _OPERADORES:
+            return _OPERADORES[type(nodo.op)](evaluar(nodo.operand))
+        raise ValueError(f"Elemento no permitido: {type(nodo).__name__}")
+
+    try:
+        return evaluar(arbol)
+    except ZeroDivisionError as e:
+        raise ValueError("División por cero") from e
 
 
 def esquema(nombre: str, descripcion: str, propiedades: dict[str, dict], requeridas: list[str]) -> dict:
     """Definición de herramienta en el formato de la API de OpenAI:
     ``{"type": "function", "function": {"name", "description", "parameters": {"type": "object",
     "properties", "required"}}}``."""
-    raise NotImplementedError("Completa este bloque")
+    return {"type": "function", "function": {
+        "name": nombre, "description": descripcion,
+        "parameters": {"type": "object", "properties": propiedades, "required": requeridas}}}
 
 
 def ejecutar_herramienta(nombre: str, argumentos_json: str, registro: dict[str, Callable[..., Any]]) -> str:
@@ -43,7 +65,19 @@ def ejecutar_herramienta(nombre: str, argumentos_json: str, registro: dict[str, 
     Nunca lanza excepciones: si la herramienta no existe, los argumentos no son JSON o la función
     falla, devuelve un texto que empieza por ``ERROR:`` para que el modelo pueda reaccionar.
     """
-    raise NotImplementedError("Completa este bloque")
+    if nombre not in registro:
+        return f"ERROR: la herramienta {nombre!r} no existe. Disponibles: {', '.join(registro)}"
+    try:
+        argumentos = json.loads(argumentos_json) if argumentos_json and argumentos_json.strip() else {}
+        if not isinstance(argumentos, dict):
+            raise ValueError("los argumentos deben ser un objeto JSON")
+    except (json.JSONDecodeError, ValueError) as e:
+        return f"ERROR: argumentos no válidos ({e})"
+    try:
+        resultado = registro[nombre](**argumentos)
+    except Exception as e:  # noqa: BLE001 - el error se devuelve al modelo como texto
+        return f"ERROR: {type(e).__name__}: {e}"
+    return resultado if isinstance(resultado, str) else json.dumps(resultado, ensure_ascii=False)
 
 
 def bucle(objetivo: str, registro: dict[str, Callable[..., Any]], herramientas: list[dict],
@@ -58,7 +92,21 @@ def bucle(objetivo: str, registro: dict[str, Callable[..., Any]], herramientas: 
     Devuelve ``{"respuesta": texto, "pasos": [...], "terminado": bool}``. Si se agotan los pasos,
     ``terminado`` es False y la respuesta es «No he podido completar la tarea en el número máximo de pasos».
     """
-    raise NotImplementedError("Completa este bloque")
+    mensajes: list[dict[str, Any]] = ([{"role": "system", "content": sistema}] if sistema else [])
+    mensajes.append({"role": "user", "content": objetivo})
+    pasos: list[dict[str, str]] = []
+    for _ in range(max_pasos):
+        mensaje = llm.chat_completo(mensajes, herramientas=herramientas, temperatura=0).choices[0].message
+        if not mensaje.tool_calls:
+            return {"respuesta": (mensaje.content or "").strip(), "pasos": pasos, "terminado": True}
+        mensajes.append(mensaje.model_dump(exclude_none=True))
+        for llamada in mensaje.tool_calls:
+            resultado = ejecutar_herramienta(llamada.function.name, llamada.function.arguments, registro)
+            mensajes.append({"role": "tool", "tool_call_id": llamada.id, "content": resultado})
+            pasos.append({"herramienta": llamada.function.name, "argumentos": llamada.function.arguments,
+                          "resultado": resultado})
+    return {"respuesta": "No he podido completar la tarea en el número máximo de pasos",
+            "pasos": pasos, "terminado": False}
 
 
 # ------------------------------------------------------------------ herramientas de ejemplo
