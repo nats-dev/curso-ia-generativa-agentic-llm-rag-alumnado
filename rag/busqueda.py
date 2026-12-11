@@ -1,0 +1,215 @@
+"""Búsqueda semántica persistente con Chroma.
+
+La configuración seleccionada por la comparativa se aplica tanto a la función
+``buscar`` como a la colección persistente. Los metadatos permiten acotar la
+consulta antes de calcular el top-k.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Callable
+
+import chromadb
+
+RAIZ = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(RAIZ))
+
+from comun import llm  # noqa: E402
+from comun.documentos import Trozo, cargar_trozos  # noqa: E402
+from sesion_06_embeddings_busqueda.ejercicios.s06_ej2_busqueda import (  # noqa: E402
+    BuscadorBM25,
+    BuscadorHibrido,
+    BuscadorSemantico,
+)
+from sesion_06_embeddings_busqueda.ejercicios.s06_ej3_metricas import evaluar  # noqa: E402
+
+RUTA_INDICE = RAIZ / "indices" / "chroma"
+NOMBRE_COLECCION = "atlantica_busqueda"
+
+
+def crear_coleccion(ruta: Path | str = RUTA_INDICE, nombre: str = NOMBRE_COLECCION):
+    cliente = chromadb.PersistentClient(path=str(ruta))
+    return cliente.get_or_create_collection(
+        name=nombre,
+        metadata={"hnsw:space": "cosine"},
+        embedding_function=None,
+    )
+
+
+def asegurar_indice(
+    ruta: Path | str = RUTA_INDICE,
+    nombre: str = NOMBRE_COLECCION,
+    trozos: list[Trozo] | None = None,
+):
+    coleccion = crear_coleccion(ruta, nombre)
+    documentos = trozos if trozos is not None else cargar_trozos(max_caracteres=500)
+    try:
+        configuracion = coleccion.metadata or {}
+        if configuracion.get("chunk_size") != "500":
+            if coleccion.count():
+                coleccion.delete()
+            coleccion.modify(metadata={"chunk_size": "500"})
+    except (AttributeError, TypeError):
+        pass
+    if documentos:
+        inicio = 0
+        while inicio < len(documentos):
+            grupo = documentos[inicio:inicio + 64]
+            vectores = llm.embeddings([trozo.texto for trozo in grupo])
+            coleccion.upsert(
+                ids=[trozo.id for trozo in grupo],
+                documents=[trozo.texto for trozo in grupo],
+                embeddings=vectores,
+                metadatas=[
+                    {
+                        "documento": trozo.documento,
+                        "seccion": trozo.seccion,
+                        **trozo.metadatos,
+                    }
+                    for trozo in grupo
+                ],
+            )
+            inicio += len(grupo)
+    return coleccion
+
+
+def _filtro_chroma(
+    documento: str | None = None,
+    seccion: str | None = None,
+    metadatos: dict | None = None,
+) -> dict | None:
+    condiciones = []
+    if documento:
+        condiciones.append({"documento": documento})
+    if seccion:
+        condiciones.append({"seccion": seccion})
+    for clave, valor in (metadatos or {}).items():
+        condiciones.append({clave: valor})
+    if not condiciones:
+        return None
+    if len(condiciones) == 1:
+        return condiciones[0]
+    return {"$and": condiciones}
+
+
+def buscar(
+    pregunta: str,
+    k: int = 5,
+    *,
+    documento: str | None = None,
+    seccion: str | None = None,
+    metadatos: dict | None = None,
+    ruta: Path | str = RUTA_INDICE,
+    nombre: str = NOMBRE_COLECCION,
+) -> list[dict]:
+    """Recupera los k mejores trozos con semántica persistente y filtros opcionales.
+
+    El resultado conserva el texto y los metadatos de fuente necesarios para
+    construir citas y auditar qué fragmento sostuvo la respuesta.
+    """
+    if k < 1:
+        raise ValueError("k debe ser mayor que cero")
+    coleccion = asegurar_indice(ruta, nombre)
+    vector = llm.embeddings([pregunta])[0]
+    parametros = {
+        "query_embeddings": [vector],
+        "n_results": min(k, coleccion.count()),
+        "include": ["documents", "metadatas", "distances"],
+    }
+    filtro = _filtro_chroma(documento, seccion, metadatos)
+    if filtro:
+        parametros["where"] = filtro
+
+    if coleccion.count() == 0:
+        return []
+    resultado = coleccion.query(**parametros)
+    salida = []
+    for id_, texto, metadatos_resultado, distancia in zip(
+        resultado["ids"][0],
+        resultado["documents"][0],
+        resultado["metadatas"][0],
+        resultado["distances"][0],
+    ):
+        salida.append({
+            "id": id_,
+            "documento": metadatos_resultado["documento"],
+            "seccion": metadatos_resultado["seccion"],
+            "similitud": round(1 - distancia, 4),
+            "texto": texto,
+            "metadatos": metadatos_resultado,
+        })
+    return salida
+
+
+def medir(funcion: Callable, *args, repeticiones: int = 3, **kwargs) -> tuple[list, float]:
+    """Mide latencia media siguiendo el patrón de la sesión 2."""
+    tiempos = []
+    resultado = None
+    for _ in range(repeticiones):
+        inicio = time.perf_counter()
+        resultado = funcion(*args, **kwargs)
+        tiempos.append(time.perf_counter() - inicio)
+    return resultado, sum(tiempos) / len(tiempos)
+
+
+def _comparar() -> str:
+    ruta_preguntas = RAIZ / "evals" / "preguntas_recuperacion.jsonl"
+    preguntas = []
+    with ruta_preguntas.open(encoding="utf-8") as fichero:
+        for linea in fichero:
+            if linea.strip():
+                item = json.loads(linea)
+                if item["fuente"]:
+                    preguntas.append(item)
+
+    trozos = cargar_trozos()
+    bm25 = BuscadorBM25(trozos)
+    semantico = BuscadorSemantico(trozos)
+    hibrido = BuscadorHibrido(bm25, semantico)
+
+    semantico_500 = BuscadorSemantico(cargar_trozos(max_caracteres=500))
+    trozos_500 = semantico_500.trozos
+    bm25_500 = BuscadorBM25(trozos_500)
+    hibrido_k10 = BuscadorHibrido(bm25_500, semantico_500)
+
+    estrategias = {
+        "BM25": bm25,
+        "Semántica (embeddinggemma)": semantico,
+        "Híbrida RRF k=60": hibrido,
+        "Semántica, trozos de 500 caracteres": semantico_500,
+        "Híbrida RRF k=10": hibrido_k10,
+    }
+
+    filas = []
+    for nombre, buscador in estrategias.items():
+        def ejecutar(p, k):
+            return buscador.buscar(p, k)
+
+        tiempos = []
+        for item in preguntas:
+            inicio = time.perf_counter()
+            ejecutar(item["pregunta"], 3)
+            tiempos.append(time.perf_counter() - inicio)
+        segundos = sum(tiempos) / len(tiempos)
+        r1 = evaluar(ejecutar, preguntas, k=1)
+        r3 = evaluar(ejecutar, preguntas, k=3)
+        filas.append(
+            f"| {nombre} | {r1['hit@k']:.3f} | {r3['hit@k']:.3f} | "
+            f"{r3['mrr']:.3f} | {len(r3['fallos'])}: {', '.join(r3['fallos']) or '—'} | "
+            f"{segundos:.4f} s |"
+        )
+
+    tabla = [
+        "| Configuración | Hit@1 | Hit@3 | MRR | Fallos | Latencia media |",
+        "|---|---:|---:|---:|---|---:|",
+        *filas,
+    ]
+    return "\n".join(tabla)
+
+
+if __name__ == "__main__":
+    print(_comparar())
