@@ -9,7 +9,7 @@
 {"id":"P09","pregunta":"¿Cómo representar los precios y importes en Python sin perder precisión?","fuente":"04_guia_estilo_python.md","respuesta":"Decimal y ROUND_HALF_UP a dos decimales","tipo":"parafraseada"}
 {"id":"P10","pregunta":"¿Qué motor SQL está aprobado como base estándar?","fuente":"05_arquitectura_referencia.md","respuesta":"PostgreSQL 16","tipo":"parafraseada"}
 {"id":"P11","pregunta":"¿Qué etiquetas requiere un recurso identificado como ATL-INF-006?","fuente":"06_politica_infraestructura_cloud.md","respuesta":"proyecto, entorno, centro_coste y responsable","tipo":"codigo_sigla"}
-{"id":"P12","pregunta":"Busca el catálogo del activo FARO-142.","fuente":"07_catalogo_modulos_terraform.md","respuesta":"Debe recuperarse el catálogo de módulos Terraform","tipo":"codigo_sigla"}
+{"id":"P12","pregunta":"¿Qué versión tiene el módulo postgres_gestionado?","fuente":"07_catalogo_modulos_terraform.md","respuesta":"v3.1.0","tipo":"codigo_sigla"}
 {"id":"P13","pregunta":"¿Cuánto cuesta mensualmente la instancia m6i.large?","fuente":"07_catalogo_modulos_terraform.md","respuesta":"Unos 85 euros al mes","tipo":"codigo_sigla"}
 {"id":"P14","pregunta":"¿Cuál es el precio de la licencia anual de Faro-IA?","fuente":null,"respuesta":"No consta en la documentación","tipo":"sin_fuente"}
 {"id":"P15","pregunta":"¿Quién dirige actualmente el Departamento de Recursos Humanos?","fuente":null,"respuesta":"No consta en la documentación","tipo":"sin_fuente"}

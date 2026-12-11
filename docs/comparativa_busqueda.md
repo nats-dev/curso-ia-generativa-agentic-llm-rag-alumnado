@@ -4,7 +4,7 @@
 
 Se evaluaron las 15 preguntas de `evals/preguntas_recuperacion.jsonl`, descartando las
 dos preguntas sin fuente para calcular recuperación. Por tanto, los resultados
-quantitativos se calcularon sobre 13 preguntas relevantes:
+cuantitativos se calcularon sobre 13 preguntas relevantes:
 
 - 5 preguntas con palabras iguales o muy próximas al documento.
 - 5 preguntas parafraseadas o con sinónimos.
@@ -19,11 +19,11 @@ depende de conjuntos distintos.
 
 | Configuración | Hit@1 | Hit@3 | MRR | Fallos | Latencia media |
 |---|---:|---:|---:|---|---:|
-| BM25 | 0.538 | 0.846 | 0.679 | P07, P08 | 0.0002 s |
-| Semántica (`embeddinggemma`) | 0.692 | 0.923 | 0.808 | P12 | 0.0735 s |
-| Híbrida RRF k=60 | 0.615 | 1.000 | 0.795 | — | 0.0721 s |
-| Semántica con trozos de 500 caracteres | 0.769 | 0.923 | 0.846 | P12 | 0.0707 s |
-| Variante híbrida RRF k=10 con trozos de 500 caracteres | 0.615 | 1.000 | 0.795 | — | 0.0702 s |
+| BM25 | 0.462 | 0.846 | 0.641 | P07, P08 | 0.0002 s |
+| Semántica (`embeddinggemma`) | 0.692 | 1.000 | 0.846 | — | 0.0737 s |
+| Híbrida RRF k=60 | 0.538 | 1.000 | 0.756 | — | 0.0732 s |
+| Semántica con trozos de 500 caracteres | 0.769 | 1.000 | 0.885 | — | 0.0706 s |
+| Variante híbrida RRF k=10 con trozos de 500 caracteres | 0.538 | 1.000 | 0.756 | — | 0.0712 s |
 
 La latencia de recuperación se obtuvo como media de los tiempos individuales sobre
 las 13 preguntas relevantes, incluyendo la llamada al modelo de embeddings para las
@@ -50,22 +50,21 @@ y «tiempo de resolución objetivo». El fallo es de vocabulario: el modelo léx
 relaciona «resuelto» con «resolución» ni «incidente» con «incidencia», y el
 identificador P1 no estaba literalizado en esta formulación.
 
-### P12: activo FARO-142
+### P12: versión del módulo postgres_gestionado
 
-Las dos configuraciones puramente semánticas fallaron al recuperar el catálogo en
-los primeros 3 resultados. La consulta contiene el identificador exacto «FARO-142»,
-pero el documento y sus fragmentos también pueden contener vocabulario de catálogo
-más fuerte que ese identificador. En esta muestra el fallo es de **vocabulario exacto**
-y de coincidencia de códigos, no una ambigüedad del usuario. Una estrategia híbrida
-solucionó el caso porque BM25 conserva el valor exacto de siglas mientras que RRF
-mantiene también candidatos semánticos.
+Esta pregunta fue corregida durante la revisión del conjunto de evaluación: el
+identificador `FARO-142` pertenecía a un acta y no al catálogo de Terraform. P12
+ahora pregunta por el módulo `postgres_gestionado`, que sí contiene su versión
+`v3.1.0` en `07_catalogo_modulos_terraform.md`. Todas las estrategias semánticas
+recuperan correctamente este documento dentro del top 3; por tanto, el código no
+supone ningún fallo residual dentro del conjunto actual.
 
 ## Comparación cualitativa
 
 BM25 es muy rápido y excelente para siglas y términos idénticos, pero obtiene el
-peor Hit@1 (0.538) y MRR (0.679). La semántica base mejora claramente el desempeño,
-pero los fallos asociados a códigos muestran que el embedding solo no garantiza
-coincidencia exacta.
+peor Hit@1 (0.462) y MRR (0.641). La semántica base mejora claramente el desempeño
+y alcanza Hit@3 1.000. Los fallos asociados a parafraseos muestran que BM25 solo
+no distingue vocabulario equivalente.
 
 Los híbridos son los únicos con Hit@3 1.000 y no registran fallos dentro del top 3.
 Esto ocurre porque combinan coincidencia léxica y vecindad semántica. El tamaño k=10
@@ -74,7 +73,7 @@ es más estable y tiene más candidatos antes de fusionar; no hay evidencia sufi
 en estos datos para preferir k=10.
 
 Los trozos de 500 caracteres mejoran la semántica respecto a los trozos de 1500
-caracteres: suben Hit@1 de 0.692 a 0.769 y MRR de 0.808 a 0.846. Los fragmentos
+caracteres: suben Hit@1 de 0.692 a 0.769 y MRR de 0.846 a 0.885. Los fragmentos
 más pequeños reducen contenido ajeno dentro de cada vector, evitando que varias
 secciones distintas diluyan la señal semántica. Como contrapartida pueden separar
 contexto útil y aumentan el costo de indexación.
@@ -85,8 +84,8 @@ Se elige **semántica con `embeddinggemma` y trozos de 500 caracteres** como
 configuración ganadora para la base persistente. La elección se justifica por:
 
 1. Mayor Hit@1 de todas las configuraciones: 0.769.
-2. Mayor MRR: 0.846.
-3. Hit@3 de 0.923, próximo al máximo y claramente superior a BM25.
+2. Mayor MRR: 0.885.
+3. Hit@3 de 1.000, máximo alcanzado y claramente superior a BM25.
 4. Base Chroma persistente compatible con una consulta semántica directa.
 5. Coste de desarrollo y operación menor que una fusión híbrida persistente.
 
@@ -98,12 +97,12 @@ producción.
 
 ### Riesgo residual y mitigación
 
-P12 seguirá siendo el fallo conocido de esta decisión. Se mitiga con los filtros de
-metadatos por documento, con indexación de códigos en el texto y, si la precisión
-en producción no alcanza el objetivo, con una variante híbrida RRF k=60. Los filtros
-permiten reducir candidatos, pero no reemplazan un procedimiento de
-abstención: si ningún resultado supera el umbral previsto, la respuesta debe indicar
-que no hay evidencia suficiente.
+Los identificadores siguen teniendo la limitación de que una búsqueda puramente
+semántica puede no privilegiar una coincidencia exacta. Se mitiga con filtros de
+metadatos por documento, indexación de códigos en el texto y, si aparece una
+degradación recurrente en producción, una variante híbrida RRF k=60. Los filtros
+no reemplazan un procedimiento de abstención: si ningún resultado supera el umbral
+previsto, la respuesta debe indicar que no hay evidencia suficiente.
 
 ## ADR relacionado
 

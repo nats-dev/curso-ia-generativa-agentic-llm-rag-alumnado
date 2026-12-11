@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import sys
 import time
+import hashlib
 from pathlib import Path
 from typing import Callable
 
@@ -30,6 +31,10 @@ from sesion_06_embeddings_busqueda.ejercicios.s06_ej3_metricas import evaluar  #
 RUTA_INDICE = RAIZ / "indices" / "chroma"
 NOMBRE_COLECCION = "atlantica_busqueda"
 
+S02_EJERCICIOS = RAIZ / "sesion_02_ia_responsable_genai" / "ejercicios"
+sys.path.insert(0, str(S02_EJERCICIOS))
+from s02_ej2_primeras_llamadas import medir as medir_sesion_2  # noqa: E402
+
 
 def crear_coleccion(ruta: Path | str = RUTA_INDICE, nombre: str = NOMBRE_COLECCION):
     cliente = chromadb.PersistentClient(path=str(ruta))
@@ -47,31 +52,43 @@ def asegurar_indice(
 ):
     coleccion = crear_coleccion(ruta, nombre)
     documentos = trozos if trozos is not None else cargar_trozos(max_caracteres=500)
-    try:
-        configuracion = coleccion.metadata or {}
-        if configuracion.get("chunk_size") != "500":
-            if coleccion.count():
-                coleccion.delete()
-            coleccion.modify(metadata={"chunk_size": "500"})
-    except (AttributeError, TypeError):
-        pass
-    if documentos:
+    configuracion = coleccion.metadata or {}
+    if configuracion.get("chunk_size") != "500":
+        coleccion.modify(metadata={"chunk_size": "500"})
+
+    existentes = coleccion.get(include=["metadatas"]) if documentos else {"ids": [], "metadatas": []}
+    ids_existentes = set(existentes["ids"])
+    ids_deseados = {trozo.id for trozo in documentos}
+    ids_obsoletos = ids_existentes - ids_deseados
+    if ids_obsoletos:
+        coleccion.delete(ids=list(ids_obsoletos))
+
+    metadatos_existentes = {
+        id_: metadatos or {}
+        for id_, metadatos in zip(existentes["ids"], existentes["metadatas"])
+    }
+    por_indexar = []
+    for trozo in documentos:
+        contenido_hash = hashlib.sha256(trozo.texto.encode("utf-8")).hexdigest()
+        metadatos = {
+            "documento": trozo.documento,
+            "seccion": trozo.seccion,
+            "contenido_hash": contenido_hash,
+            **trozo.metadatos,
+        }
+        if metadatos_existentes.get(trozo.id, {}).get("contenido_hash") != contenido_hash:
+            por_indexar.append((trozo, metadatos))
+
+    if por_indexar:
         inicio = 0
-        while inicio < len(documentos):
-            grupo = documentos[inicio:inicio + 64]
-            vectores = llm.embeddings([trozo.texto for trozo in grupo])
+        while inicio < len(por_indexar):
+            grupo = por_indexar[inicio:inicio + 64]
+            vectores = llm.embeddings([trozo.texto for trozo, _ in grupo])
             coleccion.upsert(
-                ids=[trozo.id for trozo in grupo],
-                documents=[trozo.texto for trozo in grupo],
+                ids=[trozo.id for trozo, _ in grupo],
+                documents=[trozo.texto for trozo, _ in grupo],
                 embeddings=vectores,
-                metadatas=[
-                    {
-                        "documento": trozo.documento,
-                        "seccion": trozo.seccion,
-                        **trozo.metadatos,
-                    }
-                    for trozo in grupo
-                ],
+                metadatas=[metadatos for _, metadatos in grupo],
             )
             inicio += len(grupo)
     return coleccion
@@ -191,9 +208,8 @@ def _comparar() -> str:
 
         tiempos = []
         for item in preguntas:
-            inicio = time.perf_counter()
-            ejecutar(item["pregunta"], 3)
-            tiempos.append(time.perf_counter() - inicio)
+            _, segundos_item = medir_sesion_2(ejecutar, item["pregunta"], 3)
+            tiempos.append(segundos_item)
         segundos = sum(tiempos) / len(tiempos)
         r1 = evaluar(ejecutar, preguntas, k=1)
         r3 = evaluar(ejecutar, preguntas, k=3)

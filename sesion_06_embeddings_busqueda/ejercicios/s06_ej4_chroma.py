@@ -20,14 +20,31 @@ RUTA = Path(__file__).resolve().parents[2] / "indices" / "chroma"
 def crear_coleccion(ruta: Path | str = RUTA, nombre: str = "atlantica"):
     """Cliente persistente en ``ruta`` y colección con distancia coseno, SIN función de embeddings
     propia de Chroma (``embedding_function=None``)."""
-    raise NotImplementedError("Completa este bloque")
+    cliente = chromadb.PersistentClient(path=str(ruta))
+    return cliente.get_or_create_collection(
+        name=nombre,
+        metadata={"hnsw:space": "cosine"},
+        embedding_function=None,
+    )
 
 
 def indexar(coleccion, trozos: list[Trozo], lote: int = 64) -> int:
     """Calcula los embeddings con ``llm.embeddings`` y hace ``upsert`` por lotes con:
     ids = ``trozo.id``, documents = ``trozo.texto``, embeddings y metadatas ``{"documento", "seccion"}``
     más los ``trozo.metadatos``. Devuelve el número de elementos de la colección al terminar."""
-    raise NotImplementedError("Completa este bloque")
+    for inicio in range(0, len(trozos), lote):
+        grupo = trozos[inicio:inicio + lote]
+        vectores = llm.embeddings([t.texto for t in grupo])
+        coleccion.upsert(
+            ids=[t.id for t in grupo],
+            documents=[t.texto for t in grupo],
+            embeddings=vectores,
+            metadatas=[
+                {"documento": t.documento, "seccion": t.seccion, **t.metadatos}
+                for t in grupo
+            ],
+        )
+    return coleccion.count()
 
 
 def consultar(coleccion, pregunta: str, k: int = 4, documento: str | None = None) -> list[dict]:
@@ -36,7 +53,30 @@ def consultar(coleccion, pregunta: str, k: int = 4, documento: str | None = None
     Devuelve una lista de ``{"id", "documento", "seccion", "similitud", "texto"}`` donde
     ``similitud = 1 - distancia`` redondeada a 4 decimales.
     """
-    raise NotImplementedError("Completa este bloque")
+    vector = llm.embeddings([pregunta])[0]
+    parametros = {
+        "query_embeddings": [vector],
+        "n_results": k,
+        "include": ["documents", "metadatas", "distances"],
+    }
+    if documento:
+        parametros["where"] = {"documento": documento}
+    resultado = coleccion.query(**parametros)
+    salida = []
+    for id_, texto, metadatos, distancia in zip(
+        resultado["ids"][0],
+        resultado["documents"][0],
+        resultado["metadatas"][0],
+        resultado["distances"][0],
+    ):
+        salida.append({
+            "id": id_,
+            "documento": metadatos["documento"],
+            "seccion": metadatos["seccion"],
+            "similitud": round(1 - distancia, 4),
+            "texto": texto,
+        })
+    return salida
 
 
 if __name__ == "__main__":

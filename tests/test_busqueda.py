@@ -17,3 +17,15 @@ def test_tres_preguntas_recuperan_documento_real(tmp_path: Path):
     for pregunta, documento in casos:
         resultados = buscar(pregunta, k=3, ruta=tmp_path / "chroma")
         assert documento in [resultado["documento"] for resultado in resultados[:3]]
+
+
+@pytest.mark.llm_real
+def test_filtro_por_documento_real(tmp_path: Path):
+    resultados = buscar(
+        "¿Qué tipo de dato usa Python para importes?",
+        k=3,
+        documento="04_guia_estilo_python.md",
+        ruta=tmp_path / "chroma",
+    )
+    assert resultados
+    assert {resultado["documento"] for resultado in resultados} == {"04_guia_estilo_python.md"}
