@@ -94,7 +94,8 @@ def main() -> None:
                 print(f"- {fila['id']} {metricas} → {fila['respuesta'][:140]!r}")
         print()
 
-    salida = entorno.CARPETA_SALIDAS / "evaluacion_rag_s07.json"
+    sufijo = "" if not args.prompt else "_" + "_".join(args.prompt)  # no pisar la evaluación completa
+    salida = entorno.CARPETA_SALIDAS / f"evaluacion_rag_s07{sufijo}.json"
     salida.parent.mkdir(exist_ok=True)
     salida.write_text(json.dumps(informes, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"Detalle guardado en {salida.relative_to(entorno.RAIZ_PROYECTO)}")
