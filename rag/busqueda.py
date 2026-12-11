@@ -53,10 +53,15 @@ def asegurar_indice(
     coleccion = crear_coleccion(ruta, nombre)
     documentos = trozos if trozos is not None else cargar_trozos(max_caracteres=500)
     configuracion = coleccion.metadata or {}
-    if configuracion.get("chunk_size") != "500":
-        coleccion.modify(metadata={"chunk_size": "500"})
+    modelo_embeddings = getattr(llm, "MODELO_EMBEDDINGS", "desconocido")
+    modelo_cambio = configuracion.get("embedding_model") not in (None, modelo_embeddings)
+    if configuracion.get("chunk_size") != "500" or modelo_cambio:
+        coleccion.modify(metadata={
+            "chunk_size": "500",
+            "embedding_model": modelo_embeddings,
+        })
 
-    existentes = coleccion.get(include=["metadatas"]) if documentos else {"ids": [], "metadatas": []}
+    existentes = coleccion.get(include=["metadatas"])
     ids_existentes = set(existentes["ids"])
     ids_deseados = {trozo.id for trozo in documentos}
     ids_obsoletos = ids_existentes - ids_deseados
@@ -76,7 +81,10 @@ def asegurar_indice(
             "contenido_hash": contenido_hash,
             **trozo.metadatos,
         }
-        if metadatos_existentes.get(trozo.id, {}).get("contenido_hash") != contenido_hash:
+        if (
+            modelo_cambio
+            or metadatos_existentes.get(trozo.id, {}).get("contenido_hash") != contenido_hash
+        ):
             por_indexar.append((trozo, metadatos))
 
     if por_indexar:
@@ -99,6 +107,18 @@ def _filtro_chroma(
     seccion: str | None = None,
     metadatos: dict | None = None,
 ) -> dict | None:
+    if documento is not None and (not isinstance(documento, str) or not documento.strip()):
+        raise ValueError("documento debe ser una cadena no vacía")
+    if seccion is not None and (not isinstance(seccion, str) or not seccion.strip()):
+        raise ValueError("seccion debe ser una cadena no vacía")
+    if metadatos is not None:
+        if not isinstance(metadatos, dict):
+            raise ValueError("metadatos debe ser un diccionario")
+        if any(not isinstance(clave, str) or not clave for clave in metadatos):
+            raise ValueError("las claves de metadatos deben ser cadenas no vacías")
+        if any(valor is None for valor in metadatos.values()):
+            raise ValueError("los valores de metadatos no pueden ser None")
+
     condiciones = []
     if documento:
         condiciones.append({"documento": documento})
@@ -128,8 +148,10 @@ def buscar(
     El resultado conserva el texto y los metadatos de fuente necesarios para
     construir citas y auditar qué fragmento sostuvo la respuesta.
     """
-    if k < 1:
-        raise ValueError("k debe ser mayor que cero")
+    if isinstance(k, bool) or not isinstance(k, int) or k < 1:
+        raise ValueError("k debe ser un entero mayor que cero")
+    if not isinstance(pregunta, str) or not pregunta.strip():
+        raise ValueError("pregunta debe ser una cadena no vacía")
     coleccion = asegurar_indice(ruta, nombre)
     if coleccion.count() == 0:
         return []
@@ -140,9 +162,14 @@ def buscar(
         "include": ["documents", "metadatas", "distances"],
     }
     filtro = _filtro_chroma(documento, seccion, metadatos)
+    coincidencias = coleccion.count()
     if filtro:
         parametros["where"] = filtro
+        coincidencias = len(coleccion.get(where=filtro, include=[])["ids"])
+        if coincidencias == 0:
+            return []
 
+    parametros["n_results"] = min(k, coincidencias)
     resultado = coleccion.query(**parametros)
     salida = []
     for id_, texto, metadatos_resultado, distancia in zip(
@@ -173,7 +200,7 @@ def medir(funcion: Callable, *args, repeticiones: int = 3, **kwargs) -> tuple[li
     return resultado, sum(tiempos) / len(tiempos)
 
 
-def _comparar() -> str:
+def comparar() -> str:
     ruta_preguntas = RAIZ / "evals" / "preguntas_recuperacion.jsonl"
     preguntas = []
     with ruta_preguntas.open(encoding="utf-8") as fichero:
@@ -227,5 +254,9 @@ def _comparar() -> str:
     return "\n".join(tabla)
 
 
+# Conserva el nombre interno usado por versiones anteriores del laboratorio.
+_comparar = comparar
+
+
 if __name__ == "__main__":
-    print(_comparar())
+    print(comparar())

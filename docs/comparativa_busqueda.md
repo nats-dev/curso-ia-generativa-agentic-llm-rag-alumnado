@@ -149,6 +149,20 @@ degradación recurrente en producción, una variante híbrida RRF k=60. Los filt
 no reemplazan un procedimiento de abstención: si ningún resultado supera el umbral
 previsto, la respuesta debe indicar que no hay evidencia suficiente.
 
+## Robustez de la implementación
+
+La implementación persistente valida que la pregunta no esté vacía y que `k` sea
+un entero positivo. Los filtros por documento, sección y metadatos se combinan
+como condiciones Chroma; si no existe ninguna coincidencia, devuelve una lista
+vacía sin llamar a la consulta vectorial. El índice elimina IDs obsoletos,
+actualiza los fragmentos cuyo contenido cambia y reindexa todos los vectores si
+se modifica el modelo de embeddings.
+
+Las pruebas locales cubren también la integridad del conjunto dorado, la
+actualización incremental y los filtros sin depender del servidor real. Las
+pruebas marcadas `llm_real` mantienen la verificación con Ollama y documentos
+persistentes como prueba de humo final.
+
 ## ADR relacionado
 
 Esta decisión complementa a la arquitectura RAG e introduce una revisión del tamaño
