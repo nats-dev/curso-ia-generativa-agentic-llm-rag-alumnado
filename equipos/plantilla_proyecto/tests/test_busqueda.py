@@ -2,18 +2,21 @@
 
 from __future__ import annotations
 
-import json
 import os
 from pathlib import Path
 
 import pytest
 
 import entorno  # noqa: F401
-from comun.documentos import Trozo
+from comun import llm
+from comun.documentos import Documento, Trozo
 from rag.busqueda import (
     FUENTES_RAG,
     asegurar_indice,
     buscar,
+    cargar_preguntas,
+    cargar_trozos_devassist,
+    trocear_fijo,
 )
 
 
@@ -25,27 +28,17 @@ def test_tres_preguntas_reales_recuperan_su_documento(tmp_path: Path):
     from comun import llm
 
     llm.usar_llm_real()
-    casos = [
-        ("¿Puedo usar números en coma flotante para el precio de un envío?", "04_guia_estilo_python.md"),
-        ("¿Cómo organizo las carpetas de un microservicio nuevo?", "05_arquitectura_referencia.md"),
-        ("¿Qué longitud máxima se permite en una merge request?", "04_guia_estilo_python.md"),
-    ]
-    for pregunta, documento in casos:
-        resultados = buscar(
-            pregunta,
-            k=3,
-            ruta=tmp_path / "chroma",
-        )
-        assert documento in [resultado["documento"] for resultado in resultados]
+    # Tres preguntas reales del conjunto: dos parafraseadas que BM25 falla (P07, P09)
+    # y una por código del front matter (P14).
+    preguntas = {p["id"]: p for p in cargar_preguntas()}
+    for id_ in ("P07", "P09", "P14"):
+        pregunta = preguntas[id_]
+        resultados = buscar(pregunta["pregunta"], k=3, ruta=tmp_path / "chroma")
+        assert pregunta["fuente"] in [r["documento"] for r in resultados], id_
 
 
 def test_el_conjunto_dorado_es_devassist_y_cubre_los_tipos():
-    ruta = Path(__file__).resolve().parents[1] / "evals" / "preguntas_recuperacion.jsonl"
-    preguntas = [
-        json.loads(linea)
-        for linea in ruta.read_text(encoding="utf-8").splitlines()
-        if linea.strip()
-    ]
+    preguntas = cargar_preguntas()
     assert len(preguntas) >= 15
     assert {p["tipo"] for p in preguntas} == {
         "palabras_iguales",
@@ -90,8 +83,49 @@ def test_busqueda_filtra_el_documento_de_devassist(tmp_path: Path):
         ruta=ruta,
         nombre="prueba_devassist",
     )
+    assert [r["id"] for r in resultados] == ["guia#0"]
+
+
+def test_filtro_por_codigo_del_front_matter(tmp_path: Path):
+    ruta = tmp_path / "chroma"
+    asegurar_indice(ruta, "prueba_devassist", cargar_trozos_devassist())
+    resultados = buscar(
+        "importes",
+        k=5,
+        metadatos={"codigo": "ATL-DES-004"},
+        ruta=ruta,
+        nombre="prueba_devassist",
+    )
     assert resultados
     assert {r["documento"] for r in resultados} == {"04_guia_estilo_python.md"}
+
+
+def test_los_trozos_llevan_el_codigo_del_documento():
+    trozos = cargar_trozos_devassist()
+    assert {t.documento for t in trozos} == set(FUENTES_RAG)
+    assert all(t.texto.startswith("Código del documento: ATL-") for t in trozos)
+
+
+def test_cambiar_de_modelo_de_embeddings_reindexa(tmp_path: Path, monkeypatch):
+    trozos = [Trozo("guia#0", "04_guia_estilo_python.md", "Tipos", "Decimal")]
+    ruta = tmp_path / "chroma"
+    coleccion = asegurar_indice(ruta, "prueba_devassist", trozos)
+    assert coleccion.get()["metadatas"][0]["modelo_embeddings"] == "llm-falso"
+
+    llamadas = []
+    monkeypatch.setattr(llm, "es_falso", lambda: False)
+    monkeypatch.setattr(llm, "embeddings", lambda textos: llamadas.append(textos) or [[1.0] * 64 for _ in textos])
+    asegurar_indice(ruta, "prueba_devassist", trozos)
+    assert llamadas == [["Decimal"]]
+    assert coleccion.get()["metadatas"][0]["modelo_embeddings"] == llm.MODELO_EMBEDDINGS
+
+
+def test_troceado_fijo_de_500_caracteres_con_solape():
+    documento = Documento("x.md", "X", "a" * 1200, {"codigo": "ATL-X-001"})
+    trozos = trocear_fijo(documento, tamano=500, solape=50)
+    assert [t.seccion for t in trozos] == ["caracteres 0-500", "caracteres 450-950", "caracteres 900-1200"]
+    with pytest.raises(ValueError):
+        trocear_fijo(documento, tamano=100, solape=100)
 
 
 def test_validacion_y_documento_fuera_del_alcance(tmp_path: Path):
