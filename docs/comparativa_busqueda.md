@@ -15,6 +15,19 @@ resultados, y no únicamente si era el primer trozo. Las métricas se obtuvieron
 los mismos 13 casos para todas las configuraciones, de modo que la comparación no
 depende de conjuntos distintos.
 
+La métrica Hit@k representa la proporción de preguntas cuyo documento relevante
+aparece entre los k resultados. Hit@1 exige que sea el primer resultado y Hit@3
+permite consultar los tres primeros. MRR toma la posición del primer documento
+relevante: aporta `1/rango` para cada pregunta y después calcula la media de todos
+los casos. Por ejemplo, un documento relevante en el primer puesto contribuye con
+`1.000`, en el segundo con `0.500` y en el tercero con `0.333`. Los fallos se
+definen como documentos relevantes que no aparecen dentro del top k evaluado.
+
+Las dos preguntas sin fuente se excluyen deliberadamente de estas métricas porque
+no existe un documento correcto contra el que medir el acierto. Su función es
+complementar el conjunto de abstención: una implementación robusta debe recuperar
+evidencia suficiente o explicar que no consta, en lugar de inventar una respuesta.
+
 ## Resultados medidos
 
 | Configuración | Hit@1 | Hit@3 | MRR | Fallos | Latencia media |
@@ -24,6 +37,29 @@ depende de conjuntos distintos.
 | Híbrida RRF k=60 | 0.538 | 1.000 | 0.756 | — | 0.0732 s |
 | Semántica con trozos de 500 caracteres | 0.769 | 1.000 | 0.885 | — | 0.0706 s |
 | Variante híbrida RRF k=10 con trozos de 500 caracteres | 0.538 | 1.000 | 0.756 | — | 0.0712 s |
+
+## Configuración reproducible
+
+Las pruebas compararon los documentos de `datos/atlantica/documentos` usando
+`cargar_trozos()`. Para la configuración semántica se usó el modelo
+`embeddinggemma` configurado en `EMBED_MODEL`, con trozos de 500 caracteres en
+la variante correspondiente y con el índice persistente de Chroma en
+`indices/chroma`. Las ejecuciones BM25 no llaman al servidor de embeddings y, por
+tanto, no tienen ese coste de latencia.
+
+La estrategia híbrida de referencia combina los resultados de BM25 y semántica
+mediante Reciprocal Rank Fusion (RRF) con `k=60`. La variante propia repite RRF
+con `k=10` sobre los mismos trozos de 500 caracteres. RRF suma `1/(k+posición)`
+por cada ranking donde aparece un documento; la suma mayor ocupa el puesto
+superior. Así, un documento encontrado por ambas estrategias recibe más soporte
+que uno encontrado por una sola.
+
+La latencia se mide desde la ejecución completa de cada consulta, no desde una
+única llamada aislada. En las estrategias semánticas incluye la generación del
+embedding de la pregunta. Para hacer la medición repetible conviene mantener
+Ollama activo, cerrar procesos ajenos y ejecutar varias veces antes de publicar
+comparaciones finales, ya que el primer arranque del modelo puede añadir una
+sobrecarga distinta.
 
 La latencia de recuperación se obtuvo como media de los tiempos individuales sobre
 las 13 preguntas relevantes, incluyendo la llamada al modelo de embeddings para las
@@ -59,6 +95,14 @@ ahora pregunta por el módulo `postgres_gestionado`, que sí contiene su versió
 recuperan correctamente este documento dentro del top 3; por tanto, el código no
 supone ningún fallo residual dentro del conjunto actual.
 
+## Clasificación global de los fallos
+
+En el conjunto final no aparecen fallos de troceado ni preguntas ambiguas. Los dos
+fallos registrados en BM25 son principalmente de vocabulario: P07 usa sinónimos
+como «modificación» y P08 usa «incidente resuelto» frente a «incidencia P1» y
+«resolución». P12 fue corregida para que su código y su documento fuente fueran
+consistentes y ya no introduce una ambigüedad artificial en la evaluación.
+
 ## Comparación cualitativa
 
 BM25 es muy rápido y excelente para siglas y términos idénticos, pero obtiene el
@@ -66,11 +110,12 @@ peor Hit@1 (0.462) y MRR (0.641). La semántica base mejora claramente el desemp
 y alcanza Hit@3 1.000. Los fallos asociados a parafraseos muestran que BM25 solo
 no distingue vocabulario equivalente.
 
-Los híbridos son los únicos con Hit@3 1.000 y no registran fallos dentro del top 3.
-Esto ocurre porque combinan coincidencia léxica y vecindad semántica. El tamaño k=10
-obtiene los mismos resultados que k=60 en este conjunto, pero la configuración k=60
-es más estable y tiene más candidatos antes de fusionar; no hay evidencia suficiente
-en estos datos para preferir k=10.
+Semántica con 500 caracteres e híbrida RRF k=60 alcanzan Hit@3 1.000 y no registran
+fallos dentro del top 3. En el caso híbrido se combinan coincidencia léxica y
+vecindad semántica. El tamaño k=10 obtiene las mismas puntuaciones de recuperación
+que k=60 en esta muestra, por lo que no hay evidencia para afirmar que k=60 mejora
+las métricas finales. k=60 toma más candidatos de entre los rankings antes de fusionar
+y puede ser preferible si crece el conjunto o aparecen ambigüedades adicionales.
 
 Los trozos de 500 caracteres mejoran la semántica respecto a los trozos de 1500
 caracteres: suben Hit@1 de 0.692 a 0.769 y MRR de 0.846 a 0.885. Los fragmentos

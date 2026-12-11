@@ -131,6 +131,8 @@ def buscar(
     if k < 1:
         raise ValueError("k debe ser mayor que cero")
     coleccion = asegurar_indice(ruta, nombre)
+    if coleccion.count() == 0:
+        return []
     vector = llm.embeddings([pregunta])[0]
     parametros = {
         "query_embeddings": [vector],
@@ -141,8 +143,6 @@ def buscar(
     if filtro:
         parametros["where"] = filtro
 
-    if coleccion.count() == 0:
-        return []
     resultado = coleccion.query(**parametros)
     salida = []
     for id_, texto, metadatos_resultado, distancia in zip(
