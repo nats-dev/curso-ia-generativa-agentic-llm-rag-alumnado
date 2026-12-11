@@ -1,4 +1,4 @@
-"""Sesión 6 - Ejercicio 3: métricas de recuperación y tabla comparativa.
+"""Sesión 6 - Ejercicio 3: métricas de recuperación y tabla comparativa. Solución del profesor.
 
     python sesion_06_embeddings_busqueda/ejercicios/s06_ej3_metricas.py
 """
@@ -22,17 +22,13 @@ def acierto_en_k(documentos: list[str], relevante: str, k: int) -> bool:
 
 def rango_reciproco(documentos: list[str], relevante: str) -> float:
     """1 / posición de la primera aparición de ``relevante`` (posiciones desde 1). 0.0 si no aparece."""
-    for posicion, documento in enumerate(documentos, start=1):
-        if documento == relevante:
-            return 1 / posicion
-    return 0.0
+    return 1.0 / (documentos.index(relevante) + 1) if relevante in documentos else 0.0
 
 
 def cargar_preguntas(ruta: Path = RUTA_PREGUNTAS) -> list[dict]:
     """Preguntas del JSONL que tienen ``fuente`` (se descartan las de fuente null)."""
-    with open(ruta, encoding="utf-8") as f:
-        preguntas = [json.loads(linea) for linea in f if linea.strip()]
-    return [p for p in preguntas if p.get("fuente")]
+    with Path(ruta).open(encoding="utf-8") as f:
+        return [p for p in (json.loads(l) for l in f if l.strip()) if p.get("fuente")]
 
 
 def evaluar(buscar: Callable[[str, int], list], preguntas: list[dict], k: int = 5) -> dict:
@@ -57,11 +53,10 @@ def evaluar(buscar: Callable[[str, int], list], preguntas: list[dict], k: int = 
 def tabla(resultados: dict[str, dict], k: int) -> str:
     """Tabla Markdown ``| Estrategia | Hit@<k> | MRR | Fallos |`` en el orden del diccionario.
     Hit y MRR con 3 decimales; los fallos separados por comas o «—» si no hay."""
-    lineas = [f"| Estrategia | Hit@{k} | MRR | Fallos |", "| --- | --- | --- | --- |"]
+    filas = [f"| Estrategia | Hit@{k} | MRR | Fallos |", "| --- | --- | --- | --- |"]
     for nombre, r in resultados.items():
-        fallos = ", ".join(r["fallos"]) or "—"
-        lineas.append(f"| {nombre} | {r['hit@k']:.3f} | {r['mrr']:.3f} | {fallos} |")
-    return "\n".join(lineas)
+        filas.append(f"| {nombre} | {r['hit@k']:.3f} | {r['mrr']:.3f} | {', '.join(r['fallos']) or '—'} |")
+    return "\n".join(filas)
 
 
 if __name__ == "__main__":
