@@ -1,4 +1,4 @@
-"""Sesión 4 - Ejercicio 2: plantilla de prompt estructurado. SOLUCIÓN."""
+"""Sesión 4 - Ejercicio 2: plantilla de prompt estructurado."""
 
 from __future__ import annotations
 
@@ -29,38 +29,17 @@ class PlantillaPrompt:
         («1. …», «2. …») y las restricciones van como viñetas («- …»). Las secciones se
         separan con una línea en blanco.
         """
-        # >>> SOLUCION
-        partes = [f"# Rol\n{self.rol}", f"# Objetivo\n{self.objetivo}"]
-        if self.contexto:
-            partes.append(f"# Contexto\n{self.contexto}")
-        if self.instrucciones:
-            partes.append("# Instrucciones\n" + "\n".join(f"{i}. {t}" for i, t in enumerate(self.instrucciones, 1)))
-        if self.formato:
-            partes.append(f"# Formato de salida\n{self.formato}")
-        if self.restricciones:
-            partes.append("# Restricciones\n" + "\n".join(f"- {r}" for r in self.restricciones))
-        return "\n\n".join(partes)
-        # <<< SOLUCION
+        raise NotImplementedError("Completa este bloque")
 
     def mensajes(self, entrada: str) -> list[dict[str, Any]]:
         """Lista de mensajes: el de sistema, después un par ``user``/``assistant`` por ejemplo y,
         al final, la entrada del usuario envuelta en ``<entrada>`` y ``</entrada>`` (en líneas propias)."""
-        # >>> SOLUCION
-        resultado: list[dict[str, Any]] = [{"role": "system", "content": self.sistema()}]
-        for pregunta, respuesta in self.ejemplos:
-            resultado.append({"role": "user", "content": pregunta})
-            resultado.append({"role": "assistant", "content": respuesta})
-        resultado.append({"role": "user", "content": f"<entrada>\n{entrada}\n</entrada>"})
-        return resultado
-        # <<< SOLUCION
+        raise NotImplementedError("Completa este bloque")
 
     def huella(self) -> str:
         """Primeros 8 caracteres del SHA-256 del mensaje de sistema más los ejemplos.
         Sirve para saber con qué versión exacta del prompt se obtuvo un resultado."""
-        # >>> SOLUCION
-        texto = self.sistema() + "".join(p + r for p, r in self.ejemplos)
-        return hashlib.sha256(texto.encode("utf-8")).hexdigest()[:8]
-        # <<< SOLUCION
+        raise NotImplementedError("Completa este bloque")
 
 
 def plantilla_infrapilot() -> PlantillaPrompt:
