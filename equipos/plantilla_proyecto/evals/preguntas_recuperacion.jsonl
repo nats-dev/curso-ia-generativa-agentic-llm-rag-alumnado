@@ -3,10 +3,10 @@
 {"id":"P03","pregunta":"¿Qué framework se usa para las API?","fuente":"05_arquitectura_referencia.md","respuesta":"FastAPI","tipo":"palabras_iguales"}
 {"id":"P04","pregunta":"¿Qué cobertura mínima de pruebas necesita un módulo nuevo?","fuente":"04_guia_estilo_python.md","respuesta":"80 %","tipo":"palabras_iguales"}
 {"id":"P05","pregunta":"¿Cuántas aprobaciones necesita una merge request?","fuente":"04_guia_estilo_python.md","respuesta":"Una aprobación y el pipeline en verde","tipo":"palabras_iguales"}
-{"id":"P06","pregunta":"¿Con qué plataforma puedo trabajar con código interno en vez de subirlo a una nube externa?","fuente":"03_politica_uso_ia.md","respuesta":"Faro-IA","tipo":"parafraseada"}
-{"id":"P07","pregunta":"¿Cuántas líneas cambiadas debería tener como máximo una revisión de código?","fuente":"04_guia_estilo_python.md","respuesta":"400 líneas cambiadas","tipo":"parafraseada"}
-{"id":"P08","pregunta":"¿Cuándo se junta el Comité de IA?","fuente":"03_politica_uso_ia.md","respuesta":"El primer martes de cada mes","tipo":"parafraseada"}
-{"id":"P09","pregunta":"¿Está permitido registrar mensajes con print en una aplicación de producción?","fuente":"04_guia_estilo_python.md","respuesta":"No, se usa logging","tipo":"parafraseada"}
+{"id":"P06","pregunta":"¿Puedo usar números en coma flotante para el precio de un envío?","fuente":"04_guia_estilo_python.md","respuesta":"No, se usa Decimal y ROUND_HALF_UP","tipo":"parafraseada"}
+{"id":"P07","pregunta":"¿Cómo organizo las carpetas de un microservicio nuevo?","fuente":"05_arquitectura_referencia.md","respuesta":"dominio, aplicacion, adaptadores y tests","tipo":"parafraseada"}
+{"id":"P08","pregunta":"¿De qué trata ATL-ARQ-005?","fuente":"05_arquitectura_referencia.md","respuesta":"Arquitectura de referencia de aplicaciones","tipo":"parafraseada"}
+{"id":"P09","pregunta":"¿Qué longitud máxima puedo cambiar en una solicitud de integración?","fuente":"04_guia_estilo_python.md","respuesta":"400 líneas cambiadas","tipo":"parafraseada"}
 {"id":"P10","pregunta":"¿Qué procedimiento aplica cuando una solicitud de cambio normal se presenta al CAB?","fuente":"08_procedimiento_gestion_cambios.md","respuesta":"Se registra antes del martes a las 14:00","tipo":"parafraseada"}
 {"id":"P11","pregunta":"¿Qué regla aplica el código ATL-DES-004 a los importes?","fuente":"04_guia_estilo_python.md","respuesta":"Decimal y ROUND_HALF_UP","tipo":"codigo_sigla"}
 {"id":"P12","pregunta":"¿Qué herramienta aprobada indica ATL-IA-003 para información Confidencial?","fuente":"03_politica_uso_ia.md","respuesta":"Faro-IA","tipo":"codigo_sigla"}

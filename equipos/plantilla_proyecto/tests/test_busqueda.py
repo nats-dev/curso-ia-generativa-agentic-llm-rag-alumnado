@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -14,6 +15,28 @@ from rag.busqueda import (
     asegurar_indice,
     buscar,
 )
+
+
+@pytest.mark.llm_real
+def test_tres_preguntas_reales_recuperan_su_documento(tmp_path: Path):
+    if not os.getenv("CURSO_LLM_REAL"):
+        pytest.skip("Necesita Ollama real: define CURSO_LLM_REAL=1")
+
+    from comun import llm
+
+    llm.usar_llm_real()
+    casos = [
+        ("¿Puedo usar números en coma flotante para el precio de un envío?", "04_guia_estilo_python.md"),
+        ("¿Cómo organizo las carpetas de un microservicio nuevo?", "05_arquitectura_referencia.md"),
+        ("¿Qué longitud máxima se permite en una merge request?", "04_guia_estilo_python.md"),
+    ]
+    for pregunta, documento in casos:
+        resultados = buscar(
+            pregunta,
+            k=3,
+            ruta=tmp_path / "chroma",
+        )
+        assert documento in [resultado["documento"] for resultado in resultados]
 
 
 def test_el_conjunto_dorado_es_devassist_y_cubre_los_tipos():

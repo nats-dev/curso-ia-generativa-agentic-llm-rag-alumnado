@@ -2,10 +2,12 @@
 
 ## Alcance
 
-El conjunto dorado está en `evals/preguntas_recuperacion.jsonl`. Incluye 15
-preguntas: 5 con palabras iguales, 5 parafraseadas, 3 con códigos o siglas y 2
-sin fuente. Solo se incluyen las 13 preguntas con fuente en las métricas.
-Las únicas fuentes indexadas son las cinco aprobadas por el ADR-002:
+El conjunto está en `evals/preguntas_recuperacion.jsonl`. Incluye 15
+preguntas: 5 con palabras iguales o muy próximas, 5 parafraseadas, 3 con
+códigos o siglas y 2 sin fuente. Solo las 13 preguntas con fuente intervienen
+en las métricas.
+
+Las fuentes RAG son las cinco aprobadas por el ADR-002:
 
 - `02_politica_seguridad_informacion.md`
 - `03_politica_uso_ia.md`
@@ -13,47 +15,50 @@ Las únicas fuentes indexadas son las cinco aprobadas por el ADR-002:
 - `05_arquitectura_referencia.md`
 - `08_procedimiento_gestion_cambios.md`
 
-No se indexan vacaciones, infraestructura, Terraform, actas ni otros documentos
-ajenos al ámbito de DevAssist.
+No se indexan documentos ajenos al ámbito de DevAssist.
 
-## Resultados
+## Resultados medidos
 
-Ejecutar `python -m rag.busqueda` dentro de este proyecto para reproducir la
-tabla medible con el modelo y el hardware disponibles. Las filas deben
-registrarse aquí sin sustituir métricas reales por valores inventados.
+La latencia se obtuvo con `medir` de la sesión 2, repitiendo la ejecución
+completa de cada consulta tres veces y calculando la media.
 
 | Configuración | Hit@1 | Hit@3 | MRR | Fallos | Latencia media |
 |---|---:|---:|---:|---|---:|
-| BM25 | 1.000 | 1.000 | 1.000 | — | 0.0008 s |
-| Semántica por secciones | 1.000 | 1.000 | 1.000 | — | 0.1279 s |
-| Híbrida RRF k=60 | 1.000 | 1.000 | 1.000 | — | 0.0630 s |
-| Semántica 500 caracteres | 1.000 | 1.000 | 1.000 | — | 0.0260 s |
-| Híbrida RRF k=10 + 500 caracteres | 1.000 | 1.000 | 1.000 | — | 0.0261 s |
+| BM25 | 0.846 | 0.923 | 0.885 | P07 | 0.0002 s |
+| Semántica por secciones | 1.000 | 1.000 | 1.000 | — | 0.0169 s |
+| Híbrida RRF k=60 | 0.846 | 0.923 | 0.872 | P07 | 0.0173 s |
+| Semántica 500 caracteres | 1.000 | 1.000 | 1.000 | — | 0.0170 s |
+| Híbrida RRF k=10 + 500 caracteres | 0.846 | 0.923 | 0.872 | P07 | 0.0172 s |
 
-La medición se hizo con las 13 preguntas relevantes del conjunto DevAssist y
-el mismo corpus de cinco fuentes RAG. Las dos preguntas sin fuente no forman
-parte del cálculo numérico. Todas las configuraciones resolvieron los 13 casos
-dentro del top-1, por lo que no hay fallos que clasificar en vocabulario,
-troceado o ambigüedad en esta muestra.
+Las dos preguntas sin fuente no forman parte del cálculo numérico. P07 es el
+único fallo observado con el conjunto difícil final.
 
-## Análisis y decisión
+## Análisis de fallos
 
-La tabla no debe darse por válida hasta medirla con el mismo conjunto, modelo
-de embeddings y hardware para las cinco variantes. La decisión debe basarse en
-Hit@1/Hit@3 y MRR, revisando cada fallo:
+P07 («¿Cómo organizo las carpetas de un microservicio nuevo?») falló en BM25
+y en las dos variantes híbridas dentro del top-3. La consulta parafrasea
+«estructura de un servicio» como «carpetas de un microservicio nuevo», mientras
+el documento usa «dominio», «aplicación», «adaptadores» y «tests». Es un fallo
+principalmente de **vocabulario**. La búsqueda semántica encontró el documento
+correcto en primer lugar.
 
-- vocabulario exacto frente a parafraseo;
-- fragmento separado o contexto insuficiente;
-- ambigüedad real de la pregunta;
-- documento fuera del alcance de DevAssist.
+P08 («¿De qué trata ATL-ARQ-005?») ya no es un fallo. Se corrigió la
+indexación incluyendo el código `codigo` del front matter en el texto de cada
+trozo. Así las consultas por identificador pueden compararse léxicamente y no
+depender solo de la proximidad semántica.
 
-La medición empírica no demuestra una degradación del troceado por secciones:
-se mantiene el 1.000 en Hit@1, Hit@3 y MRR. Como no hay evidencia de que una
-variante fija mejore la recuperación y el objetivo incluye citas trazables,
-se conserva el troceado por secciones aprobado en el ADR-001.
+No aparecen fallos de troceado ni ambigüedad en el conjunto medido: las
+secciones recuperadas contienen el apartado correcto y las consultas con fuente
+tienen una respuesta verificable.
 
-Se selecciona **semántica persistente sobre fragmentos por secciones** como
-configuración de implementación. La semántica base mantiene el comportamiento
-ADR-001, recupera todos los casos en esta muestra y no añade la complejidad
-operativa de mantener dos índices persistentes. Las variantes híbridas quedan
-como mejora futura si aparecen fallos de códigos exactos.
+## Decisión
+
+Se selecciona **semántica persistente por secciones**. Alcanza 1.000 en Hit@1,
+Hit@3 y MRR, conserva citas por apartado exigidas por el ADR-001 e incorpora
+los códigos del front matter en el texto indexado.
+
+Las variantes semánticas empatan esta muestra, pero la semántica por secciones
+mantiene la menor modificación frente a la arquitectura y evita multiplicar
+fragmentos. Las híbridas RRF se descartan para la configuración ganadora:
+obtienen 0.846 Hit@1 y 0.923 Hit@3 en esta muestra. El apoyo léxico desplaza
+P07 al recuperar documentos irrelevantes.

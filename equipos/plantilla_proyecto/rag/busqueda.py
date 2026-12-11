@@ -10,6 +10,10 @@ from pathlib import Path
 
 import chromadb
 
+S02_EJERCICIOS = Path(__file__).resolve().parents[3] / "sesion_02_ia_responsable_genai" / "ejercicios"
+sys.path.insert(0, str(S02_EJERCICIOS))
+from s02_ej2_primeras_llamadas import medir as medir_sesion_2  # noqa: E402
+
 RAIZ_PROYECTO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ_PROYECTO))
 import entorno  # noqa: E402,F401
@@ -39,11 +43,21 @@ def cargar_trozos_devassist(max_caracteres: int = 1500) -> list[Trozo]:
         for documento in cargar_documentos()
         if documento.nombre in FUENTES_RAG
     ]
-    return [
-        trozo
-        for documento in documentos
-        for trozo in trocear_por_secciones(documento, max_caracteres=max_caracteres)
-    ]
+    trozos = []
+    for documento in documentos:
+        codigo = documento.metadatos.get("codigo")
+        for trozo in trocear_por_secciones(documento, max_caracteres=max_caracteres):
+            texto = trozo.texto
+            if codigo:
+                texto = f"Código del documento: {codigo}\n\n{texto}"
+            trozos.append(Trozo(
+                id=trozo.id,
+                documento=trozo.documento,
+                seccion=trozo.seccion,
+                texto=texto,
+                metadatos=trozo.metadatos,
+            ))
+    return trozos
 
 
 def crear_coleccion(ruta: Path | str = RUTA_INDICE, nombre: str = NOMBRE_COLECCION):
@@ -177,7 +191,11 @@ def comparar() -> str:
     semantico = BuscadorSemantico(secciones)
     hibrido = BuscadorHibrido(bm25, semantico)
     semantico_500 = BuscadorSemantico(secciones_500)
-    hibrido_500 = BuscadorHibrido(BuscadorBM25(secciones_500), semantico_500)
+    hibrido_500 = BuscadorHibrido(
+        BuscadorBM25(secciones_500),
+        semantico_500,
+        k_rrf=10,
+    )
 
     estrategias = [
         ("BM25", bm25),
@@ -192,9 +210,15 @@ def comparar() -> str:
         fallos = []
         tiempos = []
         for pregunta in preguntas:
-            inicio = time.perf_counter()
-            resultados = buscador.buscar(pregunta["pregunta"], 3)
-            tiempos.append(time.perf_counter() - inicio)
+            tiempos_item = []
+            for _ in range(3):
+                resultados, segundos = medir_sesion_2(
+                    buscador.buscar,
+                    pregunta["pregunta"],
+                    3,
+                )
+                tiempos_item.append(segundos)
+            tiempos.append(sum(tiempos_item) / len(tiempos_item))
             documentos = [trozo.documento for trozo, _ in resultados]
             if pregunta["fuente"] in documentos[:1]:
                 hit1 += 1

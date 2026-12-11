@@ -80,6 +80,16 @@ def test_ej2_hibrido():
     assert resultados[0][0].id == "t2" and len(resultados) == 2
 
 
+def test_ej2_hibrido_k_rrf_personalizable():
+    hibrido = ej2.BuscadorHibrido(
+        ej2.BuscadorBM25(TROZOS),
+        ej2.BuscadorSemantico(TROZOS),
+        candidatos=4,
+        k_rrf=10,
+    )
+    assert hibrido.k_rrf == 10
+
+
 # ---------------------------------------------------------------- Ejercicio 3
 def test_ej3_acierto_y_rango():
     docs = ["a", "b", "c"]

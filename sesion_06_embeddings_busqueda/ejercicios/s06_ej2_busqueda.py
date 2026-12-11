@@ -96,15 +96,16 @@ def fusion_rrf(rankings: list[list[str]], k: int = 60) -> list[tuple[str, float]
 
 
 class BuscadorHibrido:
-    def __init__(self, lexico: BuscadorBM25, semantico: BuscadorSemantico, candidatos: int = 20) -> None:
+    def __init__(self, lexico: BuscadorBM25, semantico: BuscadorSemantico, candidatos: int = 20, k_rrf: int = 60) -> None:
         self.lexico, self.semantico, self.candidatos = lexico, semantico, candidatos
+        self.k_rrf = k_rrf
         self.por_id = {t.id: t for t in lexico.trozos}
 
     def buscar(self, consulta: str, k: int = 5) -> list[tuple[Trozo, float]]:
         """Fusiona con RRF los ``candidatos`` primeros de cada buscador y devuelve los ``k`` mejores."""
         ranking_lexico = [t.id for t, _ in self.lexico.buscar(consulta, self.candidatos)]
         ranking_semantico = [t.id for t, _ in self.semantico.buscar(consulta, self.candidatos)]
-        fusion = fusion_rrf([ranking_lexico, ranking_semantico])
+        fusion = fusion_rrf([ranking_lexico, ranking_semantico], k=self.k_rrf)
         return [(self.por_id[id_], puntuacion) for id_, puntuacion in fusion[:k]]
 
 
