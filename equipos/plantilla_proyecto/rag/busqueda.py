@@ -28,8 +28,8 @@ from comun import llm  # noqa: E402
 from comun.documentos import Documento, Trozo, cargar_documentos, trocear_por_secciones  # noqa: E402
 from sesion_06_embeddings_busqueda.ejercicios.s06_ej2_busqueda import (  # noqa: E402
     BuscadorBM25,
-    BuscadorHibrido,
     BuscadorSemantico,
+    fusion_rrf,
 )
 
 FUENTES_RAG = [
@@ -248,6 +248,31 @@ def buscar(
 
 
 # ---------------------------------------------------------------- comparativa
+class BuscadorHibrido:
+    """BM25 + semántica fusionados con RRF, con ``k_rrf`` configurable.
+
+    Se define aquí, y no en el ejercicio 2 del curso, para poder probar otro ``k``
+    de RRF sin modificar el material del curso ni sus pruebas.
+    """
+
+    def __init__(
+        self,
+        lexico: BuscadorBM25,
+        semantico: BuscadorSemantico,
+        candidatos: int = 20,
+        k_rrf: int = 60,
+    ) -> None:
+        self.lexico, self.semantico = lexico, semantico
+        self.candidatos, self.k_rrf = candidatos, k_rrf
+        self.por_id = {t.id: t for t in lexico.trozos}
+
+    def buscar(self, consulta: str, k: int = 5) -> list[tuple[Trozo, float]]:
+        ranking_lexico = [t.id for t, _ in self.lexico.buscar(consulta, self.candidatos)]
+        ranking_semantico = [t.id for t, _ in self.semantico.buscar(consulta, self.candidatos)]
+        fusion = fusion_rrf([ranking_lexico, ranking_semantico], k=self.k_rrf)
+        return [(self.por_id[id_], puntuacion) for id_, puntuacion in fusion[:k]]
+
+
 def cargar_preguntas(ruta: Path = RUTA_PREGUNTAS) -> list[dict]:
     return [json.loads(linea) for linea in ruta.read_text(encoding="utf-8").splitlines() if linea.strip()]
 

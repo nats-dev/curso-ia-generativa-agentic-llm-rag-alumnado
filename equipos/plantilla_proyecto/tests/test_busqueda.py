@@ -120,6 +120,23 @@ def test_cambiar_de_modelo_de_embeddings_reindexa(tmp_path: Path, monkeypatch):
     assert coleccion.get()["metadatas"][0]["modelo_embeddings"] == llm.MODELO_EMBEDDINGS
 
 
+def test_hibrido_usa_el_k_de_rrf_configurado():
+    from sesion_06_embeddings_busqueda.ejercicios.s06_ej2_busqueda import BuscadorBM25, BuscadorSemantico
+
+    from rag.busqueda import BuscadorHibrido
+
+    trozos = [
+        Trozo("t0", "a.md", "A", "decimal importes redondeo"),
+        Trozo("t1", "b.md", "B", "merge request aprobación"),
+    ]
+    bm25, semantico = BuscadorBM25(trozos), BuscadorSemantico(trozos)
+    k10 = BuscadorHibrido(bm25, semantico, k_rrf=10).buscar("decimal importes", 2)
+    k60 = BuscadorHibrido(bm25, semantico).buscar("decimal importes", 2)
+    assert k10[0][0].id == k60[0][0].id == "t0"
+    assert k10[0][1] == pytest.approx(2 / 11)  # 1/(10+1) en cada ranking
+    assert k60[0][1] == pytest.approx(2 / 61)
+
+
 def test_troceado_fijo_de_500_caracteres_con_solape():
     documento = Documento("x.md", "X", "a" * 1200, {"codigo": "ATL-X-001"})
     trozos = trocear_fijo(documento, tamano=500, solape=50)
