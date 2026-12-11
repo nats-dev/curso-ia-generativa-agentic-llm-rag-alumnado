@@ -3,7 +3,7 @@
 <!-- cabecera:inicio -->
 | Fecha | Horario | Modalidad | Módulos | Hito |
 | --- | --- | --- | --- | --- |
-| Miércoles 23 de diciembre de 2026 | 09:00-15:00 | Presencial | M7 · Proyecto final y evaluación (6 h) | H4 · Aplicación y proyecto |
+| Miércoles 23 de diciembre de 2026 | 08:00-14:30 | Remoto | M7 · Proyecto final y evaluación (6 h) | H4 · Aplicación y proyecto |
 
 **Objetivo:** Demostrar una solución funcional, argumentar decisiones y valorar calidad, riesgos y mejoras.
 <!-- cabecera:fin -->
@@ -15,14 +15,15 @@
 
 | Hora | Min | Tipo | Bloque |
 | --- | --- | --- | --- |
-| 09:00 | 15 | Teoría | Activación: orden del día y criterios |
-| 09:15 | 100 | Práctica | Finalización, pruebas y ensayo |
-| 10:55 | 10 | Pausa | Pausa |
-| 11:05 | 90 | Práctica | Demo Day: 3 equipos × (15 min de demo + 15 min de preguntas) |
-| 12:35 | 16 | Práctica | Evaluación entre pares |
-| 12:51 | 60 | Teoría | Prueba individual teórico-práctica |
-| 13:51 | 45 | Teoría | Defensa individual de decisiones |
-| 14:36 | 24 | Teoría | Retrospectiva y cierre del curso |
+| 08:00 | 15 | Teoría | Activación: orden del día y criterios |
+| 08:15 | 100 | Práctica | Finalización, pruebas y ensayo |
+| 09:55 | 10 | Pausa | Pausa |
+| 10:05 | 90 | Práctica | Demo Day: 3 equipos × (15 min de demo + 15 min de preguntas) |
+| 11:35 | 16 | Práctica | Evaluación entre pares |
+| 11:51 | 60 | Teoría | Prueba individual teórico-práctica |
+| 12:51 | 45 | Teoría | Defensa individual de decisiones |
+| 13:36 | 24 | Teoría | Retrospectiva y cierre del curso |
+| 14:00 | 30 | Recuperación | Contenido de la sesión 7 (Lun 14/12, sin clase) |
 
 Teoría: 2 h 24 min · práctica: 3 h 36 min (las pausas computan en el bloque práctico).
 <!-- agenda:fin -->
@@ -45,16 +46,17 @@ El enunciado completo y la rúbrica del proyecto están en [`proyecto_final/READ
 
 | Hora | Qué | Detalle |
 | --- | --- | --- |
-| 09:00 | Activación | Orden del día, criterios y turnos de la demo |
-| 09:15 | Finalización y pruebas | Último ciclo de evaluación, congelación del código, etiqueta `v1.0`, ensayo |
-| 10:55 | Pausa | |
-| 11:05 | Demo Day | Tres equipos × (15 min de demo + 15 min de preguntas del comité) |
-| 12:35 | Evaluación entre pares | Cada persona valora a los otros dos equipos y a su propio equipo |
-| 12:51 | Prueba individual | 60 minutos |
-| 13:51 | Defensa individual | Por equipos (15 min cada uno): 3 minutos por persona con una pregunta sobre una decisión del proyecto |
-| 14:36 | Retrospectiva y cierre | Qué te llevas, qué harías distinto, próximos pasos |
+| 08:00 | Activación | Orden del día, criterios y turnos de la demo |
+| 08:15 | Finalización y pruebas | Último ciclo de evaluación, congelación del código, etiqueta `v1.0`, ensayo |
+| 09:55 | Pausa | |
+| 10:05 | Demo Day | Tres equipos × (15 min de demo + 15 min de preguntas del comité) |
+| 11:35 | Evaluación entre pares | Cada persona valora a los otros dos equipos y a su propio equipo |
+| 11:51 | Prueba individual | 60 minutos |
+| 12:51 | Defensa individual | Por equipos (15 min cada uno): 3 minutos por persona con una pregunta sobre una decisión del proyecto |
+| 13:36 | Retrospectiva y cierre | Qué te llevas, qué harías distinto, próximos pasos |
+| 14:00 | Recuperación | Media hora del contenido de la sesión 7 (el lunes 14/12 no hay clase) |
 
-## 14.2 Checklist final del MVP (antes de las 10:45)
+## 14.2 Checklist final del MVP (antes de las 09:45)
 
 - [ ] `python comprobar_entorno.py` sin errores en el portátil de la demo.
 - [ ] El asistente arranca con una sola orden documentada en el README (`streamlit run app.py`).

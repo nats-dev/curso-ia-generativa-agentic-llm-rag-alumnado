@@ -3,7 +3,7 @@
 <!-- cabecera:inicio -->
 | Fecha | Horario | Modalidad | Módulos | Hito |
 | --- | --- | --- | --- | --- |
-| Jueves 3 de diciembre de 2026 | 08:00-14:00 | Por confirmar | M1 · Introducción a la Inteligencia Artificial (2 h) + M2 · Introducción a GenAI y LLM (4 h) | H1 · Fundamentos y prompting |
+| Jueves 3 de diciembre de 2026 | 08:00-14:30 | Remoto | M1 · Introducción a la Inteligencia Artificial (2 h) + M2 · Introducción a GenAI y LLM (4 h) | H1 · Fundamentos y prompting |
 
 **Objetivo:** Aplicar criterios de IA responsable y explicar qué hace generativo a un modelo.
 <!-- cabecera:fin -->
@@ -23,6 +23,7 @@ Al terminar esta sesión sabrás identificar los riesgos de un caso de uso de IA
 | 11:10 | 66 | Práctica | M2 | Laboratorio: primeras llamadas a un LLM local desde Python |
 | 12:16 | 80 | Práctica | M2 | Reto: comparación guiada de herramientas y modelos |
 | 13:36 | 24 | Teoría | M2 | Cierre: conclusiones y preguntas de repaso |
+| 14:00 | 30 | Recuperación |  | Contenido de la sesión 7 (Lun 14/12, sin clase) |
 
 Teoría: 2 h 24 min · práctica: 3 h 36 min (las pausas computan en el bloque práctico).
 <!-- agenda:fin -->

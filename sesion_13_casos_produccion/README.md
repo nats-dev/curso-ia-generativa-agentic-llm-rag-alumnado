@@ -3,7 +3,7 @@
 <!-- cabecera:inicio -->
 | Fecha | Horario | Modalidad | Módulos | Hito |
 | --- | --- | --- | --- | --- |
-| Martes 22 de diciembre de 2026 | 09:00-15:00 | Remoto | M6 · Aplicaciones prácticas de IA Generativa (4 h) + M7 · Proyecto final y evaluación (2 h) | H4 · Aplicación y proyecto |
+| Martes 22 de diciembre de 2026 | 09:00-15:30 | Presencial | M6 · Aplicaciones prácticas de IA Generativa (4 h) + M7 · Proyecto final y evaluación (2 h) | H4 · Aplicación y proyecto |
 
 **Objetivo:** Evaluar viabilidad y diseñar una solución integradora alineada con una necesidad real.
 <!-- cabecera:fin -->
@@ -24,6 +24,7 @@ Esta sesión une las piezas y mira hacia el cliente. En la primera parte verás 
 | 13:00 | 30 | Teoría | M7 | Teoría: qué se evalúa en el proyecto final |
 | 13:30 | 66 | Práctica | M7 | Taller: canvas, propuesta técnica y plan de validación |
 | 14:36 | 24 | Teoría | M7 | Cierre: ensayo relámpago de la demo |
+| 15:00 | 30 | Recuperación |  | Contenido de la sesión 7 (Lun 14/12, sin clase) |
 
 Teoría: 2 h 24 min · práctica: 3 h 36 min (las pausas computan en el bloque práctico).
 <!-- agenda:fin -->

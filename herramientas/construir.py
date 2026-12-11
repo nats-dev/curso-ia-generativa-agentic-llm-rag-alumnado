@@ -115,8 +115,17 @@ def sumar(hora: str, minutos: int) -> str:
 
 
 def horario(sesion: dict) -> str:
-    total = sum(b["min"] for b in sesion["bloques"])
+    """Horario real del día: los bloques (360 min) más la ``recuperacion`` opcional, en minutos, que se
+    añade al final. Las sesiones con ``sin_clase`` no tienen horario: su contenido se recupera en las demás."""
+    if sesion.get("sin_clase"):
+        return "No hay clase"
+    total = sum(b["min"] for b in sesion["bloques"]) + sesion.get("recuperacion", 0)
     return f"{sesion['inicio']}-{sumar(sesion['inicio'], total)}"
+
+
+def nota_sin_clase(ctx: "Contexto") -> str:
+    """Frase para los resúmenes: qué día no hay clase y cómo se recupera ('' si no hay ninguno)."""
+    return " ".join(s["sin_clase"] for s in ctx.sesiones if s.get("sin_clase"))
 
 
 def horas_texto(minutos: int) -> str:
@@ -165,10 +174,14 @@ def validar_guion(sesion: dict, guia: str) -> list[str]:
     filas = re.findall(r"^\|\s*(\d{2}:\d{2})\s*\|\s*(\d+)\s*\|", guia, flags=re.MULTILINE)
     if not filas:
         return [f"Sesión {sesion['n']}: la guía docente no tiene guion minuto a minuto"]
+    if sesion.get("sin_clase"):
+        return []  # no se imparte: su guion queda como referencia del contenido que se recupera
     esperado, hora = [], sesion["inicio"]
     for b in sesion["bloques"]:
         esperado.append((hora, str(b["min"])))
         hora = sumar(hora, b["min"])
+    if sesion.get("recuperacion"):
+        esperado.append((hora, str(sesion["recuperacion"])))
     if filas != esperado:
         return [f"Sesión {sesion['n']}: el guion de la guía ({filas}) no coincide con curso.json ({esperado})"]
     return []
@@ -204,20 +217,32 @@ def md_agenda_sesion(ctx: Contexto, s: dict) -> str:
             teoria += b["min"]
         else:
             practica += b["min"]
+    sin_clase = [o for o in ctx.sesiones if o.get("sin_clase")]
+    if s.get("recuperacion") and sin_clase:
+        fila = [hora, str(s["recuperacion"]), "Recuperación",
+                f"Contenido de la sesión {sin_clase[0]['n']} ({fecha_corta(sin_clase[0])}, sin clase)"]
+        if varios:
+            fila.insert(3, "")
+        filas.append(fila)
     cabecera = ["Hora", "Min", "Tipo"] + (["Módulo"] if varios else []) + ["Bloque"]
-    return (f"### Agenda de la sesión\n\n{tabla_md(cabecera, filas)}\n\n"
+    aviso = f"> **{s['sin_clase']}** La agenda es la prevista para este contenido.\n\n" if s.get("sin_clase") else ""
+    return (f"### Agenda de la sesión\n\n{aviso}{tabla_md(cabecera, filas)}\n\n"
             f"Teoría: {horas_texto(teoria)} · práctica: {horas_texto(practica)} (las pausas computan en el bloque práctico).")
 
 
 def md_resumen(ctx: Contexto) -> str:
     c = ctx.curso
     presenciales = [fecha_corta(s) for s in ctx.sesiones if s["modalidad"] == "Presencial"]
-    pendientes = [fecha_corta(s) for s in ctx.sesiones if s["modalidad"] not in ("Presencial", "Remoto")]
+    pendientes = [fecha_corta(s) for s in ctx.sesiones
+                  if s["modalidad"] not in ("Presencial", "Remoto") and not s.get("sin_clase")]
     modalidad = f"Presencial: {', '.join(presenciales)}. Resto en remoto"
     if pendientes:
         modalidad += f" (por confirmar: {', '.join(pendientes)})"
+    duracion = f"{c['horas']} horas en {len(ctx.sesiones)} sesiones de 6 horas"
+    if nota_sin_clase(ctx):
+        duracion += f". {nota_sin_clase(ctx)}"
     return tabla_md(["", ""], [
-        ["Duración", f"{c['horas']} horas en {len(ctx.sesiones)} sesiones de 6 horas"],
+        ["Duración", duracion],
         ["Fechas", c["fechas"]],
         ["Modalidad", modalidad],
         ["Participantes", f"{c['participantes']} personas en {len(c['equipos'])} equipos de {c['participantes'] // len(c['equipos'])}"],
@@ -480,6 +505,16 @@ class Pagina:
     transformar: object = None  # función opcional sobre el texto Markdown
 
 
+# Material docente que se publica como página en docs/ (solo versión del profesor). Lista cerrada a
+# propósito: el resto de docente/ no se convierte en HTML.
+PAGINAS_DOCENTE = ["checklist_previo", "evaluacion_pares", "lecciones_aprendidas", "prueba_individual",
+                   "servidor_compartido"]
+
+
+def paginas_docente(ctx: Contexto) -> list[Path]:
+    return [ruta for nombre in PAGINAS_DOCENTE if (ruta := ctx.raiz / "docente" / f"{nombre}.md").exists()]
+
+
 def paginas(ctx: Contexto) -> list[Pagina]:
     lista: list[Pagina] = []
     for s in ctx.sesiones:
@@ -510,7 +545,7 @@ def paginas(ctx: Contexto) -> list[Pagina]:
         ("GUIA_DOCENTE.md", "guia_docente.html", "Guía docente del curso"),
         ("evaluacion/README.md", "evaluacion.html", "Evaluación"),
     ] + [(f"docente/{p.name}", f"docente_{p.stem}.html", texto_plano(primer_titulo(leer(p)) or p.stem))
-         for p in sorted((ctx.raiz / "docente").glob("*.md"))]:
+         for p in paginas_docente(ctx)]:
         lista.append(Pagina(ctx.raiz / origen, destino, titulo, pie='<a href="index.html">Índice del curso</a>', profesor=True))
     if (ctx.raiz / "docente" / "prueba_individual.md").exists():
         lista.append(Pagina(ctx.raiz / "docente" / "prueba_individual.md", "docente_prueba_individual_enunciado.html",
@@ -570,7 +605,7 @@ def pagina_indice(ctx: Contexto) -> str:
     if ctx.profesor:
         enlaces_docente = [tarjeta("Docente", "Guía docente del curso", [("guia_docente.html", "Leer")], "profe"),
                            tarjeta("Docente", "Evaluación y calificaciones", [("evaluacion.html", "Leer")], "profe")]
-        for ruta in sorted((ctx.raiz / "docente").glob("*.md")):
+        for ruta in paginas_docente(ctx):
             enlaces = [(f"docente_{ruta.stem}.html", "Leer")]
             if ruta.stem == "prueba_individual":
                 enlaces.append(("docente_prueba_individual_enunciado.html", "Enunciado para imprimir"))
@@ -1072,7 +1107,8 @@ def presentacion_curso(ctx: Contexto) -> str:
     secciones.append(f'<section id="calendario" data-menu="Calendario"><header class="cabecera"><p class="antetitulo">{html.escape(c["fechas"])}</p>'
                      f'<h2>Calendario</h2></header><div class="cuerpo"><p class="ayuda">Pasa el ratón o haz clic en una sesión para ver su contenido.</p>'
                      f'<div class="calendario">{"".join(dias)}</div><div class="detalle-dia" aria-live="polite">'
-                     f'Catorce sesiones de seis horas. Presenciales: {", ".join(fecha_corta(s) for s in sesiones if s["modalidad"] == "Presencial")}.'
+                     f'Catorce sesiones de seis horas. Presenciales: {", ".join(fecha_corta(s) for s in sesiones if s["modalidad"] == "Presencial")}. '
+                     f'{html.escape(nota_sin_clase(ctx))}'
                      f'</div></div></section>')
     modulos = "".join(f'<a class="tarjeta" href="sesion_{next(s["n"] for s in sesiones if any(i == m["id"] for i, _ in s["modulos"])):02d}.html">'
                       f'<span class="n">{m["id"]}</span><span class="t">{html.escape(m["nombre"])}</span><span class="tiempo">{m["horas"]} h</span></a>'
@@ -1114,6 +1150,17 @@ def presentacion_curso(ctx: Contexto) -> str:
 # ---------------------------------------------------------------------------------------- construcción
 
 
+def limpiar_docs(docs: Path) -> None:
+    """Borra lo que genera ``construir``: las páginas HTML de ``docs/``, ``.nojekyll`` y, en ``presentacion/``,
+    ``recursos/``, ``index.html`` y ``sesion_NN.html``. El resto son fuentes escritas a mano y se conservan:
+    los ADR, ``arquitectura_rag.md``, ``revision_cruzada.md`` o cualquier otro HTML de ``presentacion/``."""
+    presentacion = docs / "presentacion"
+    borrar_carpeta(presentacion / "recursos")
+    for pagina in [*docs.glob("*.html"), docs / ".nojekyll", presentacion / "index.html",
+                   *presentacion.glob("sesion_[0-9][0-9].html")]:
+        pagina.unlink(missing_ok=True)
+
+
 def borrar_carpeta(carpeta: Path, intentos: int = 10) -> None:
     """``rmtree`` robusto en Windows: quita el atributo de solo lectura (OneDrive lo pone en algunas carpetas)
     y reintenta, porque OneDrive o el antivirus bloquean un instante las carpetas recién vaciadas."""
@@ -1139,8 +1186,8 @@ def borrar_carpeta(carpeta: Path, intentos: int = 10) -> None:
 
 def construir(ctx: Contexto) -> None:
     if ctx.docs.exists():
-        borrar_carpeta(ctx.docs)
-    (ctx.docs / "presentacion").mkdir(parents=True)
+        limpiar_docs(ctx.docs)
+    (ctx.docs / "presentacion").mkdir(parents=True, exist_ok=True)
     shutil.copytree(PLANTILLA / "presentacion_recursos", ctx.docs / "presentacion" / "recursos")
 
     lista = paginas(ctx)
