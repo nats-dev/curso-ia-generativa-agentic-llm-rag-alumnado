@@ -14,3 +14,6 @@
 {"id":"P14","pregunta":"¿De qué trata ATL-ARQ-005?","fuente":"05_arquitectura_referencia.md","respuesta":"Arquitectura de referencia de aplicaciones","tipo":"codigo_sigla"}
 {"id":"P15","pregunta":"¿Qué versión de Java usa Faro?","fuente":null,"respuesta":"No consta","tipo":"sin_fuente"}
 {"id":"P16","pregunta":"¿Cuál es el precio de la licencia anual de Faro-IA?","fuente":null,"respuesta":"No consta","tipo":"sin_fuente"}
+{"id":"P17","pregunta":"¿Qué versión de Node.js usamos en los proyectos de frontend?","fuente":null,"respuesta":"No consta","tipo":"sin_fuente"}
+{"id":"P18","pregunta":"¿Cuántos días a la semana puedo teletrabajar?","fuente":null,"respuesta":"No consta","tipo":"sin_fuente"}
+{"id":"P19","pregunta":"¿En cuánto tiempo hay que resolver una incidencia crítica de Faro?","fuente":null,"respuesta":"No consta","tipo":"sin_fuente"}
