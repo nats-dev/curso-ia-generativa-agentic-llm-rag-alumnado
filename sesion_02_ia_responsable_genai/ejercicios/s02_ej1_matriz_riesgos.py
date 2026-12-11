@@ -23,26 +23,22 @@ class Riesgo(BaseModel):
 
 def exposicion(riesgo: Riesgo) -> int:
     """Probabilidad × impacto (de 1 a 25)."""
-    return riesgo.probabilidad * riesgo.impacto
+    raise NotImplementedError("Completa este bloque")
 
 
 def nivel(valor_exposicion: int) -> str:
     """Nivel según la metodología de Atlántica: «bajo» hasta 6, «medio» de 7 a 14, «alto» desde 15."""
-    if valor_exposicion >= 15:
-        return "alto"
-    if valor_exposicion >= 7:
-        return "medio"
-    return "bajo"
+    raise NotImplementedError("Completa este bloque")
 
 
 def ordenar(riesgos: list[Riesgo]) -> list[Riesgo]:
     """Devuelve los riesgos de mayor a menor exposición; a igual exposición, por id."""
-    return sorted(riesgos, key=lambda r: (-exposicion(r), r.id))
+    raise NotImplementedError("Completa este bloque")
 
 
 def sin_control(riesgos: list[Riesgo]) -> list[str]:
     """Ids de los riesgos de nivel medio o alto que no tienen ningún control."""
-    return [r.id for r in riesgos if nivel(exposicion(r)) != "bajo" and not r.controles]
+    raise NotImplementedError("Completa este bloque")
 
 
 def a_markdown(riesgos: list[Riesgo]) -> str:
@@ -51,13 +47,7 @@ def a_markdown(riesgos: list[Riesgo]) -> str:
     Columnas: | Id | Riesgo | Categoría | P | I | Exposición | Nivel | Controles |
     Los controles se separan con «; ». Si no hay, se escribe «(ninguno)».
     """
-    filas = ["| Id | Riesgo | Categoría | P | I | Exposición | Nivel | Controles |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
-    for r in ordenar(riesgos):
-        e = exposicion(r)
-        controles = "; ".join(r.controles) if r.controles else "(ninguno)"
-        filas.append(f"| {r.id} | {r.descripcion} | {r.categoria} | {r.probabilidad} | {r.impacto} | {e} | {nivel(e)} | {controles} |")
-    return "\n".join(filas)
+    raise NotImplementedError("Completa este bloque")
 
 
 def riesgos_ejemplo() -> list[Riesgo]:
