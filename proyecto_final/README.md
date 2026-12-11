@@ -87,7 +87,7 @@ Nota del proyecto = puntos / 30 × 10. Cada persona del comité puntúa por sepa
 
 ## Entrega
 
-Antes de las 10:45 del 23 de diciembre:
+Antes de las 09:45 del 23 de diciembre:
 
 1. Etiqueta `v1.0` en el repositorio del equipo (`git tag v1.0 && git push --tags`).
 2. El verificador `sesion_14_proyecto_final/ejercicios/s14_ej1_verificar_entrega.py` devuelve «Entrega completa: sí».
