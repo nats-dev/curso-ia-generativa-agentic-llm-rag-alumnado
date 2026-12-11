@@ -1,0 +1,24 @@
+# comprobar_entorno.py · Pau · 2026-12-09 · AMD Ryzen 5 5500U, 16 GB
+
+Comprobación del entorno del curso
+
+[OK   ] Python 3.13.13
+[AVISO] No estás en un entorno virtual
+         -> Actívalo: .venv\Scripts\Activate.ps1 (Windows) o source .venv/bin/activate
+[OK   ] Memoria RAM: 15.3 GB
+[AVISO] Disco libre: 10 GB
+         -> Libera espacio: los modelos ocupan entre 2 y 5 GB cada uno.
+[OK   ] Paquetes de Python (13)
+[AVISO] No hay fichero .env (se usan los valores por defecto)
+         -> Copia .env.example como .env
+
+Servidor: http://localhost:11434/v1 · modelo de chat: granite4:micro · modelo de embeddings: embeddinggemma
+
+[OK   ] Servidor accesible (3 modelos)
+[OK   ] Modelo de chat disponible: granite4:micro
+[OK   ] Modelo de embeddings disponible: embeddinggemma
+[OK   ] Chat responde en 0.4 s: «Listo.»
+[OK   ] Embeddings funcionan (dimensión 768)
+
+Resultado: 0 errores, 3 avisos.
+Entorno listo para el curso.
