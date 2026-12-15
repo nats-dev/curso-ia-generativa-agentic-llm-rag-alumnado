@@ -41,7 +41,11 @@ class AgenteReAct:
     def clave_llamada(nombre: str, argumentos: str) -> str:
         """Clave canónica de una llamada: ``nombre`` + argumentos JSON con las claves ordenadas.
         Si los argumentos no son JSON válido, se usan tal cual."""
-        raise NotImplementedError("Completa este bloque")
+        try:
+            canonico = json.dumps(json.loads(argumentos), sort_keys=True, ensure_ascii=False)
+        except (json.JSONDecodeError, TypeError):
+            canonico = argumentos
+        return f"{nombre}:{canonico}"
 
     def ejecutar(self, objetivo: str) -> Resultado:
         """Bucle ReAct.
@@ -57,7 +61,41 @@ class AgenteReAct:
         - Al agotar ``max_pasos``: registra ``"fin"`` y devuelve ``terminado=False, motivo="max_pasos"``.
         ``segundos`` es el tiempo total.
         """
-        raise NotImplementedError("Completa este bloque")
+        inicio = time.perf_counter()
+        mensajes: list[dict[str, Any]] = [{"role": "system", "content": self.sistema},
+                                          {"role": "user", "content": objetivo}]
+        pasos: list[dict] = []
+        vistas: dict[str, int] = {}
+        llamadas = 0
+        self.traza.registrar("inicio", objetivo=objetivo)
+
+        def terminar(respuesta: str, terminado: bool, motivo: str) -> Resultado:
+            segundos = round(time.perf_counter() - inicio, 3)
+            self.traza.registrar("fin", motivo=motivo, respuesta=respuesta, llamadas_modelo=llamadas, segundos=segundos)
+            return Resultado(respuesta, terminado, motivo, pasos, llamadas, segundos)
+
+        for numero in range(1, self.max_pasos + 1):
+            mensaje = llm.chat_completo(mensajes, herramientas=self.herramientas, temperatura=0).choices[0].message
+            llamadas += 1
+            pedidas = mensaje.tool_calls or []
+            self.traza.registrar("modelo", paso=numero, herramientas=[t.function.name for t in pedidas])
+            if not pedidas:
+                return terminar(mensaje.content or "", True, "respuesta")
+
+            mensajes.append(mensaje.model_dump(exclude_none=True))
+            for llamada in pedidas:
+                nombre, argumentos = llamada.function.name, llamada.function.arguments
+                clave = self.clave_llamada(nombre, argumentos)
+                if vistas.get(clave, 0) >= self.max_repeticiones:
+                    return terminar(f"Me he detenido: repetía la misma acción ({nombre}) sin avanzar.", False, "bucle")
+                vistas[clave] = vistas.get(clave, 0) + 1
+                resultado = ejecutar_herramienta(nombre, argumentos, self.registro)
+                mensajes.append({"role": "tool", "tool_call_id": llamada.id, "content": resultado})
+                pasos.append({"herramienta": nombre, "argumentos": argumentos, "resultado": resultado})
+                self.traza.registrar("herramienta", paso=numero, herramienta=nombre, argumentos=argumentos,
+                                     resultado=resultado[:500], error=resultado.startswith("ERROR:"))
+
+        return terminar("No he podido completar la tarea en el número máximo de pasos", False, "max_pasos")
 
 
 if __name__ == "__main__":
