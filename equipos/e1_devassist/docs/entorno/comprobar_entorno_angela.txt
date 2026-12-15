@@ -1,0 +1,21 @@
+# comprobar_entorno.py · Angela · 2026-12-15 · 31 GB RAM
+
+Comprobación del entorno del curso
+
+[OK   ] Python 3.12.10
+[OK   ] Entorno virtual activo
+[OK   ] Memoria RAM: 31.4 GB
+[OK   ] Disco libre: 567 GB
+[OK   ] Paquetes de Python (13)
+[OK   ] Fichero .env encontrado
+
+Servidor: http://localhost:11434/v1 · modelo de chat: granite4:micro · modelo de embeddings: embeddinggemma
+
+[OK   ] Servidor accesible (2 modelos)
+[OK   ] Modelo de chat disponible: granite4:micro
+[OK   ] Modelo de embeddings disponible: embeddinggemma
+[OK   ] Chat responde en 4.5 s: «Listo»
+[OK   ] Embeddings funcionan (dimensión 768)
+
+Resultado: 0 errores, 0 avisos.
+Entorno listo para el curso.
