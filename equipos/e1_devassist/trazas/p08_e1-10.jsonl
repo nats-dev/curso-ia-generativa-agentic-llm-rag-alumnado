@@ -1,0 +1,5 @@
+{"ejecucion": "634e51d9", "momento": "2026-12-15T11:49:15", "tipo": "inicio", "objetivo": "¿Qué versión de Java usa Faro?"}
+{"ejecucion": "634e51d9", "momento": "2026-12-15T11:49:15", "tipo": "guardarrail_entrada", "permitida": true, "inyecciones": [], "pii_ocultados": {}}
+{"ejecucion": "634e51d9", "momento": "2026-12-15T11:49:17", "tipo": "modelo", "herramientas": [], "estado": "fichero=? · funcion=? · codigo_leido=no · hallazgos_estilo=0 · calculos=0 · pruebas_ejecutadas=no · fuentes=[ninguna] · pendientes=[ninguno]", "segundos": 1.819}
+{"ejecucion": "634e51d9", "momento": "2026-12-15T11:49:17", "tipo": "guardarrail_salida", "valida": true, "bloques_python": 0, "errores": []}
+{"ejecucion": "634e51d9", "momento": "2026-12-15T11:49:17", "tipo": "fin", "motivo": "respuesta", "llamadas_modelo": 1, "segundos": 1.822}
