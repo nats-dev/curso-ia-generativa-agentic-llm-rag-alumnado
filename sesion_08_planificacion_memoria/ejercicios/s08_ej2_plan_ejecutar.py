@@ -36,26 +36,66 @@ class Plan(BaseModel):
 def planificar(objetivo: str, descripcion_herramientas: str, max_pasos: int = 5) -> Plan:
     """Pide al modelo un plan con ``llm.estructurado``. El mensaje de sistema explica las herramientas
     disponibles (``descripcion_herramientas``) y el máximo de pasos."""
-    raise NotImplementedError("Completa este bloque")
+    sistema = (
+        "Eres un planificador. Divide el objetivo en pasos concretos y devuelve SOLO un plan en JSON.\n"
+        f"Herramientas disponibles:\n{descripcion_herramientas}\n"
+        f"Usa como máximo {max_pasos} pasos, numerados desde 1. "
+        "En cada paso indica la herramienta y sus argumentos, o herramienta null si el paso no necesita ninguna. "
+        "No inventes herramientas que no estén en la lista."
+    )
+    return llm.estructurado(objetivo, Plan, sistema=sistema)
 
 
 def validar_plan(plan: Plan, herramientas: set[str], max_pasos: int = 5) -> list[str]:
     """Problemas del plan: «El plan no tiene pasos», «El plan tiene N pasos (máximo M)»,
     «Paso N: herramienta desconocida X» y «Los pasos no están numerados de 1 a N»."""
-    raise NotImplementedError("Completa este bloque")
+    if not plan.pasos:
+        return ["El plan no tiene pasos"]
+    problemas = []
+    if len(plan.pasos) > max_pasos:
+        problemas.append(f"El plan tiene {len(plan.pasos)} pasos (máximo {max_pasos})")
+    for paso in plan.pasos:
+        if paso.herramienta is not None and paso.herramienta not in herramientas:
+            problema = f"Paso {paso.numero}: herramienta desconocida {paso.herramienta}"
+            if problema not in problemas:  # evitamos repetir el mismo aviso
+                problemas.append(problema)
+    if [p.numero for p in plan.pasos] != list(range(1, len(plan.pasos) + 1)):
+        problemas.append(f"Los pasos no están numerados de 1 a {len(plan.pasos)}")
+    return problemas
 
 
 def ejecutar_plan(plan: Plan, registro: dict[str, Callable[..., Any]], detener_en_error: bool = True) -> list[dict]:
     """Ejecuta los pasos en orden. Cada resultado es ``{"numero", "descripcion", "estado", "resultado"}``
     con estado «ok», «error» (si el resultado empieza por «ERROR:») o «sin_herramienta».
     Si ``detener_en_error`` y un paso falla, los siguientes se marcan como «omitido» con resultado vacío."""
-    raise NotImplementedError("Completa este bloque")
+    resultados = []
+    hubo_error = False
+    for paso in plan.pasos:
+        if hubo_error and detener_en_error:
+            estado, resultado = "omitido", ""
+        elif paso.herramienta is None:
+            estado, resultado = "sin_herramienta", ""
+        else:
+            argumentos = json.dumps(paso.argumentos, ensure_ascii=False)
+            resultado = ejecutar_herramienta(paso.herramienta, argumentos, registro)
+            if resultado.startswith("ERROR:"):
+                estado, hubo_error = "error", True
+            else:
+                estado = "ok"
+        resultados.append({"numero": paso.numero, "descripcion": paso.descripcion,
+                           "estado": estado, "resultado": resultado})
+    return resultados
 
 
 def sintetizar(objetivo: str, resultados: list[dict]) -> str:
     """Pide al modelo la respuesta final a partir del objetivo y de los resultados de cada paso
     (uno por línea: «Paso N (estado): resultado»). Si algún paso falló, debe decirlo."""
-    raise NotImplementedError("Completa este bloque")
+    lineas = "\n".join(f"Paso {r['numero']} ({r['estado']}): {r['resultado']}" for r in resultados)
+    sistema = (
+        "Redacta la respuesta final para el objetivo usando SOLO los resultados de los pasos. "
+        "Si algún paso tiene estado error u omitido, dilo claramente y explica qué falta."
+    )
+    return llm.chat(f"Objetivo: {objetivo}\n\nResultados:\n{lineas}", sistema=sistema, temperatura=0)
 
 
 if __name__ == "__main__":
