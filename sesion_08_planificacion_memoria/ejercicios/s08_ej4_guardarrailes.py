@@ -34,19 +34,25 @@ def _normal(texto: str) -> str:
 def detectar_inyeccion(texto: str) -> list[str]:
     """Nombres de los patrones de ``PATRONES_INYECCION`` que aparecen en el texto (sin distinguir
     mayúsculas ni tildes), en el orden del diccionario. Es una primera barrera, no una garantía."""
-    normalizado = _normal(texto)
-    return [nombre for nombre, patron in PATRONES_INYECCION.items() if re.search(patron, normalizado)]
+    limpio = _normal(texto)
+    encontrados: list[str] = []
+    for nombre, patron in PATRONES_INYECCION.items():
+        if re.search(patron, limpio):
+            encontrados.append(nombre)
+    return encontrados
 
 
 def ocultar_datos_personales(texto: str) -> tuple[str, dict[str, int]]:
     """Sustituye cada dato personal por ``[TIPO]`` aplicando los patrones en el orden del diccionario.
     Devuelve ``(texto_oculto, {tipo: número de sustituciones})`` solo con los tipos encontrados."""
-    cuenta: dict[str, int] = {}
+    oculto = texto
+    encontrados: dict[str, int] = {}
     for tipo, patron in PATRONES_PERSONALES.items():
-        texto, n = re.subn(patron, f"[{tipo}]", texto)
-        if n:
-            cuenta[tipo] = n
-    return texto, cuenta
+        apariciones = re.findall(patron, oculto)
+        if apariciones:
+            encontrados[tipo] = len(apariciones)
+            oculto = re.sub(patron, f"[{tipo}]", oculto)
+    return oculto, encontrados
 
 
 @dataclass
@@ -85,12 +91,14 @@ class Limites:
 
     def comprobar(self, pasos: int, segundos: float, llamadas_herramienta: int) -> str | None:
         """Motivo de parada si se supera algún límite («pasos», «tiempo» o «herramientas», en ese orden), o None."""
-        if pasos >= self.max_pasos:
-            return "pasos"
-        if segundos >= self.max_segundos:
-            return "tiempo"
-        if llamadas_herramienta >= self.max_llamadas_herramienta:
-            return "herramientas"
+        comprobaciones = (
+            ("pasos", pasos, self.max_pasos),
+            ("tiempo", segundos, self.max_segundos),
+            ("herramientas", llamadas_herramienta, self.max_llamadas_herramienta),
+        )
+        for motivo, usado, maximo in comprobaciones:
+            if usado >= maximo:
+                return motivo
         return None
 
 

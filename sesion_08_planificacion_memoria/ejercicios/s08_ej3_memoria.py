@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -16,8 +15,10 @@ ENTORNOS = ("dev", "pre", "pro")
 
 def tokens_aproximados(mensajes: list[dict[str, Any]]) -> int:
     """Estimación rápida: palabras de todos los contenidos × 1,5, redondeado hacia arriba (int)."""
-    palabras = sum(len(str(m.get("content") or "").split()) for m in mensajes)
-    return math.ceil(palabras * 1.5)
+    total = 0
+    for mensaje in mensajes:
+        total += len(str(mensaje.get("content") or "").split())
+    return (3 * total + 1) // 2  # techo de total × 1,5 sin pasar por float
 
 
 class MemoriaVentana:
