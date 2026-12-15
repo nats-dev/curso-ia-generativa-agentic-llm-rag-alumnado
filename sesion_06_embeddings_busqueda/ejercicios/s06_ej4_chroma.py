@@ -1,4 +1,4 @@
-"""Sesión 6 - Ejercicio 4: base vectorial persistente con Chroma. Solución del profesor.
+"""Sesión 6 - Ejercicio 4: base vectorial persistente con Chroma.
 
     python sesion_06_embeddings_busqueda/ejercicios/s06_ej4_chroma.py
 """
@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import chromadb
@@ -18,50 +19,71 @@ RUTA = Path(__file__).resolve().parents[2] / "indices" / "chroma"
 
 
 def crear_coleccion(ruta: Path | str = RUTA, nombre: str = "atlantica"):
-    """Cliente persistente en ``ruta`` y colección con distancia coseno, SIN función de embeddings
-    propia de Chroma (``embedding_function=None``)."""
+    """Abre (o crea) la colección en disco. Los embeddings los ponemos nosotros con ``llm``,
+    así que Chroma no debe tener función de embeddings; la distancia es la del coseno."""
+    Path(ruta).mkdir(parents=True, exist_ok=True)
     cliente = chromadb.PersistentClient(path=str(ruta))
-    return cliente.get_or_create_collection(nombre, embedding_function=None, configuration={"hnsw": {"space": "cosine"}})
+    configuracion = {"hnsw": {"space": "cosine"}}
+    return cliente.get_or_create_collection(name=nombre, embedding_function=None, configuration=configuracion)
+
+
+def _por_lotes(trozos: list[Trozo], tamano: int) -> Iterator[list[Trozo]]:
+    for inicio in range(0, len(trozos), tamano):
+        yield trozos[inicio:inicio + tamano]
+
+
+def _metadatos(trozo: Trozo) -> dict:
+    meta = dict(trozo.metadatos)
+    meta.update(documento=trozo.documento, seccion=trozo.seccion)
+    return meta
 
 
 def indexar(coleccion, trozos: list[Trozo], lote: int = 64) -> int:
-    """Calcula los embeddings con ``llm.embeddings`` y hace ``upsert`` por lotes con:
-    ids = ``trozo.id``, documents = ``trozo.texto``, embeddings y metadatas ``{"documento", "seccion"}``
-    más los ``trozo.metadatos``. Devuelve el número de elementos de la colección al terminar."""
-    for i in range(0, len(trozos), lote):
-        grupo = trozos[i:i + lote]
+    """Inserta o reemplaza (``upsert``) los trozos por lotes. Como el id es el del trozo,
+    volver a indexar no duplica nada. Devuelve cuántos elementos tiene la colección."""
+    for grupo in _por_lotes(trozos, lote):
+        textos = [t.texto for t in grupo]
         coleccion.upsert(
             ids=[t.id for t in grupo],
-            documents=[t.texto for t in grupo],
-            embeddings=llm.embeddings([t.texto for t in grupo]),
-            metadatas=[{"documento": t.documento, "seccion": t.seccion, **t.metadatos} for t in grupo],
+            embeddings=llm.embeddings(textos),
+            documents=textos,
+            metadatas=[_metadatos(t) for t in grupo],
         )
     return coleccion.count()
 
 
 def consultar(coleccion, pregunta: str, k: int = 4, documento: str | None = None) -> list[dict]:
-    """Consulta con el embedding de la pregunta. Si se indica ``documento``, filtra por ese metadato.
+    """Los ``k`` trozos más cercanos a la pregunta, opcionalmente solo de un ``documento``.
+    Chroma devuelve distancia coseno; la similitud es ``1 - distancia`` (4 decimales)."""
+    parametros = {"query_embeddings": llm.embeddings(pregunta), "n_results": k}
+    if documento is not None:
+        parametros["where"] = {"documento": {"$eq": documento}}
+    r = coleccion.query(**parametros)
 
-    Devuelve una lista de ``{"id", "documento", "seccion", "similitud", "texto"}`` donde
-    ``similitud = 1 - distancia`` redondeada a 4 decimales.
-    """
-    resultado = coleccion.query(query_embeddings=llm.embeddings(pregunta), n_results=k,
-                                where={"documento": documento} if documento else None)
-    salida = []
-    for identificador, distancia, texto, meta in zip(resultado["ids"][0], resultado["distances"][0],
-                                                     resultado["documents"][0], resultado["metadatas"][0]):
-        salida.append({"id": identificador, "documento": meta["documento"], "seccion": meta["seccion"],
-                       "similitud": round(1 - distancia, 4), "texto": texto})
-    return salida
+    resultados = []
+    for i, ident in enumerate(r["ids"][0]):
+        meta = r["metadatas"][0][i]
+        resultados.append({
+            "id": ident,
+            "documento": meta["documento"],
+            "seccion": meta["seccion"],
+            "similitud": round(1.0 - r["distances"][0][i], 4),
+            "texto": r["documents"][0][i],
+        })
+    return resultados
 
 
 if __name__ == "__main__":
     from comun.documentos import cargar_trozos
 
     coleccion = crear_coleccion()
-    print("Elementos indexados:", indexar(coleccion, cargar_trozos()))
+    total = indexar(coleccion, cargar_trozos())
+    print(f"Elementos en la colección: {total}")
+
+    print("\n¿Qué tipos de instancia están permitidos?")
     for r in consultar(coleccion, "¿Qué tipos de instancia están permitidos?", k=3):
-        print(r["similitud"], r["documento"], "›", r["seccion"])
-    print("\nSolo en el catálogo de módulos:")
+        print(f"  {r['similitud']:.4f}  {r['documento']} › {r['seccion']}")
+
+    print("\n¿Cuánto cuesta una máquina? (solo catálogo de módulos)")
     for r in consultar(coleccion, "¿Cuánto cuesta una máquina?", k=2, documento="07_catalogo_modulos_terraform.md"):
-        print(r["similitud"], r["seccion"])
+        print(f"  {r['similitud']:.4f}  {r['seccion']}")
