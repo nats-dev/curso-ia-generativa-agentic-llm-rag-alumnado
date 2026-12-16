@@ -20,9 +20,18 @@ from comun.documentos import CARPETA_DOCUMENTOS, leer_front_matter  # noqa: E402
 servidor = MCPServer("atlantica-documentacion", instructions="Documentación interna de Atlántica Logística (ficticia).")
 
 
+def _ficheros() -> list[Path]:
+    """Documentos Markdown de la carpeta, en orden de nombre."""
+    return sorted(CARPETA_DOCUMENTOS.glob("*.md"))
+
+
 def listar_documentos() -> list[dict]:
     """Lista los documentos internos de Atlántica con su nombre de fichero, título y código."""
-    raise NotImplementedError("Completa este bloque")
+    documentos = []
+    for ruta in _ficheros():
+        cabecera, _ = leer_front_matter(ruta.read_text(encoding="utf-8"))
+        documentos.append({"nombre": ruta.name, "titulo": cabecera.get("titulo", ruta.stem), "codigo": cabecera.get("codigo", "")})
+    return documentos
 
 
 def leer_documento(nombre: str) -> str:
@@ -31,17 +40,33 @@ def leer_documento(nombre: str) -> str:
     Solo permite leer ficheros de la carpeta de documentos: un nombre con rutas («../», «/») lanza ``PermissionError``;
     un documento inexistente, ``FileNotFoundError``.
     """
-    raise NotImplementedError("Completa este bloque")
+    nombre = (nombre or "").strip()
+    # Solo se admite un nombre de fichero «limpio»: nada de separadores, «..» ni rutas absolutas.
+    if not nombre or any(s in nombre for s in ("/", "\\", "..")) or Path(nombre).is_absolute():
+        raise PermissionError(f"Nombre no permitido: {nombre!r}. Indica solo el nombre del fichero, sin rutas.")
+    ruta = (CARPETA_DOCUMENTOS / nombre).resolve()
+    if ruta.parent != CARPETA_DOCUMENTOS.resolve():  # segunda barrera por si el nombre se cuela
+        raise PermissionError(f"Nombre no permitido: {nombre!r}.")
+    if not ruta.is_file():
+        disponibles = ", ".join(r.name for r in _ficheros())
+        raise FileNotFoundError(f"No existe el documento {nombre!r}. Disponibles: {disponibles}")
+    return ruta.read_text(encoding="utf-8")
 
 
 def buscar_documentacion(consulta: str, k: int = 3) -> str:
     """Busca en la documentación interna de Atlántica y devuelve los k fragmentos más relevantes, numerados y con su origen."""
-    raise NotImplementedError("Completa este bloque")
+    from comun.herramientas import buscar_documentacion as buscar_en_indice
+
+    try:
+        k = int(k)
+    except (TypeError, ValueError):
+        k = 3
+    return buscar_en_indice(consulta, max(1, min(8, k)))
 
 
 def indice() -> str:
     """Índice de documentos en Markdown (una línea por documento: «- código · título (nombre)»)."""
-    raise NotImplementedError("Completa este bloque")
+    return "\n".join(f"- {d['codigo']} · {d['titulo']} ({d['nombre']})" for d in listar_documentos())
 
 
 # Registro en el servidor: las funciones siguen siendo funciones normales (los tests las llaman directamente).
