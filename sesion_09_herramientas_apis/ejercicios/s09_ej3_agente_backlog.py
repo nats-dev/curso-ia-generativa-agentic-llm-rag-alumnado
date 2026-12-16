@@ -43,20 +43,38 @@ def crear_registro(cliente: ClienteBacklog) -> Registro:
     """
     registro = Registro()
 
-    raise NotImplementedError("Completa este bloque")
+    @registro.herramienta(ArgsListar, "Lista historias del backlog, filtrando opcionalmente por estado y sprint. "
+                                      "Devuelve id, título, estado y puntos de cada una.")
+    def listar_historias(estado: str | None = None, sprint: int | None = None) -> list[dict]:
+        return [{clave: h.get(clave) for clave in ("id", "titulo", "estado", "puntos")}
+                for h in cliente.listar(estado=estado, sprint=sprint)]
+
+    @registro.herramienta(ArgsConsultar, "Devuelve la ficha completa de una historia (responsable, criterios...) "
+                                         "a partir de su identificador.")
+    def consultar_historia(identificador: str) -> dict:
+        return cliente.obtener(identificador)
 
     return registro
 
 
 def api_disponible(cliente: ClienteBacklog) -> bool:
     """True si ``GET /salud`` responde (con los reintentos del cliente)."""
-    raise NotImplementedError("Completa este bloque")
+    try:
+        cliente._peticion("GET", "/salud")
+    except ErrorAPI:
+        return False
+    return True
 
 
 def responder(pregunta: str, cliente: ClienteBacklog, max_pasos: int = 5) -> str:
     """Si la API no está disponible devuelve ``MENSAJE_DEGRADADO`` sin llamar al modelo.
     Si lo está, ejecuta un ``AgenteReAct`` con el registro y devuelve su respuesta."""
-    raise NotImplementedError("Completa este bloque")
+    if not api_disponible(cliente):
+        return MENSAJE_DEGRADADO
+    registro = crear_registro(cliente)
+    agente = AgenteReAct(registro.ejecutor(), registro.esquemas(), SISTEMA, max_pasos=max_pasos,
+                         nombre_traza="s09_agente_backlog")
+    return agente.ejecutar(pregunta).respuesta
 
 
 if __name__ == "__main__":
