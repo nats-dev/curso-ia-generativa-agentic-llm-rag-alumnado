@@ -712,7 +712,7 @@ pre.mermaid { background: var(--panel); text-align: center; }
 </tbody>
 </table></div>
 <div class="codehilite"><pre><span></span><code><span class="c1"># En el servidor compartido (lo arranca el docente):</span>
-vllm<span class="w"> </span>serve<span class="w"> </span>&lt;modelo&gt;<span class="w"> </span>--port<span class="w"> </span><span class="m">8000</span><span class="w"> </span>--api-key<span class="w"> </span>&lt;clave&gt;<span class="w"> </span>--max-model-len<span class="w"> </span><span class="m">16384</span><span class="w"> </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.85
+vllm<span class="w"> </span>serve<span class="w"> </span>&lt;modelo&gt;<span class="w"> </span>--port<span class="w"> </span><span class="m">8000</span><span class="w"> </span>--max-model-len<span class="w"> </span><span class="m">16384</span><span class="w"> </span>--gpu-memory-utilization<span class="w"> </span><span class="m">0</span>.85
 </code></pre></div>
 
 <p><code>--gpu-memory-utilization</code> es la fracción de la GPU que vLLM reserva de entrada (pesos y caché KV): con 0,85 no queda sitio para Ollama, por eso las dos medidas se hacen una detrás de otra.</p>

@@ -511,7 +511,7 @@ pre.mermaid { background: var(--panel); text-align: center; }
 <blockquote>
 <p>En macOS o Linux: <code>cp .env.example .env</code></p>
 </blockquote>
-<p>No hace falta cambiar nada: por defecto apunta a Ollama en tu portátil. El <code>.env</code> no se sube a Git, así que más adelante podrás poner en él la clave del servidor compartido sin riesgo.</p>
+<p>No hace falta cambiar nada: por defecto apunta a Ollama en tu portátil. El <code>.env</code> no se sube a Git, así que más adelante podrás poner en él tus claves sin riesgo.</p>
 <h2 id="paso-6-comprueba-que-todo-funciona">Paso 6. Comprueba que todo funciona</h2>
 <div class="codehilite"><pre><span></span><code><span class="n">python</span> <span class="n">comprobar_entorno</span><span class="p">.</span><span class="n">py</span>
 </code></pre></div>
@@ -665,7 +665,7 @@ Entorno listo para el curso.
 <tr>
 <td>No tienes permisos para instalar</td>
 <td>Portátil gestionado</td>
-<td>Avisa al docente: puedes trabajar contra el servidor compartido, solo necesitas Python y la VPN</td>
+<td>Avisa al docente: puedes trabajar contra el servidor compartido, solo necesitas Python y Tailscale</td>
 </tr>
 </tbody>
 </table></div>
@@ -697,11 +697,17 @@ Entorno listo para el curso.
 </ul>
 <p>Si alguna vez tienes dudas sobre tu entorno, vuelve a ejecutar <code>python comprobar_entorno.py</code>.</p>
 <h2 id="servidor-compartido">Servidor compartido</h2>
-<p>Algunos experimentos usan modelos más grandes en el servidor del curso. El docente te dará la URL y la clave de tu equipo cuando haga falta. Para usarlo, cambia estas dos líneas de tu <code>.env</code>:</p>
-<div class="codehilite"><pre><span></span><code><span class="na">LLM_BASE_URL</span><span class="o">=</span><span class="s">http://servidor-curso:8080/v1</span>
-<span class="na">LLM_API_KEY</span><span class="o">=</span><span class="s">&lt;clave de tu equipo&gt;</span>
+<p>Algunos experimentos usan modelos más grandes en el servidor del curso. No hay claves: el acceso lo controla <a href="https://tailscale.com/download" target="_blank" rel="noopener">Tailscale</a>, una red privada.</p>
+<ol>
+<li>Instala Tailscale e inicia sesión con tu cuenta.</li>
+<li>Acepta la invitación que te enviará el docente. Es personal: no la reenvíes.</li>
+<li>Comprueba que Tailscale está conectado y cambia estas dos líneas de tu <code>.env</code> con la dirección que te dé el docente:</li>
+</ol>
+<div class="codehilite"><pre><span></span><code><span class="na">LLM_BASE_URL</span><span class="o">=</span><span class="s">http://DIRECCION-DEL-SERVIDOR:8080/v1</span>
+<span class="na">LLM_API_KEY</span><span class="o">=</span><span class="s">ollama</span>
 </code></pre></div>
 
+<p><code>LLM_API_KEY</code> es solo un relleno: el programa pide un valor, pero el servidor no lo comprueba.</p>
 <p>Vuelve a ejecutar <code>python comprobar_entorno.py</code> para comprobarlo. Al terminar, deja otra vez la URL de Ollama local (<code>http://localhost:11434/v1</code>).</p>
 <div class="pie"><a href="index.html">Índice del curso</a></div>
 </main>

@@ -110,7 +110,7 @@ Copy-Item .env.example .env
 
 > En macOS o Linux: `cp .env.example .env`
 
-No hace falta cambiar nada: por defecto apunta a Ollama en tu portátil. El `.env` no se sube a Git, así que más adelante podrás poner en él la clave del servidor compartido sin riesgo.
+No hace falta cambiar nada: por defecto apunta a Ollama en tu portátil. El `.env` no se sube a Git, así que más adelante podrás poner en él tus claves sin riesgo.
 
 ## Paso 6. Comprueba que todo funciona
 
@@ -219,7 +219,7 @@ Desde aquí, sigue la guía con normalidad a partir del **paso 5**. Cuando termi
 | `model "granite4:micro" not found` | Falta el modelo | `ollama pull granite4:micro` |
 | Respuestas de más de 30 segundos | Poca memoria libre | Cierra aplicaciones y no tengas modelos cargados en LM Studio a la vez |
 | Errores raros de ficheros bloqueados o de base de datos | El repositorio está dentro de OneDrive | Clónalo de nuevo en `C:\cursos` (paso 3) |
-| No tienes permisos para instalar | Portátil gestionado | Avisa al docente: puedes trabajar contra el servidor compartido, solo necesitas Python y la VPN |
+| No tienes permisos para instalar | Portátil gestionado | Avisa al docente: puedes trabajar contra el servidor compartido, solo necesitas Python y Tailscale |
 
 ## Cada día de curso
 
@@ -253,11 +253,17 @@ Si alguna vez tienes dudas sobre tu entorno, vuelve a ejecutar `python comprobar
 
 ## Servidor compartido
 
-Algunos experimentos usan modelos más grandes en el servidor del curso. El docente te dará la URL y la clave de tu equipo cuando haga falta. Para usarlo, cambia estas dos líneas de tu `.env`:
+Algunos experimentos usan modelos más grandes en el servidor del curso. No hay claves: el acceso lo controla [Tailscale](https://tailscale.com/download), una red privada.
+
+1. Instala Tailscale e inicia sesión con tu cuenta.
+2. Acepta la invitación que te enviará el docente. Es personal: no la reenvíes.
+3. Comprueba que Tailscale está conectado y cambia estas dos líneas de tu `.env` con la dirección que te dé el docente:
 
 ```ini
-LLM_BASE_URL=http://servidor-curso:8080/v1
-LLM_API_KEY=<clave de tu equipo>
+LLM_BASE_URL=http://DIRECCION-DEL-SERVIDOR:8080/v1
+LLM_API_KEY=ollama
 ```
+
+`LLM_API_KEY` es solo un relleno: el programa pide un valor, pero el servidor no lo comprueba.
 
 Vuelve a ejecutar `python comprobar_entorno.py` para comprobarlo. Al terminar, deja otra vez la URL de Ollama local (`http://localhost:11434/v1`).
