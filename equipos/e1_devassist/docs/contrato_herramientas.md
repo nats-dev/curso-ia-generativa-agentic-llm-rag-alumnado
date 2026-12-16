@@ -18,7 +18,7 @@
 2. `Registro.ejecutar` ([`agente/registro.py`](../agente/registro.py)) valida los argumentos con el modelo Pydantic y ejecuta la herramienta. **Nunca lanza excepciones**: cualquier fallo llega al modelo como un texto `ERROR: …`.
 3. Todos los modelos de argumentos usan `extra="forbid"`: si el modelo se inventa un campo, se rechaza en lugar de ignorarse.
 
-**El modelo también puede fallar.** La llamada a `llm.chat_completo` tiene timeout (lo que quede del límite de 120 s de la tarea) y 2 reintentos ante errores de conexión. Si el modelo sigue sin responder, el agente contesta con un mensaje fijo y no se inventa nada: «El modelo de Faro-IA no responde en este momento…». En ese caso la ejecución termina con el motivo `modelo_no_disponible`.
+**El modelo también puede fallar.** La llamada a `llm.chat_completo` tiene timeout: lo que quede del límite de la tarea (120 s por defecto). Ese tiempo se pasa también a la propia petición HTTP, para que el cliente de OpenAI no la corte a los 120 s y la repita desde cero (ver `registro_errores.md`, práctica 9). Si falla la conexión, se reintenta 2 veces; si se agota el tiempo, no se reintenta. Si el modelo sigue sin responder, el agente contesta con un mensaje fijo y no se inventa nada: «El modelo de Faro-IA no responde en este momento…». En ese caso la ejecución termina con el motivo `modelo_no_disponible`.
 
 ---
 

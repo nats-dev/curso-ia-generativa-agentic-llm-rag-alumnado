@@ -300,12 +300,16 @@ class AgenteDevAssist(AgenteReAct):
             )
             self._recortar_si_supera_contexto(mensajes)
 
+            # Nunca más de lo que queda del presupuesto de tiempo de la tarea. Se pasa también a la petición
+            # HTTP: si no, el cliente de OpenAI la corta a los LLM_TIMEOUT (120 s) y la reintenta desde cero
+            # por su cuenta (trazas p09 de E1-03: una llamada de 365 s = 3 intentos de 120 s perdidos).
+            restante = max(1.0, self.limites.max_segundos - (time.perf_counter() - inicio))
             try:
                 respuesta_modelo = llamar_con_resiliencia(
-                    lambda: llm.chat_completo(mensajes, herramientas=self.herramientas, temperatura=0),
+                    lambda: llm.chat_completo(mensajes, herramientas=self.herramientas, temperatura=0,
+                                              timeout=restante),
                     servicio="El modelo",
-                    # nunca más de lo que queda del presupuesto de tiempo de la tarea
-                    timeout=max(1.0, self.limites.max_segundos - (time.perf_counter() - inicio)),
+                    timeout=restante,
                     reintentos=self.reintentos,
                     reintentar_timeout=False,  # si ya se ha agotado el tiempo, reintentar solo lo alarga
                     dormir=self.dormir,

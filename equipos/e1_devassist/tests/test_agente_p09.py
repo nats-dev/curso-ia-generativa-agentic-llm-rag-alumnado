@@ -205,3 +205,19 @@ def test_respuesta_vacia_se_reintenta_una_vez(tmp_path):
     res = agente(tmp_path).ejecutar("Revisa la función calc de tarifas/calculo.py")
     assert res.motivo == "respuesta" and res.respuesta.startswith("calc no tiene docstring")
     assert "ha llegado vacía" in falso.recibidos[2][-1]["content"]
+
+
+def test_la_peticion_al_modelo_usa_el_tiempo_que_queda(tmp_path, monkeypatch):
+    """Regresión (trazas p09 de E1-03): sin ``timeout`` en la petición, el cliente de OpenAI cortaba cada
+    llamada a los 120 s de LLM_TIMEOUT y la repetía desde cero por su cuenta, aunque la tarea tuviera 600 s."""
+    recibidos = []
+
+    def modelo(*args, **kwargs):
+        recibidos.append(kwargs.get("timeout"))
+        raise ConnectionError("solo miramos los argumentos")
+
+    monkeypatch.setattr(asistente.llm, "chat_completo", modelo)
+    ag = agente(tmp_path, dormir=lambda s: None)
+    ag.limites.max_segundos = 600
+    ag.ejecutar("Revisa la función calc de tarifas/calculo.py")
+    assert recibidos and all(590 < t <= 600 for t in recibidos)
