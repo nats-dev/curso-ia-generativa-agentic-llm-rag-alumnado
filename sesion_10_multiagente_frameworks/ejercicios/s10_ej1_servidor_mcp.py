@@ -22,7 +22,19 @@ servidor = MCPServer("atlantica-documentacion", instructions="Documentación int
 
 def listar_documentos() -> list[dict]:
     """Lista los documentos internos de Atlántica con su nombre de fichero, título y código."""
-    raise NotImplementedError("Completa este bloque")
+    documentos = []
+    for ruta in sorted(CARPETA_DOCUMENTOS.glob("*.md")):
+        metadatos, cuerpo = leer_front_matter(ruta.read_text(encoding="utf-8"))
+        titulo = metadatos.get("titulo") or next(
+            (linea[2:].strip() for linea in cuerpo.splitlines() if linea.startswith("# ")),
+            ruta.stem,
+        )
+        documentos.append({
+            "nombre": ruta.name,
+            "titulo": titulo,
+            "codigo": metadatos.get("codigo", ""),
+        })
+    return documentos
 
 
 def leer_documento(nombre: str) -> str:
@@ -31,17 +43,40 @@ def leer_documento(nombre: str) -> str:
     Solo permite leer ficheros de la carpeta de documentos: un nombre con rutas («../», «/») lanza ``PermissionError``;
     un documento inexistente, ``FileNotFoundError``.
     """
-    raise NotImplementedError("Completa este bloque")
+    raiz = CARPETA_DOCUMENTOS.resolve()
+    ruta_relativa = Path(nombre)
+    if (
+        not nombre
+        or "/" in nombre
+        or "\\" in nombre
+        or ruta_relativa.name != nombre
+        or ruta_relativa.is_absolute()
+    ):
+        raise PermissionError("Solo se permite leer un documento de la carpeta de documentos")
+
+    ruta = (raiz / nombre).resolve()
+    if ruta.parent != raiz:
+        raise PermissionError("La ruta del documento sale de la carpeta permitida")
+    if not ruta.is_file():
+        raise FileNotFoundError(nombre)
+    return ruta.read_text(encoding="utf-8")
 
 
 def buscar_documentacion(consulta: str, k: int = 3) -> str:
     """Busca en la documentación interna de Atlántica y devuelve los k fragmentos más relevantes, numerados y con su origen."""
-    raise NotImplementedError("Completa este bloque")
+    if not 1 <= k <= 8:
+        raise ValueError("k debe estar entre 1 y 8")
+    from comun.herramientas import buscar_documentacion as buscar
+
+    return buscar(consulta, k=k)
 
 
 def indice() -> str:
     """Índice de documentos en Markdown (una línea por documento: «- código · título (nombre)»)."""
-    raise NotImplementedError("Completa este bloque")
+    return "\n".join(
+        f"- {documento['codigo']} · {documento['titulo']} ({documento['nombre']})"
+        for documento in listar_documentos()
+    )
 
 
 # Registro en el servidor: las funciones siguen siendo funciones normales (los tests las llaman directamente).

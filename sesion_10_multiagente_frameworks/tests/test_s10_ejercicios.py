@@ -33,6 +33,16 @@ def test_ej1_indice():
     assert len(lineas) == 12 and lineas[0] == "- ATL-GEN-001 · Presentación de Atlántica Logística (01_presentacion_empresa.md)"
 
 
+def test_ej1_buscar_limita_k(monkeypatch):
+    from comun import herramientas
+
+    monkeypatch.setattr(herramientas, "buscar_documentacion", lambda consulta, k: f"{consulta}:{k}")
+    assert ej1.buscar_documentacion("cambios", 8) == "cambios:8"
+    for k in (0, 9):
+        with pytest.raises(ValueError):
+            ej1.buscar_documentacion("cambios", k)
+
+
 def test_ej1_herramientas_registradas_en_el_servidor():
     nombres = {h.name for h in asyncio.run(ej1.servidor.list_tools())}
     assert {"listar_documentos", "leer_documento", "buscar_documentacion"} <= nombres
@@ -96,6 +106,12 @@ def test_ej4_normalizar():
     for malo in ({"a": 0}, {"a": -1, "b": 2}):
         with pytest.raises(ValueError):
             ej4.normalizar_pesos(malo)
+
+
+def test_ej4_rechaza_pesos_no_finitos_o_con_suma_no_finita():
+    for pesos in ({"a": float("nan")}, {"a": float("inf")}, {"a": 1e308, "b": 1e308}):
+        with pytest.raises(ValueError):
+            ej4.normalizar_pesos(pesos)
 
 
 def test_ej4_puntuar_y_errores():
