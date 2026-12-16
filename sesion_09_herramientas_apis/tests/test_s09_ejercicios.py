@@ -58,6 +58,19 @@ def test_ej1_ejecutar_ok_y_errores():
     assert r.ejecutar("dividir", '{"a": 1, "b": 0}').error.startswith("ZeroDivisionError:")
 
 
+@pytest.mark.parametrize(
+    ("argumentos", "campo"),
+    [
+        ('{"a": "dos", "b": 1}', "a"),
+        ('{"a": 1, "b": -1}', "b"),
+        ('{"a": 1}', "b"),
+    ],
+)
+def test_ej1_rechaza_argumentos_invalidos(argumentos, campo):
+    resultado = registro().ejecutar("sumar", argumentos)
+    assert not resultado.ok and campo in resultado.error
+
+
 def test_ej1_ejecutor_devuelve_texto():
     assert json.loads(registro().ejecutor()("sumar", '{"a": 1, "b": 1}')) == {"ok": True, "datos": 2}
 
@@ -154,6 +167,17 @@ def test_ej3_responde_con_el_agente():
                                 "FARO-142 está Por hacer y la lleva Marta Ríos."])
     assert ej3.responder("¿Cómo va FARO-142?", cliente) == "FARO-142 está Por hacer y la lleva Marta Ríos."
     assert '"ok": true' in falso.recibidos[1][-1]["content"]
+
+
+def test_ej3_se_recupera_de_error_de_herramienta():
+    cliente, _ = cliente_con(api_falsa)
+    falso = llm.usar_llm_falso([
+        {"herramienta": "consultar_historia", "argumentos": {"identificador": "FARO-999"}},
+        "No existe FARO-999 en el backlog.",
+    ])
+    respuesta = ej3.responder("¿Qué ocurre con FARO-999?", cliente)
+    assert respuesta == "No existe FARO-999 en el backlog."
+    assert "ErrorAPI: 404: No existe" in falso.recibidos[1][-1]["content"]
 
 
 def test_ej3_modo_degradado_sin_llamar_al_modelo():

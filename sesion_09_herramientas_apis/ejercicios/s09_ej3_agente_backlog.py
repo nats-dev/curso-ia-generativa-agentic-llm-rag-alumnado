@@ -43,20 +43,55 @@ def crear_registro(cliente: ClienteBacklog) -> Registro:
     """
     registro = Registro()
 
-    raise NotImplementedError("Completa este bloque")
+    @registro.herramienta(
+        ArgsListar,
+        "Lista historias del backlog, opcionalmente filtradas por estado o sprint. "
+        "Úsala para consultas generales; no inventes resultados.",
+    )
+    def listar_historias(estado: Estado | None = None, sprint: int | None = None) -> list[dict]:
+        historias = cliente.listar(estado=estado, sprint=sprint)
+        if not isinstance(historias, list) or any(not isinstance(h, dict) for h in historias):
+            raise TypeError("La API devolvió una lista de historias no válida")
+        campos = ("id", "titulo", "estado", "puntos")
+        return [{campo: historia.get(campo) for campo in campos} for historia in historias]
+
+    @registro.herramienta(
+        ArgsConsultar,
+        "Devuelve todos los datos de una historia del backlog. Úsala cuando conozcas un identificador FARO-<n>; "
+        "si no conoces el identificador, usa listar_historias.",
+    )
+    def consultar_historia(identificador: str) -> dict:
+        historia = cliente.obtener(identificador)
+        if not isinstance(historia, dict):
+            raise TypeError("La API devolvió una historia no válida")
+        return historia
 
     return registro
 
 
 def api_disponible(cliente: ClienteBacklog) -> bool:
     """True si ``GET /salud`` responde (con los reintentos del cliente)."""
-    raise NotImplementedError("Completa este bloque")
+    try:
+        cliente._peticion("GET", "/salud")
+    except ErrorAPI:
+        return False
+    return True
 
 
 def responder(pregunta: str, cliente: ClienteBacklog, max_pasos: int = 5) -> str:
     """Si la API no está disponible devuelve ``MENSAJE_DEGRADADO`` sin llamar al modelo.
     Si lo está, ejecuta un ``AgenteReAct`` con el registro y devuelve su respuesta."""
-    raise NotImplementedError("Completa este bloque")
+    if not api_disponible(cliente):
+        return MENSAJE_DEGRADADO
+    registro = crear_registro(cliente)
+    agente = AgenteReAct(
+        registro.ejecutor(),
+        registro.esquemas(),
+        SISTEMA,
+        max_pasos=max_pasos,
+        nombre_traza="agente_backlog_s09",
+    )
+    return agente.ejecutar(pregunta).respuesta
 
 
 if __name__ == "__main__":
