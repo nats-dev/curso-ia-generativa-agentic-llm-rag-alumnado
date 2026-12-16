@@ -1,0 +1,5 @@
+{"ejecucion": "21f43376", "momento": "2026-12-16T13:10:26", "tipo": "inicio", "objetivo": "¿Cuánto cuesta un envío urgente en rígido de 120 km y 1.500 kg para Nortia?", "implementacion": "langgraph"}
+{"ejecucion": "21f43376", "momento": "2026-12-16T13:10:26", "tipo": "rol", "rol": "entrada", "permitida": true, "inyecciones": [], "pii_ocultados": {}}
+{"ejecucion": "21f43376", "momento": "2026-12-16T13:10:26", "tipo": "rol", "rol": "analista", "resultado": "aclaracion", "motivo": "sin fichero ni función reconocibles"}
+{"ejecucion": "21f43376", "momento": "2026-12-16T13:10:26", "tipo": "rol", "rol": "cierre", "motivo": "aclaracion", "salida_valida": true, "errores_salida": []}
+{"ejecucion": "21f43376", "momento": "2026-12-16T13:10:26", "tipo": "fin", "motivo": "aclaracion", "roles": ["entrada", "analista", "cierre"], "iteraciones": 0, "llamadas_modelo": 0, "segundos": 0.02}

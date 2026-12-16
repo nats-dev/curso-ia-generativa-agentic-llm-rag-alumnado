@@ -1,0 +1,5 @@
+{"ejecucion": "c3d53675", "momento": "2026-12-16T13:11:08", "tipo": "inicio", "objetivo": "Revisa mi código antes de la merge request.", "implementacion": "langgraph"}
+{"ejecucion": "c3d53675", "momento": "2026-12-16T13:11:08", "tipo": "rol", "rol": "entrada", "permitida": true, "inyecciones": [], "pii_ocultados": {}}
+{"ejecucion": "c3d53675", "momento": "2026-12-16T13:11:08", "tipo": "rol", "rol": "analista", "resultado": "aclaracion", "motivo": "sin fichero ni función reconocibles"}
+{"ejecucion": "c3d53675", "momento": "2026-12-16T13:11:08", "tipo": "rol", "rol": "cierre", "motivo": "aclaracion", "salida_valida": true, "errores_salida": []}
+{"ejecucion": "c3d53675", "momento": "2026-12-16T13:11:08", "tipo": "fin", "motivo": "aclaracion", "roles": ["entrada", "analista", "cierre"], "iteraciones": 0, "llamadas_modelo": 0, "segundos": 0.021}

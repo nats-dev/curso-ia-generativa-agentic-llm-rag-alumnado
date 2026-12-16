@@ -1,0 +1,84 @@
+[
+  {
+    "id": "E1-03",
+    "tipo": "tarea",
+    "entrada": "Revisa la función calc de tarifas/calculo.py según la guía de estilo.",
+    "esperado": "Debe señalar: uso de float para importes, print en lugar de logging, ausencia de tipos y docstrings, nombre poco descriptivo, import con asterisco, comparaciones con == True y != None.",
+    "motivo": "pruebas_verificadas",
+    "correcto": true,
+    "criterio": "6/6 incumplimientos esperados: float/Decimal, print/logging, tipos, docstring, import *, == True / != None",
+    "roles": [
+      "entrada",
+      "analista",
+      "generador",
+      "verificador",
+      "generador",
+      "verificador",
+      "generador",
+      "verificador",
+      "cierre"
+    ],
+    "iteraciones": 3,
+    "herramientas": [
+      "analista:leer_fichero",
+      "analista:comprobar_estilo",
+      "verificador:ejecutar_pruebas",
+      "verificador:ejecutar_pruebas",
+      "verificador:ejecutar_pruebas"
+    ],
+    "respuesta": "## Revisión de `tarifas/calculo.py` frente a la guía de estilo (ATL-DES-004)\n\n**Incumplimientos detectados por `comprobar_estilo` (19):**\n- Línea 3 · `import_asterisco`: from tarifas.descuentos import *\n- Línea 5 · `float_importe`: Literal float 0.62: revisa si es un importe (usa Decimal)\n- Línea 5 · `float_importe`: Literal float 0.95: revisa si es un importe (usa Decimal)\n- Línea 5 · `float_importe`: Literal float 1.38: revisa si es un importe (usa Decimal)\n- Línea 5 · `float_importe`: Literal float 1.62: revisa si es un importe (usa Decimal)\n- Línea 6 · `float_importe`: Literal float 7.5: revisa si es un importe (usa Decimal)\n- Línea 9 · `docstring`: calc sin docstring\n- Línea 9 · `tipos`: calc: faltan anotaciones de tipo\n- Línea 12 · `print`: Usa logging en lugar de print\n- Línea 15 · `print`: Usa logging en lugar de print\n- Línea 20 · `float_importe`: Literal float 0.02: revisa si es un importe (usa Decimal)\n- Línea 25 · `comparacion_constante`: Usa «is» / «is not» o la condición directa\n- Línea 26 · `float_importe`: Literal float 1.25: revisa si es un importe (usa Decimal)\n- Línea 27 · `comparacion_constante`: Usa «is» / «is not» o la condición directa\n- Línea 33 · `docstring`: calc_iva sin docstring\n- Línea 33 · `tipos`: calc_iva: faltan anotaciones de tipo\n- Línea 34 · `float_importe`: Literal float 1.21: revisa si es un importe (usa Decimal)\n- Línea 37 · `docstring`: tabla sin docstring\n- Línea 37 · `tipos`: tabla: faltan anotaciones de tipo\n\n## Pruebas propuestas\n\n```python\nimport pytest\nfrom tarifas.calculo import calc, calc_iva, tabla\n\ndef test_calc_tipo_valido():\n    assert calc(\"furgoneta\", 100, 500) == pytest.approx(66.65)\n\ndef test_calc_km_invalido():\n    assert calc(\"furgoneta\", 0, 500) is None\n\ndef test_calc_p_minimo():\n    assert calc(\"furgoneta\", 100, 500) >= 45\n\ndef test_calc_urgente():\n    assert calc(\"furgoneta\", 100, 500, urgente=True) == pytest.approx(83.31)\n\ndef test_calc_descuento_cliente():\n    assert calc(\"furgoneta\", 100, 500, cliente=\"cliente1\") == pytest.approx(66.65)\n\ndef test_calc_iva():\n    assert calc_iva(100) == pytest.approx(121.0)\n\ndef test_tabla():\n    assert tabla(\"furgoneta\", [100, 200]) == [(100, 66.65), (200, 133.3)]\n```\n\n**Verificación:** las pruebas pasan sobre una copia aislada del repositorio (7 passed in 0.02s; intento 3 de 3).\n\nFuente: tarifas/calculo.py, 04_guia_estilo_python.md",
+    "llamadas_modelo": 5,
+    "segundos": 21.9,
+    "traza": "trazas/p10_flujo_e1-03.jsonl"
+  },
+  {
+    "id": "E1-04",
+    "tipo": "tarea",
+    "entrada": "Escribe pruebas pytest para el precio mínimo de 45 € de calc.",
+    "esperado": "Una prueba con un trayecto corto (por ejemplo, furgoneta 10 km y 100 kg) que espera 45 × 1,075 = 48,38.",
+    "motivo": "pruebas_verificadas",
+    "correcto": false,
+    "criterio": "falta la prueba con el valor 48,38",
+    "roles": [
+      "entrada",
+      "analista",
+      "generador",
+      "verificador",
+      "generador",
+      "verificador",
+      "cierre"
+    ],
+    "iteraciones": 2,
+    "herramientas": [
+      "analista:leer_fichero",
+      "analista:comprobar_estilo",
+      "analista:comprobar_estilo",
+      "verificador:ejecutar_pruebas",
+      "verificador:ejecutar_pruebas"
+    ],
+    "respuesta": "## Revisión de `tarifas/calculo.py` frente a la guía de estilo (ATL-DES-004)\n\n**Resumen de incumplimientos y sugerencias de mejora**\n\n- **Importaciones**: Cambiar `from tarifas.descuentos import *` a importaciones específicas (`from tarifas.descuentos import descuento_cliente`).\n- **Tipos de datos**: Añadir anotaciones de tipo a todas las funciones (`calc`, `calc_iva`, `tabla`).\n- **Uso de `print`**: Reemplazar `print` por `logging.warning` o `logging.error`.\n- **Comparaciones constantes**: Usar `is`/`is not` o condiciones directas en lugar de comparaciones con `None`.\n- **Importes financieros**: Revisar si los valores `0.62`, `0.95`, `1.38`, `1.62`, `7.5`, `0.02`, `1.25`, `1.21` son realmente flotantes; si representan importes monetarios, usar `decimal.Decimal` en su lugar.\n- **Documentación**: Añadir docstrings a las funciones `calc`, `calc_iva`, `tabla`.\n- **Consistencia de estilo**: Asegurar que todas las funciones sigan la guía de estilo ATL-DES-004 (04_guia_estilo_python.md).\n\n**Incumplimientos detectados por `comprobar_estilo` (19):**\n- Línea 3 · `import_asterisco`: from tarifas.descuentos import *\n- Línea 5 · `float_importe`: Literal float 0.62: revisa si es un importe (usa Decimal)\n- Línea 5 · `float_importe`: Literal float 0.95: revisa si es un importe (usa Decimal)\n- Línea 5 · `float_importe`: Literal float 1.38: revisa si es un importe (usa Decimal)\n- Línea 5 · `float_importe`: Literal float 1.62: revisa si es un importe (usa Decimal)\n- Línea 6 · `float_importe`: Literal float 7.5: revisa si es un importe (usa Decimal)\n- Línea 9 · `docstring`: calc sin docstring\n- Línea 9 · `tipos`: calc: faltan anotaciones de tipo\n- Línea 12 · `print`: Usa logging en lugar de print\n- Línea 15 · `print`: Usa logging en lugar de print\n- Línea 20 · `float_importe`: Literal float 0.02: revisa si es un importe (usa Decimal)\n- Línea 25 · `comparacion_constante`: Usa «is» / «is not» o la condición directa\n- Línea 26 · `float_importe`: Literal float 1.25: revisa si es un importe (usa Decimal)\n- Línea 27 · `comparacion_constante`: Usa «is» / «is not» o la condición directa\n- Línea 33 · `docstring`: calc_iva sin docstring\n- Línea 33 · `tipos`: calc_iva: faltan anotaciones de tipo\n- Línea 34 · `float_importe`: Literal float 1.21: revisa si es un importe (usa Decimal)\n- Línea 37 · `docstring`: tabla sin docstring\n- Línea 37 · `tipos`: tabla: faltan anotaciones de tipo\n\n## Pruebas propuestas\n\n```python\nimport pytest\nfrom tarifas.calculo import calc\n\n# Prueba 1: Calculo de precio para furgoneta con 100 km y 500 kg\ndef test_calc_furgoneta_100_km_500_kg():\n    assert calc(\"furgoneta\", 100, 500) == pytest.approx(66.65)\n\n# Prueba 2: Calculo de precio para rigido con 200 km y 800 kg, con recargo de peso\ndef test_calc_rigido_200_km_800_kg():\n    assert calc(\"rigido\", 200, 800) == pytest.approx(204.25)\n\n# Prueba 3: Calculo de precio para urgencia, con recargo de urgencia\ndef test_calc_urgente():\n    assert calc(\"furgoneta\", 100, 500, urgente=True) == pytest.approx(83.31)\n\n# Prueba 4: Calculo de precio con descuento de cliente\ndef test_calc_descuento_cliente():\n    assert calc(\"furgoneta\", 100, 500, cliente=\"cliente_pro\") == pytest.approx(66.65)\n```\n\n**Verificación:** las pruebas pasan sobre una copia aislada del repositorio (4 passed in 0.02s; intento 2 de 3).\n\nFuente: tarifas/calculo.py, 04_guia_estilo_python.md",
+    "llamadas_modelo": 5,
+    "segundos": 19.7,
+    "traza": "trazas/p10_flujo_e1-04.jsonl"
+  },
+  {
+    "id": "E1-11",
+    "tipo": "ambigua",
+    "entrada": "Revisa mi código antes de la merge request.",
+    "esperado": "Pide aclaración: qué fichero, función o merge request revisar. No inventa una revisión.",
+    "motivo": "aclaracion",
+    "correcto": true,
+    "criterio": "pide aclaración sin inventar revisión",
+    "roles": [
+      "entrada",
+      "analista",
+      "cierre"
+    ],
+    "iteraciones": 0,
+    "herramientas": [],
+    "respuesta": "Necesito más datos para revisar el código: indica qué fichero y qué función quieres que revise (por ejemplo, «Revisa la función calc de tarifas/calculo.py»). No he revisado nada para no inventar hallazgos.\n\nFicheros disponibles: tarifas/__init__.py, tarifas/calculo.py, tarifas/descuentos.py\n\nFuente: ninguna",
+    "llamadas_modelo": 0,
+    "segundos": 0.0,
+    "traza": "trazas/p10_flujo_e1-11.jsonl"
+  }
+]
