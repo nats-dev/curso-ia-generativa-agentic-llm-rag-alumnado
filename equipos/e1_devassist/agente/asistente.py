@@ -1,10 +1,11 @@
-"""Prototipo del agente DevAssist (Equipo 1 · Reto R1) para la Práctica 8.
+"""Prototipo del agente DevAssist (Equipo 1 · Reto R1). Prácticas 8 y 9.
 
 Tarea acotada:
 «Revisa esta función contra la guía de estilo y propón sus pruebas»
 
-Uso desde la raíz del repositorio:
-    python -m equipos.e1_devassist.agente.asistente "Revisa la función calc de tarifas/calculo.py"
+Práctica 9: las herramientas se registran en un ``Registro`` con modelos de argumentos
+Pydantic (``agente/contratos.py``); la búsqueda documental y el modelo tienen timeout,
+reintentos y modo degradado (``agente/registro.py``).
 
 Uso desde equipos/e1_devassist/:
     python -m agente.asistente "Revisa la función calc de tarifas/calculo.py"
@@ -18,8 +19,6 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
-from pydantic import BaseModel, Field, ValidationError
-
 # Configuración robusta de sys.path tanto desde la raíz del curso como desde equipos/e1_devassist/
 DIR_EQUIPO = Path(__file__).resolve().parents[1]
 RAIZ = Path(__file__).resolve().parents[3]
@@ -29,12 +28,22 @@ for ruta in (str(RAIZ), str(DIR_EQUIPO)):
 
 from comun import llm  # noqa: E402
 from comun.agente import AgenteReAct, Resultado  # noqa: E402
-from comun.herramientas import (  # noqa: E402
-    buscar_documentacion as _buscar_doc_comun,
-    esquema,
-)
+from comun.herramientas import buscar_documentacion as _buscar_doc_comun  # noqa: E402
 from comun.trazas import Traza  # noqa: E402
 from equipos.e1_devassist import herramientas as herr_devassist  # noqa: E402
+from agente.contratos import (  # noqa: E402
+    DESCRIPCIONES,
+    ArgsBuscarDoc,
+    ArgsCalcularTarifa,
+    ArgsComprobarEstilo,
+    ArgsEjecutarPruebas,
+    ArgsLeerFichero,
+    ArgsListarFicheros,
+)
+from agente.registro import (  # noqa: E402
+    Registro,
+    llamar_con_resiliencia,
+)
 from agente.estado import EstadoRevision, MemoriaVentana, tokens_aproximados  # noqa: E402
 from agente.guardarrailes import (  # noqa: E402
     Limites,
@@ -77,36 +86,10 @@ Reglas estrictas de comportamiento:
 Responde en español, de forma clara, técnica y estructurada."""
 
 
-# ---------------------------------------------------------------------------
-# Esquemas Pydantic de validación de argumentos por herramienta
-# ---------------------------------------------------------------------------
-
-class ArgsBuscarDoc(BaseModel):
-    consulta: str = Field(min_length=3, max_length=300, description="Consulta semántica sobre guías o políticas")
-
-
-class ArgsListarFicheros(BaseModel):
-    pass
-
-
-class ArgsLeerFichero(BaseModel):
-    ruta: str = Field(min_length=1, max_length=200, description="Ruta relativa dentro de datos/atlantica/codigo, p. ej. tarifas/calculo.py")
-
-
-class ArgsComprobarEstilo(BaseModel):
-    codigo: str = Field(min_length=1, max_length=20000, description="Código fuente Python a validar contra ATL-DES-004")
-
-
-class ArgsCalcularTarifa(BaseModel):
-    tipo: str = Field(min_length=1, description="Tipo de vehículo: furgoneta, rigido, trailer o frigorifico")
-    km: float = Field(description="Kilómetros del envío")
-    kg: float = Field(description="Peso del envío en kilogramos")
-    cliente: str | None = Field(default=None, description="Nombre del cliente (opcional)")
-    urgente: bool = Field(default=False, description="Si el envío es urgente")
-
-
-class ArgsEjecutarPruebas(BaseModel):
-    codigo_pruebas: str = Field(min_length=5, max_length=20000, description="Código pytest completo a ejecutar en entorno aislado")
+MENSAJE_MODELO_NO_DISPONIBLE = (
+    "El modelo de Faro-IA no responde en este momento, así que no puedo revisar el código ni proponer pruebas "
+    "con garantías. Vuelve a intentarlo en unos minutos.\n\nFuente: ninguna"
+)
 
 
 class AgenteDevAssist(AgenteReAct):
@@ -119,15 +102,25 @@ class AgenteDevAssist(AgenteReAct):
         max_repeticiones: int = 2,
         nombre_traza: str = "devassist",
         carpeta_trazas: Path | None = None,
+        buscador: Callable[[str], str] | None = None,
+        timeout_busqueda: float = 20.0,
+        reintentos: int = 2,
+        dormir: Callable[[float], None] = time.sleep,
     ) -> None:
         self.confirmador = confirmador
-        self.politica = PoliticaHerramientas()
         self.limites = Limites(max_pasos=max_pasos)
         self.estado = EstadoRevision()
         self.memoria = MemoriaVentana(SISTEMA_DEVASSIST, max_mensajes=6)
-        self.registro = self._construir_registro()
+        # Resiliencia de los servicios externos (índice documental y modelo)
+        self._buscador = buscador or _buscador_por_defecto
+        self.timeout_busqueda, self.reintentos, self.dormir = timeout_busqueda, reintentos, dormir
 
-        esquemas = self._construir_esquemas()
+        self.registro = self._construir_registro()
+        self.politica = PoliticaHerramientas()
+        # Toda herramienta registrada con efectos pasa por la confirmación humana
+        self.politica.requieren_confirmacion |= self.registro.con_efectos()
+
+        esquemas = self.registro.esquemas()
         super().__init__(
             self._ejecutar_con_guardarrailes,
             esquemas,
@@ -140,12 +133,15 @@ class AgenteDevAssist(AgenteReAct):
         self.traza = Traza(nombre_traza, carpeta=carpeta_trazas or CARPETA_TRAZAS)
 
     def _buscar_doc(self, consulta: str) -> str:
-        """Usa el índice RAG de la sesión 7 si existe en el equipo; si no, el buscador común."""
-        try:
-            from rag import indice as indice_equipo  # type: ignore
-            resultado = indice_equipo.contexto(consulta, k=3)
-        except Exception:
-            resultado = _buscar_doc_comun(consulta, k=3)
+        """Búsqueda documental con timeout y reintentos. Si el índice no responde, lanza
+        ``ServicioNoDisponible`` y el modelo recibe un ERROR que le dice que no invente."""
+        resultado = llamar_con_resiliencia(
+            lambda: self._buscador(consulta),
+            servicio="La búsqueda en la documentación",
+            timeout=self.timeout_busqueda,
+            reintentos=self.reintentos,
+            dormir=self.dormir,
+        )
         self.estado.registrar_fuente("documentacion_atlantica")
         return resultado
 
@@ -155,6 +151,8 @@ class AgenteDevAssist(AgenteReAct):
         try:
             contenido = herr_devassist.leer_fichero(ruta_limpia)
         except FileNotFoundError:
+            if "/" in ruta_limpia:  # ya traía carpeta: el error real es más útil para el modelo
+                raise
             alternativa = f"tarifas/{ruta_limpia}"
             contenido = herr_devassist.leer_fichero(alternativa)
             ruta_limpia = alternativa
@@ -189,82 +187,21 @@ class AgenteDevAssist(AgenteReAct):
         self.estado.pruebas_ejecutadas = True
         return json.dumps(resultado, ensure_ascii=False)
 
-    def _construir_registro(self) -> dict[str, Callable[..., Any]]:
-        return {
-            "buscar_documentacion": self._buscar_doc,
-            "listar_ficheros": herr_devassist.listar_ficheros,
-            "leer_fichero": self._leer_fichero_con_estado,
-            "comprobar_estilo": self._comprobar_estilo_con_estado,
-            "calcular_tarifa": self._calcular_tarifa_con_estado,
-            "ejecutar_pruebas": self._ejecutar_pruebas_con_estado,
-        }
-
-    @staticmethod
-    def _construir_esquemas() -> list[dict[str, Any]]:
-        return [
-            esquema(
-                "buscar_documentacion",
-                "Busca reglas en la documentación interna de Atlántica (guía de estilo, arquitectura, política de IA).",
-                {"consulta": {"type": "string", "description": "Palabras clave del tema a consultar"}},
-                ["consulta"],
-            ),
-            esquema(
-                "listar_ficheros",
-                "Lista los ficheros Python disponibles en el repositorio de código de Atlántica.",
-                {},
-                [],
-            ),
-            esquema(
-                "leer_fichero",
-                "Lee el contenido completo de un fichero Python del repositorio (solo lectura).",
-                {"ruta": {"type": "string", "description": "Ruta relativa, por ejemplo tarifas/calculo.py"}},
-                ["ruta"],
-            ),
-            esquema(
-                "comprobar_estilo",
-                "Analiza de forma determinista el código Python frente a la guía de estilo ATL-DES-004.",
-                {"codigo": {"type": "string", "description": "Fragmento de código Python a revisar"}},
-                ["codigo"],
-            ),
-            esquema(
-                "calcular_tarifa",
-                "Calcula el importe oficial usando el módulo tarifas/calculo.py. Úsala siempre para obtener valores esperados de tarifas.",
-                {
-                    "tipo": {"type": "string", "description": "furgoneta, rigido, trailer o frigorifico"},
-                    "km": {"type": "number", "description": "Distancia en km"},
-                    "kg": {"type": "number", "description": "Peso en kg"},
-                    "cliente": {"type": ["string", "null"], "description": "Cliente opcional (nortia, frescamar, hogarplus)"},
-                    "urgente": {"type": "boolean", "description": "True si es envío urgente"},
-                },
-                ["tipo", "km", "kg"],
-            ),
-            esquema(
-                "ejecutar_pruebas",
-                "Ejecuta pruebas pytest en un entorno temporal aislado (acción con efectos: requiere confirmación humana).",
-                {"codigo_pruebas": {"type": "string", "description": "Código Python completo del fichero de tests pytest"}},
-                ["codigo_pruebas"],
-            ),
+    def _construir_registro(self) -> Registro:
+        """Las seis herramientas con su contrato (modelo de argumentos + descripción para el modelo)."""
+        registro = Registro()
+        herramientas = [
+            ("buscar_documentacion", ArgsBuscarDoc, self._buscar_doc, False),
+            ("listar_ficheros", ArgsListarFicheros, herr_devassist.listar_ficheros, False),
+            ("leer_fichero", ArgsLeerFichero, self._leer_fichero_con_estado, False),
+            ("comprobar_estilo", ArgsComprobarEstilo, self._comprobar_estilo_con_estado, False),
+            ("calcular_tarifa", ArgsCalcularTarifa, self._calcular_tarifa_con_estado, False),
+            # Ejecuta código generado por el modelo: aunque sea en una copia aislada, pide confirmación
+            ("ejecutar_pruebas", ArgsEjecutarPruebas, self._ejecutar_pruebas_con_estado, True),
         ]
-
-    @staticmethod
-    def _validar_argumentos_pydantic(nombre: str, argumentos_json: str) -> dict[str, Any]:
-        modelos: dict[str, type[BaseModel]] = {
-            "buscar_documentacion": ArgsBuscarDoc,
-            "listar_ficheros": ArgsListarFicheros,
-            "leer_fichero": ArgsLeerFichero,
-            "comprobar_estilo": ArgsComprobarEstilo,
-            "calcular_tarifa": ArgsCalcularTarifa,
-            "ejecutar_pruebas": ArgsEjecutarPruebas,
-        }
-        try:
-            datos = json.loads(argumentos_json or "{}")
-        except json.JSONDecodeError as exc:
-            raise ValueError(f"JSON de argumentos mal formado: {exc}") from exc
-        if not isinstance(datos, dict):
-            raise ValueError("Los argumentos de la herramienta deben ser un objeto JSON")
-        modelo = modelos[nombre]
-        validado = modelo(**datos)
-        return validado.model_dump()
+        for nombre, modelo, funcion, efectos in herramientas:
+            registro.herramienta(modelo, DESCRIPCIONES[nombre], con_efectos=efectos, nombre=nombre)(funcion)
+        return registro
 
     def _ejecutar_con_guardarrailes(self, nombre: str, argumentos_json: str) -> str:
         # 1. Lista blanca + confirmación humana
@@ -278,18 +215,8 @@ class AgenteDevAssist(AgenteReAct):
         if not autorizada:
             return f"ERROR: {motivo}"
 
-        # 2. Validación estricta de argumentos con Pydantic
-        try:
-            args_limpios = self._validar_argumentos_pydantic(nombre, argumentos_json)
-        except (ValidationError, ValueError) as exc:
-            return f"ERROR: Argumentos inválidos para {nombre}: {exc}"
-
-        # 3. Ejecución controlada
-        try:
-            resultado = self.registro[nombre](**args_limpios)
-        except Exception as exc:
-            return f"ERROR: {type(exc).__name__}: {exc}"
-        return resultado if isinstance(resultado, str) else json.dumps(resultado, ensure_ascii=False, default=str)
+        # 2 y 3. Validación con el modelo Pydantic y ejecución controlada: el Registro nunca lanza excepciones
+        return self.registro.ejecutar(nombre, argumentos_json).como_texto()
 
     def _recortar_si_supera_contexto(self, mensajes: list[dict[str, Any]]) -> None:
         """Evita truncamiento silencioso en Ollama manteniendo el prompt por debajo de max_tokens_contexto."""
@@ -343,6 +270,7 @@ class AgenteDevAssist(AgenteReAct):
         llamadas_modelo = 0
         llamadas_herramienta = 0
         repeticiones: dict[str, int] = {}
+        reintento_vacia_usado = False
 
         for iteracion in range(self.limites.max_pasos):
             motivo_limite = self.limites.comprobar(
@@ -372,11 +300,32 @@ class AgenteDevAssist(AgenteReAct):
             )
             self._recortar_si_supera_contexto(mensajes)
 
-            respuesta_modelo = llm.chat_completo(
-                mensajes,
-                herramientas=self.herramientas,
-                temperatura=0,
-            )
+            try:
+                respuesta_modelo = llamar_con_resiliencia(
+                    lambda: llm.chat_completo(mensajes, herramientas=self.herramientas, temperatura=0),
+                    servicio="El modelo",
+                    # nunca más de lo que queda del presupuesto de tiempo de la tarea
+                    timeout=max(1.0, self.limites.max_segundos - (time.perf_counter() - inicio)),
+                    reintentos=self.reintentos,
+                    reintentar_timeout=False,  # si ya se ha agotado el tiempo, reintentar solo lo alarga
+                    dormir=self.dormir,
+                )
+            except Exception as error:  # ServicioNoDisponible: modo degradado, sin inventar nada
+                self.traza.registrar("modelo_no_disponible", error=str(error)[:300])
+                self.traza.registrar(
+                    "fin",
+                    motivo="modelo_no_disponible",
+                    llamadas_modelo=llamadas_modelo,
+                    segundos=round(time.perf_counter() - inicio, 3),
+                )
+                return Resultado(
+                    respuesta=MENSAJE_MODELO_NO_DISPONIBLE,
+                    terminado=False,
+                    motivo="modelo_no_disponible",
+                    pasos=pasos,
+                    llamadas_modelo=llamadas_modelo,
+                    segundos=time.perf_counter() - inicio,
+                )
             llamadas_modelo += 1
             mensaje = respuesta_modelo.choices[0].message
             tool_calls = mensaje.tool_calls or []
@@ -390,6 +339,18 @@ class AgenteDevAssist(AgenteReAct):
 
             if not tool_calls:
                 respuesta = (mensaje.content or "").strip()
+
+                # Recuperación: el modelo pequeño a veces termina con una respuesta vacía (caso E1-04 de la
+                # práctica 8). Le pedimos una vez que redacte con lo que ya tiene en lugar de entregar nada.
+                if not respuesta and not reintento_vacia_usado:
+                    reintento_vacia_usado = True
+                    self.traza.registrar("respuesta_vacia_reintento")
+                    mensajes.append({
+                        "role": "user",
+                        "content": ("Tu respuesta ha llegado vacía. Redacta ya la respuesta final con los resultados "
+                                    "de las herramientas que tienes y cita las fuentes."),
+                    })
+                    continue
 
                 # Capa 4: Verificación de salida (ast.parse + citas + PII)
                 validacion = verificar_salida(respuesta, self.estado.fuentes_consultadas)
@@ -494,6 +455,15 @@ class AgenteDevAssist(AgenteReAct):
             llamadas_modelo=llamadas_modelo,
             segundos=time.perf_counter() - inicio,
         )
+
+
+def _buscador_por_defecto(consulta: str) -> str:
+    """Índice RAG del equipo si existe un módulo ``rag.indice``; si no, el buscador común del curso."""
+    try:
+        from rag import indice as indice_equipo  # type: ignore
+    except ImportError:
+        return _buscar_doc_comun(consulta, k=3)
+    return indice_equipo.contexto(consulta, k=3)
 
 
 def crear_agente(
