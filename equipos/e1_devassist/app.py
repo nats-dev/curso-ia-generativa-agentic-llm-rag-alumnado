@@ -188,6 +188,7 @@ if pregunta and pregunta.strip():
                 for paso in resultado.pasos:
                     st.markdown(f"**{paso['herramienta']}**")
                     st.code(str(paso["resultado"])[:1500])
+    st.rerun()
 
 _mostrar_confirmacion()
 
