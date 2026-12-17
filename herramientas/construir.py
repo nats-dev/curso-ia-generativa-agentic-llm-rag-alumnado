@@ -257,6 +257,9 @@ def md_calendario(ctx: Contexto, docente: bool = False) -> str:
         carpeta = ctx.carpeta_sesion(s["n"]).name
         enlace = f"[{s['titulo']}]({carpeta}/{'GUIA_DOCENTE.md' if docente else 'README.md'})"
         filas.append([str(s["n"]), fecha_corta(s), horario(s), s["modalidad"], modulos_texto(ctx, s, corto=True), enlace])
+    # Días de clase posteriores a las sesiones del programa: no tienen carpeta ni suman horas a los módulos.
+    for d in ctx.curso.get("dias_adicionales", []):
+        filas.append(["—", fecha_corta(d), d["horario"], d["modalidad"], "—", d["titulo"]])
     return tabla_md(["Sesión", "Fecha", "Horario", "Modalidad", "Módulos", "Contenido" + (" (guía docente)" if docente else "")], filas)
 
 
@@ -1104,6 +1107,10 @@ def presentacion_curso(ctx: Contexto) -> str:
         detalle = f"{s['titulo']} · {horario(s)} · {s['modalidad']}"
         dias.append(f'<button type="button" class="dia" data-detalle="{html.escape(detalle)}"><span class="s">Sesión {s["n"]}</span>'
                     f'<span class="f">{fecha_corta(s)}</span><span class="barras">{barras}</span></button>')
+    for d in c.get("dias_adicionales", []):
+        detalle = f"{d['titulo']} · {d['horario']} · {d['modalidad']}"
+        dias.append(f'<button type="button" class="dia" data-detalle="{html.escape(detalle)}"><span class="s">Otros temas</span>'
+                    f'<span class="f">{fecha_corta(d)}</span></button>')
     secciones.append(f'<section id="calendario" data-menu="Calendario"><header class="cabecera"><p class="antetitulo">{html.escape(c["fechas"])}</p>'
                      f'<h2>Calendario</h2></header><div class="cuerpo"><p class="ayuda">Pasa el ratón o haz clic en una sesión para ver su contenido.</p>'
                      f'<div class="calendario">{"".join(dias)}</div><div class="detalle-dia" aria-live="polite">'

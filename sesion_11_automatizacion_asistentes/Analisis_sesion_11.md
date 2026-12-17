@@ -126,7 +126,7 @@ Cada turno tarda unos 2 s en este equipo (embedding de la consulta más generaci
 
 > **No se pudo comprobar en un navegador real.** El permiso para manejar el navegador integrado se canceló o se rechazó en cada intento, así que no se ha visto la interfaz renderizada ni se han podido leer las preguntas que el docente hizo a mano. Lo verificado es el comportamiento de la app (elementos y textos), no su aspecto.
 
-**Aviso de entorno.** En este equipo el Control de aplicaciones de Windows bloquea `streamlit.exe`: hay que lanzar con `python -m streamlit run …`. Ya consta en `GUIA_DOCENTE.md`, pero **no en `ejercicios/README.md`**, que indica `streamlit run …`. Si algún alumno tiene el mismo bloqueo, ahí se atascará.
+**Aviso de entorno.** En este equipo el Control de aplicaciones de Windows bloquea `streamlit.exe`: hay que lanzar con `python -m streamlit run …`. El `README.md` de los ejercicios ya usa esta forma.
 
 ### Ejercicio 4. Backlog priorizado
 
@@ -175,7 +175,7 @@ No se han cambiado: validar entradas modificaría el contrato publicado y las pl
 | 1 | Parte 1: modelar AS-IS / TO-BE, `avisos(to_be) == []`, tabla y diagramas | El tiempo del TO-BE (2 + 1 + 2 + 20 + 1 min) es un **supuesto**: el 82,1 % de ahorro depende casi por completo de los 20 min de revisión. Pedir que lo discutan |
 | 2 | Base de `app.py`: bienvenida, RAG, fuentes y escalado | Los equipos deben adaptar el prompt a su reto y **medir** si cita |
 | 3 | Base de la interfaz | La confirmación humana (Aprobar / Rechazar) exige guardar la acción pendiente en `st.session_state` y entender el orden de ejecución de Streamlit, que es la causa del error 2.3 |
-| 4 | Parte 2.1: priorizar y planificar con la capacidad de las sesiones 12 y 14 | El primer sprint con hueco puede dejar un *Must* detrás de un *Should* |
+| 4 | Parte 2.1: priorizar y planificar con la capacidad de las sesiones 12, 13 y 14 | El primer sprint con hueco puede dejar un *Must* detrás de un *Should* |
 
 **Errores previsibles del alumnado.**
 

@@ -20,7 +20,8 @@ EQUIPOS = {"e1_devassist": "DevAssist", "e2_infrapilot": "InfraPilot", "e3_pmo_c
 
 # 1 punto ≈ 1 hora de una persona. Equipos de cuatro.
 CAPACIDAD_S12 = 8   # retos 1 y 2 de la práctica 12: (70 + 56) min × 4 personas = 8,4 h
-CAPACIDAD_S14 = 5   # 100 min × 4 personas = 6,7 h, menos 25 min por persona para etiqueta, verificador y ensayo
+CAPACIDAD_S13 = 5   # parte 1 de la práctica 13: 45 min × 4 personas = 3 h, más 30 min por persona de preparación previa
+CAPACIDAD_S14 = 3   # 100 min × 4 personas = 6,7 h, menos 25 min por persona para la entrega y 2 h para corregir fallos
 
 
 @dataclass
@@ -112,12 +113,13 @@ El resultado depende sobre todo de la revisión humana, que ocupa {numero(revisi
 """
 
 
-def planificar(historias: list[HistoriaEquipo]) -> tuple[list[str], list[str]]:
-    """Dos sprints con capacidad distinta. ``planificar_sprints`` admite una sola capacidad, así que se llama dos veces;
-    la primera, solo con lo que la práctica 12 obliga a entregar ese día."""
+def planificar(historias: list[HistoriaEquipo]) -> tuple[list[str], list[str], list[str]]:
+    """Tres sprints con capacidad distinta. ``planificar_sprints`` admite una sola capacidad, así que se llama tres veces:
+    lo que exige la práctica 12, el resto de las «M» (lo que exige la práctica 13) y, por último, las demás."""
     s12 = ej4.planificar_sprints([h.para_ejercicio() for h in historias if h.entrega_s12], CAPACIDAD_S12, 1)
-    s14 = ej4.planificar_sprints([h.para_ejercicio() for h in historias if not h.entrega_s12], CAPACIDAD_S14, 1)
-    return (s12 or [[]])[0], (s14 or [[]])[0]
+    s13 = ej4.planificar_sprints([h.para_ejercicio() for h in historias if not h.entrega_s12 and h.moscow == "M"], CAPACIDAD_S13, 1)
+    s14 = ej4.planificar_sprints([h.para_ejercicio() for h in historias if h.moscow != "M"], CAPACIDAD_S14, 1)
+    return (s12 or [[]])[0], (s13 or [[]])[0], (s14 or [[]])[0]
 
 
 def documento_backlog(nombre: str, plan) -> str:
@@ -125,9 +127,9 @@ def documento_backlog(nombre: str, plan) -> str:
     por_id = {h.id: h for h in historias}
     detalle = "\n".join(f"| {h.id} | {h.titulo} | {'<br>'.join(h.criterios)} | {h.moscow} | {h.valor} | {h.esfuerzo} | {h.tipo} |"
                         for h in historias)
-    s12, s14 = planificar(historias)
-    puntos = [sum(por_id[i].esfuerzo for i in s) for s in (s12, s14)]
-    despues = [h.id for h in ej4.priorizar([h.para_ejercicio() for h in historias if h.moscow != "W"]) if h.id not in s12 + s14]
+    s12, s13, s14 = planificar(historias)
+    puntos = [sum(por_id[i].esfuerzo for i in s) for s in (s12, s13, s14)]
+    despues = [h.id for h in ej4.priorizar([h.para_ejercicio() for h in historias if h.moscow != "W"]) if h.id not in s12 + s13 + s14]
     libre = ej4.planificar_sprints([h.para_ejercicio() for h in historias], CAPACIDAD_S12, 1)[0]
     principal = next(h.id for h in historias if h.entrega_s12 and h.tipo == "funcional")
     fuera = "\n".join(f"| {h.id} | {h.motivo} |" for h in historias if h.moscow == "W")
@@ -156,13 +158,15 @@ Un punto equivale, más o menos, a una hora de una persona.
 
 | Sprint | Sesión | Capacidad (puntos) | Historias | Puntos usados |
 | --- | --- | ---: | --- | ---: |
-| 1 | 12 (lunes 21/12) | {CAPACIDAD_S12} | {', '.join(s12)} | {puntos[0]} |
-| 2 | 14 (martes 22/12, hasta las 10:45) | {CAPACIDAD_S14} | {', '.join(s14)} | {puntos[1]} |
+| 1 | 12 (viernes 18/12) | {CAPACIDAD_S12} | {', '.join(s12)} | {puntos[0]} |
+| 2 | 13 (lunes 21/12) | {CAPACIDAD_S13} | {', '.join(s13)} | {puntos[1]} |
+| 3 | 14 (martes 22/12, hasta las 10:45) | {CAPACIDAD_S14} | {', '.join(s14)} | {puntos[2]} |
 
-- **Capacidad.** Sesión 12: los dos retos suman 126 minutos, 8,4 horas entre cuatro personas. Sesión 14: 100 minutos, 6,7 horas, menos 25 minutos por persona para la etiqueta `v1.0`, el verificador y el ensayo.
+- **Capacidad.** Sesión 12: los dos retos suman 126 minutos, 8,4 horas entre cuatro personas. Sesión 13: 45 minutos con el asistente del equipo, 3 horas entre cuatro, más 30 minutos por persona para escribir los casos nuevos antes de clase. Sesión 14: 100 minutos, 6,7 horas, menos 25 minutos por persona para la etiqueta `v1.0`, el verificador y el ensayo, y menos 2 horas para corregir lo que falle en la evaluación.
 - **Corrección del orden automático.** Solo por prioridad, el primer sprint sería {', '.join(libre)}. {principal} quedaría fuera, aunque la práctica 12 lo exige ese día y la validación depende de él. El algoritmo no conoce las dependencias, así que las historias de la práctica 12 se planifican primero.
-- **Sin margen.** Los dos sprints están llenos. Si {principal} se retrasa, se recorta su alcance, no la evaluación ni la seguridad. Al acabar la sesión 12 hay que comparar los puntos previstos con los reales.
-- **Después del Demo Day:** {', '.join(despues)}. La sesión 13 (miércoles 23/12) ya incluye la prueba de carga.
+- **La evaluación, antes de la demo.** La práctica 13 exige los 30 casos, la línea base y los ataques, así que todas las *Must* acaban el lunes. {', '.join(s14)} solo se hace si la evaluación no descubre fallos más urgentes.
+- **Sin margen.** Los dos primeros sprints están llenos. Si {principal} se retrasa, se recorta su alcance, no la evaluación ni la seguridad. Al acabar la sesión 12 hay que comparar los puntos previstos con los reales.
+- **Después del Demo Day:** {', '.join(despues)}. La práctica 13 ya mide la carga con 1, 4 y 8 usuarios; la historia de doce personas la amplía.
 
 ## 4. Fuera de alcance (*Won't*)
 

@@ -3,7 +3,7 @@
 <!-- cabecera:inicio -->
 | Fecha | Horario | Modalidad | Módulos | Hito |
 | --- | --- | --- | --- | --- |
-| Lunes 21 de diciembre de 2026 | 08:00-14:30 | Remoto | M6 · Aplicaciones prácticas de IA Generativa (6 h) | H4 · Aplicación y proyecto |
+| Viernes 18 de diciembre de 2026 | 08:00-14:30 | Remoto | M6 · Aplicaciones prácticas de IA Generativa (6 h) | H4 · Aplicación y proyecto |
 
 **Objetivo:** Aplicar GenAI a documentos con criterios de calidad, trazabilidad y revisión humana.
 <!-- cabecera:fin -->

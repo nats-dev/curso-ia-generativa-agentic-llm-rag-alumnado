@@ -8,7 +8,7 @@
 **Objetivo:** Demostrar una solución funcional, argumentar decisiones y valorar calidad, riesgos y mejoras.
 <!-- cabecera:fin -->
 
-Penúltimo día del curso, presencial. Por la mañana terminas y pruebas el asistente de tu equipo y lo presentas ante un comité como si fuera un cliente. Por la tarde haces la prueba individual y una defensa breve de las decisiones técnicas. Cerramos con una retrospectiva del curso.
+Demo Day, presencial. Por la mañana terminas y pruebas el asistente de tu equipo y lo presentas ante un comité como si fuera un cliente. Por la tarde haces la prueba individual y una defensa breve de las decisiones técnicas. Cerramos con una retrospectiva del curso.
 
 <!-- agenda:inicio -->
 ### Agenda de la sesión

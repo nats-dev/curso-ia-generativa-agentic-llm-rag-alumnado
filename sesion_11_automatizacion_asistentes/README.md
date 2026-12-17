@@ -3,7 +3,7 @@
 <!-- cabecera:inicio -->
 | Fecha | Horario | Modalidad | Módulos | Hito |
 | --- | --- | --- | --- | --- |
-| Viernes 18 de diciembre de 2026 | 08:00-14:30 | Remoto | M5 · Agentic AI y herramientas avanzadas (2 h) + M6 · Aplicaciones prácticas de IA Generativa (4 h) | H4 · Aplicación y proyecto |
+| Jueves 17 de diciembre de 2026 | 08:00-14:30 | Remoto | M5 · Agentic AI y herramientas avanzadas (2 h) + M6 · Aplicaciones prácticas de IA Generativa (4 h) | H4 · Aplicación y proyecto |
 
 **Objetivo:** Convertir un proceso en un flujo automatizable y definir una experiencia conversacional útil.
 <!-- cabecera:fin -->

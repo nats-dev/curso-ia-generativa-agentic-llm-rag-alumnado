@@ -47,13 +47,15 @@ Un punto equivale, más o menos, a una hora de una persona.
 
 | Sprint | Sesión | Capacidad (puntos) | Historias | Puntos usados |
 | --- | --- | ---: | --- | ---: |
-| 1 | 12 (lunes 21/12) | 8 | D-02, D-01 | 8 |
-| 2 | 14 (martes 22/12, hasta las 10:45) | 5 | D-05, D-03, D-04 | 5 |
+| 1 | 12 (viernes 18/12) | 8 | D-02, D-01 | 8 |
+| 2 | 13 (lunes 21/12) | 5 | D-05, D-03, D-04 | 5 |
+| 3 | 14 (martes 22/12, hasta las 10:45) | 3 | D-08 | 3 |
 
-- **Capacidad.** Sesión 12: los dos retos suman 126 minutos, 8,4 horas entre cuatro personas. Sesión 14: 100 minutos, 6,7 horas, menos 25 minutos por persona para la etiqueta `v1.0`, el verificador y el ensayo.
+- **Capacidad.** Sesión 12: los dos retos suman 126 minutos, 8,4 horas entre cuatro personas. Sesión 13: 45 minutos con el asistente del equipo, 3 horas entre cuatro, más 30 minutos por persona para escribir los casos nuevos antes de clase. Sesión 14: 100 minutos, 6,7 horas, menos 25 minutos por persona para la etiqueta `v1.0`, el verificador y el ensayo, y menos 2 horas para corregir lo que falle en la evaluación.
 - **Corrección del orden automático.** Solo por prioridad, el primer sprint sería D-05, D-03, D-04, D-02. D-01 quedaría fuera, aunque la práctica 12 lo exige ese día y la validación depende de él. El algoritmo no conoce las dependencias, así que las historias de la práctica 12 se planifican primero.
-- **Sin margen.** Los dos sprints están llenos. Si D-01 se retrasa, se recorta su alcance, no la evaluación ni la seguridad. Al acabar la sesión 12 hay que comparar los puntos previstos con los reales.
-- **Después del Demo Day:** D-08, D-06, D-07, D-09, D-10. La sesión 13 (miércoles 23/12) ya incluye la prueba de carga.
+- **La evaluación, antes de la demo.** La práctica 13 exige los 30 casos, la línea base y los ataques, así que todas las *Must* acaban el lunes. D-08 solo se hace si la evaluación no descubre fallos más urgentes.
+- **Sin margen.** Los dos primeros sprints están llenos. Si D-01 se retrasa, se recorta su alcance, no la evaluación ni la seguridad. Al acabar la sesión 12 hay que comparar los puntos previstos con los reales.
+- **Después del Demo Day:** D-06, D-07, D-09, D-10. La práctica 13 ya mide la carga con 1, 4 y 8 usuarios; la historia de doce personas la amplía.
 
 ## 4. Fuera de alcance (*Won't*)
 

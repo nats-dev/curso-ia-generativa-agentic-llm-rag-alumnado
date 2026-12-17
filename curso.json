@@ -49,6 +49,9 @@
     {"id": "H3", "nombre": "Sistema agéntico", "sesiones": "8-10", "entregables": "Especificación de agente, tool calling, trazas, workflow multiagente y selección de framework.", "resultado": "El sistema planifica, usa herramientas y tiene controles."},
     {"id": "H4", "nombre": "Aplicación y proyecto", "sesiones": "11-14", "entregables": "Prototipo, pipeline documental, canvas, MVP, documentación, presentación y evaluación.", "resultado": "Se entrega y defiende una solución integrada con valor de negocio."}
   ],
+  "dias_adicionales": [
+    {"fecha": "2026-12-23", "dia": "Miércoles", "horario": "08:00-14:30", "modalidad": "Remoto", "titulo": "Otros temas (por concretar)"}
+  ],
   "sesiones": [
     {"n": 1, "fecha": "2026-12-02", "dia": "Miércoles", "inicio": "09:00", "modalidad": "Presencial", "hito": "H1",
      "modulos": [["M1", 6]],
@@ -209,7 +212,7 @@
        {"min": 56, "tipo": "P", "mod": "M5", "titulo": "Reto 2: casos de prueba con pytest"},
        {"min": 24, "tipo": "T", "mod": "M5", "titulo": "Cierre: revisión de contratos entre equipos"}
      ]},
-    {"n": 10, "fecha": "2026-12-17", "dia": "Jueves", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H3",
+    {"n": 10, "fecha": "2026-12-16", "dia": "Miércoles", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H3",
      "modulos": [["M5", 6]],
      "titulo": "Workflows multiagente y frameworks: LangChain, LlamaIndex y MCP",
      "temas": "Workflows multiagente. LangChain, LlamaIndex y MCP: propósito, diferencias y selección.",
@@ -227,7 +230,7 @@
        {"min": 56, "tipo": "P", "mod": "M5", "titulo": "Reto 2: comparativa y matriz de decisión tecnológica"},
        {"min": 24, "tipo": "T", "mod": "M5", "titulo": "Cierre: Hito 3"}
      ]},
-    {"n": 11, "fecha": "2026-12-18", "dia": "Viernes", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
+    {"n": 11, "fecha": "2026-12-17", "dia": "Jueves", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
      "modulos": [["M5", 2], ["M6", 4]],
      "titulo": "Automatización con agentes · Asistentes inteligentes y chatbots",
      "temas": "Automatización con agentes. Asistentes inteligentes y chatbots.",
@@ -244,7 +247,7 @@
        {"min": 80, "tipo": "P", "mod": "M6", "titulo": "Reto: primer incremento del asistente y backlog priorizado"},
        {"min": 24, "tipo": "T", "mod": "M6", "titulo": "Cierre: demo rápida de cada equipo"}
      ]},
-    {"n": 12, "fecha": "2026-12-21", "dia": "Lunes", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
+    {"n": 12, "fecha": "2026-12-18", "dia": "Viernes", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
      "modulos": [["M6", 6]],
      "titulo": "Generación de documentación, análisis documental y automatización de procesos",
      "temas": "Generación de documentación, análisis documental y automatización de procesos.",
@@ -262,7 +265,7 @@
        {"min": 56, "tipo": "P", "mod": "M6", "titulo": "Reto 2: informe de validación y trazabilidad"},
        {"min": 24, "tipo": "T", "mod": "M6", "titulo": "Cierre: preguntas de repaso"}
      ]},
-    {"n": 13, "fecha": "2026-12-23", "dia": "Miércoles", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
+    {"n": 13, "fecha": "2026-12-21", "dia": "Lunes", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
      "modulos": [["M6", 4], ["M7", 2]],
      "titulo": "Casos de negocio y desarrollo de software · Definición del proyecto final",
      "temas": "Casos en negocio y desarrollo software. Laboratorio integrador. Definición del proyecto final.",
@@ -278,7 +281,7 @@
        {"min": 70, "tipo": "P", "mod": "M6", "titulo": "Laboratorio: prueba de carga y panel de métricas"},
        {"min": 30, "tipo": "T", "mod": "M7", "titulo": "Teoría: qué se evalúa en el proyecto final"},
        {"min": 66, "tipo": "P", "mod": "M7", "titulo": "Taller: canvas, propuesta técnica y plan de validación"},
-       {"min": 24, "tipo": "T", "mod": "M7", "titulo": "Cierre: mejoras tras la demo y cierre del curso"}
+       {"min": 24, "tipo": "T", "mod": "M7", "titulo": "Cierre: ensayo relámpago de la demo"}
      ]},
     {"n": 14, "fecha": "2026-12-22", "dia": "Martes", "inicio": "09:00", "modalidad": "Presencial", "recuperacion": 30, "hito": "H4",
      "modulos": [["M7", 6]],

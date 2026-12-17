@@ -3,7 +3,7 @@
 <!-- cabecera:inicio -->
 | Fecha | Horario | Modalidad | Módulos | Hito |
 | --- | --- | --- | --- | --- |
-| Jueves 17 de diciembre de 2026 | 08:00-14:30 | Remoto | M5 · Agentic AI y herramientas avanzadas (6 h) | H3 · Sistema agéntico |
+| Miércoles 16 de diciembre de 2026 | 08:00-14:30 | Remoto | M5 · Agentic AI y herramientas avanzadas (6 h) | H3 · Sistema agéntico |
 
 **Objetivo:** Comparar enfoques de orquestación y seleccionar el adecuado según requisitos.
 <!-- cabecera:fin -->

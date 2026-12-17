@@ -61,9 +61,8 @@ El servidor MCP de `mcp/` se exige y se puntúa en la práctica de la sesión 10
 | Sesiones 1-4 | Hito 1: reto asignado, riesgos, prompts y conjunto dorado v0 |
 | Sesiones 5-7 | Hito 2: RAG con índice y checklist de calidad · revisión intermedia (14/12) |
 | Sesiones 8-10 | Hito 3: agente con herramientas, pruebas y decisión tecnológica |
-| Sesiones 11-12 | Hito 4: interfaz, pipeline documental y definición del proyecto |
+| Sesiones 11-13 | Hito 4: interfaz, pipeline documental, evaluación, seguridad y carga; definición final (21/12) |
 | 22/12 (sesión 14) | Demo Day presencial: entrega de la etiqueta `v1.0`, demo y defensa |
-| 23/12 (sesión 13) | Evaluación de extremo a extremo, seguridad y carga; revisión de la definición tras la demo |
 
 ## Demo (15 minutos + 15 de preguntas)
 

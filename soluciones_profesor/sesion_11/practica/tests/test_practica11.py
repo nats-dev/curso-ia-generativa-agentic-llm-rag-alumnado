@@ -329,7 +329,8 @@ def test_proceso_y_backlog(equipo):
     assert 10 <= len(historias) <= 12 and len({h.id for h in historias}) == len(historias)
     assert all(len(h.criterios) >= 2 and 1 <= h.valor <= 10 for h in historias)
     assert {"evaluación", "seguridad"} <= {h.tipo for h in historias if h.moscow == "M"}
-    s12, s14 = documentos.planificar(historias)
+    s12, s13, s14 = documentos.planificar(historias)
     esfuerzo = {h.id: h.esfuerzo for h in historias}
-    assert sum(esfuerzo[i] for i in s12) <= documentos.CAPACIDAD_S12 and sum(esfuerzo[i] for i in s14) <= documentos.CAPACIDAD_S14
-    assert {h.id for h in historias if h.moscow == "M"} == set(s12 + s14)
+    for sprint, capacidad in ((s12, documentos.CAPACIDAD_S12), (s13, documentos.CAPACIDAD_S13), (s14, documentos.CAPACIDAD_S14)):
+        assert sprint and sum(esfuerzo[i] for i in sprint) <= capacidad
+    assert {h.id for h in historias if h.moscow == "M"} == set(s12 + s13)

@@ -35,11 +35,12 @@ Durante el curso trabajarás en uno de tres equipos sobre un cliente ficticio, *
 | 7 | Lun 14/12 | No hay clase | Sin clase | M4 (2 h) + M5 (4 h) | [Indexación y evaluación RAG · Introducción a los agentes](sesion_07_indexacion_agentes/README.md) |
 | 8 | Mar 15/12 | 09:00-15:30 | Presencial | M5 (6 h) | [Agentes: planificación, memoria, estado y guardarraíles](sesion_08_planificacion_memoria/README.md) |
 | 9 | Mié 16/12 | 08:00-14:30 | Remoto | M5 (6 h) | [Herramientas y APIs: tool calling seguro y verificable](sesion_09_herramientas_apis/README.md) |
-| 10 | Jue 17/12 | 08:00-14:30 | Remoto | M5 (6 h) | [Workflows multiagente y frameworks: LangChain, LlamaIndex y MCP](sesion_10_multiagente_frameworks/README.md) |
-| 11 | Vie 18/12 | 08:00-14:30 | Remoto | M5 (2 h) + M6 (4 h) | [Automatización con agentes · Asistentes inteligentes y chatbots](sesion_11_automatizacion_asistentes/README.md) |
-| 12 | Lun 21/12 | 08:00-14:30 | Remoto | M6 (6 h) | [Generación de documentación, análisis documental y automatización de procesos](sesion_12_documentacion/README.md) |
-| 13 | Mié 23/12 | 08:00-14:30 | Remoto | M6 (4 h) + M7 (2 h) | [Casos de negocio y desarrollo de software · Definición del proyecto final](sesion_13_casos_produccion/README.md) |
+| 10 | Mié 16/12 | 08:00-14:30 | Remoto | M5 (6 h) | [Workflows multiagente y frameworks: LangChain, LlamaIndex y MCP](sesion_10_multiagente_frameworks/README.md) |
+| 11 | Jue 17/12 | 08:00-14:30 | Remoto | M5 (2 h) + M6 (4 h) | [Automatización con agentes · Asistentes inteligentes y chatbots](sesion_11_automatizacion_asistentes/README.md) |
+| 12 | Vie 18/12 | 08:00-14:30 | Remoto | M6 (6 h) | [Generación de documentación, análisis documental y automatización de procesos](sesion_12_documentacion/README.md) |
+| 13 | Lun 21/12 | 08:00-14:30 | Remoto | M6 (4 h) + M7 (2 h) | [Casos de negocio y desarrollo de software · Definición del proyecto final](sesion_13_casos_produccion/README.md) |
 | 14 | Mar 22/12 | 09:00-15:30 | Presencial | M7 (6 h) | [Proyecto final: demo, defensa y evaluación](sesion_14_proyecto_final/README.md) |
+| — | Mié 23/12 | 08:00-14:30 | Remoto | — | Otros temas (por concretar) |
 <!-- calendario:fin -->
 
 ## Módulos
