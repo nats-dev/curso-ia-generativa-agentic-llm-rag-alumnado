@@ -28,6 +28,12 @@ BIENVENIDA = (
     "y proponer pruebas pytest. No apruebo ni fusiono merge requests. Revisa las fuentes y "
     "autoriza explícitamente cualquier ejecución de pruebas."
 )
+PATRON_LINEA_FUENTE = re.compile(
+    r"(?i)^\s*(?:[-*]\s*)?(?:>\s*)?(?:\*\*)?fuentes?(?:\*\*)?\s*:.*$"
+)
+PATRON_ARCHIVO_FUENTE = re.compile(
+    r"(?i)(?<![\w./-])(?:[\w.-]+/)*[\w.-]+\.(?:md|py)\b"
+)
 
 
 def _solicitar_confirmacion(nombre: str, argumentos: dict[str, Any]) -> bool:
@@ -66,17 +72,22 @@ def _iniciar_conversacion() -> None:
 
 def _fuentes_visibles(respuesta: str, fuentes_estado: list[str]) -> list[str]:
     """Extrae las fuentes citadas por el agente o usa las registradas en su estado."""
-    citas = re.findall(r"(?m)^Fuente:\s*(.+?)\s*$", respuesta)
-    if citas:
-        fuentes = [
-            fuente.strip()
-            for cita in citas
-            for fuente in cita.split(",")
-            if fuente.strip() and fuente.strip().lower() != "ninguna"
-        ]
+    fuentes_citadas = PATRON_ARCHIVO_FUENTE.findall(respuesta)
+    if fuentes_citadas:
+        fuentes = fuentes_citadas
     else:
         fuentes = [fuente for fuente in fuentes_estado if fuente]
     return list(dict.fromkeys(fuentes))
+
+
+def _respuesta_con_fuentes(respuesta: str, fuentes: list[str]) -> str:
+    """Sustituye pies de fuente repetidos o contradictorios por una única cita verificable."""
+    cuerpo = "\n".join(
+        linea for linea in respuesta.splitlines()
+        if not PATRON_LINEA_FUENTE.match(linea)
+    ).strip()
+    pie = "Fuente: " + (", ".join(fuentes) if fuentes else "ninguna")
+    return f"{cuerpo}\n\n{pie}" if cuerpo else pie
 
 
 def _dibujar_mensaje(mensaje: dict[str, Any]) -> None:
@@ -158,9 +169,7 @@ if pregunta and pregunta.strip():
             resultado.respuesta,
             agente.estado.fuentes_consultadas,
         )
-        respuesta = resultado.respuesta
-        if not re.search(r"(?im)^Fuente:", respuesta):
-            respuesta += "\n\nFuente: " + (", ".join(fuentes) if fuentes else "ninguna")
+        respuesta = _respuesta_con_fuentes(resultado.respuesta, fuentes)
         herramientas_usadas = [
             paso["herramienta"] for paso in resultado.pasos
         ]

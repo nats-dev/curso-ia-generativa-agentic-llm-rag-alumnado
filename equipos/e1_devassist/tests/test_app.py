@@ -69,3 +69,27 @@ def test_app_ejecuta_pruebas_solo_tras_aprobacion() -> None:
         assert not any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
     finally:
         llm.usar_llm_real()
+
+
+def test_app_normaliza_fuentes_repetidas_y_contradictorias() -> None:
+    llm.usar_llm_falso([
+        {"herramienta": "leer_fichero", "argumentos": {"ruta": "tarifas/calculo.py"}},
+        (
+            "La revisión se basa en el fichero leído.\n\n"
+            "**Fuente:** tarifas/calculo.py\n\n"
+            "**Fuente:** ninguna (no se consultó documentación)."
+        ),
+    ])
+    try:
+        app = AppTest.from_file(str(APP)).run()
+        app.chat_input[0].set_value(
+            "Revisa la función calc de tarifas/calculo.py."
+        ).run()
+
+        texto = app.chat_message[-1].markdown[0].value
+        assert texto.count("Fuente:") == 1
+        assert "Fuente: tarifas/calculo.py" in texto
+        assert "Fuente: ninguna" not in texto
+        assert app.chat_message[-1].caption[0].value == "Fuentes: tarifas/calculo.py"
+    finally:
+        llm.usar_llm_real()
