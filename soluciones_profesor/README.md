@@ -7,3 +7,4 @@ Material de referencia del profesor, publicado cuando la sesión ya se ha trabaj
 - [`sesion_08/`](sesion_08/README.md): sesion_08_planificacion_memoria
 - [`sesion_09/`](sesion_09/README.md): sesion_09_herramientas_apis
 - [`sesion_10/`](sesion_10/README.md): sesion_10_multiagente_frameworks
+- [`sesion_11/`](sesion_11/README.md): sesion_11_automatizacion_asistentes
