@@ -1137,7 +1137,7 @@ def presentacion_curso(ctx: Contexto) -> str:
                     for e in c["evaluacion"])
     secciones.append(f'<section id="evaluacion" data-menu="Evaluación"><header class="cabecera"><p class="antetitulo">Cómo se califica</p>'
                      f'<h2>Evaluación</h2></header><div class="cuerpo"><div class="pesos">{pesos}</div>'
-                     f'<p>Cada práctica de equipo se puntúa con cuatro criterios de 0 a 3. El proyecto final se defiende ante un comité el 23 de diciembre.</p>'
+                     f'<p>Cada práctica de equipo se puntúa con cuatro criterios de 0 a 3. El proyecto final se defiende ante un comité el {fecha_de(sesiones[-1]).day} de diciembre.</p>'
                      f'</div></section>')
     secciones.append('<section class="especial inicio" id="fin" data-menu="Empezamos" data-transition="fade"><div class="portada final">'
                      '<div class="formas" aria-hidden="true"><i></i><i></i><i></i></div><p class="modulo">Empezamos</p>'

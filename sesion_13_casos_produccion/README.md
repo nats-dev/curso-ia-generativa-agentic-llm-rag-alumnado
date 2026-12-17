@@ -3,28 +3,28 @@
 <!-- cabecera:inicio -->
 | Fecha | Horario | Modalidad | Módulos | Hito |
 | --- | --- | --- | --- | --- |
-| Martes 22 de diciembre de 2026 | 09:00-15:30 | Presencial | M6 · Aplicaciones prácticas de IA Generativa (4 h) + M7 · Proyecto final y evaluación (2 h) | H4 · Aplicación y proyecto |
+| Miércoles 23 de diciembre de 2026 | 08:00-14:30 | Remoto | M6 · Aplicaciones prácticas de IA Generativa (4 h) + M7 · Proyecto final y evaluación (2 h) | H4 · Aplicación y proyecto |
 
 **Objetivo:** Evaluar viabilidad y diseñar una solución integradora alineada con una necesidad real.
 <!-- cabecera:fin -->
 
-Esta sesión une las piezas y mira hacia el cliente. En la primera parte verás los casos de uso de IA generativa más habituales en negocio y en desarrollo de software, cómo evaluar su viabilidad y qué hace falta para llevar un prototipo a producción: evaluación de extremo a extremo, pruebas de seguridad y pruebas de carga (con la demostración de vLLM). En la segunda cerrarás la definición del proyecto final de tu equipo.
+Esta sesión une las piezas y mira hacia el cliente. En la primera parte verás los casos de uso de IA generativa más habituales en negocio y en desarrollo de software, cómo evaluar su viabilidad y qué hace falta para llevar un prototipo a producción: evaluación de extremo a extremo, pruebas de seguridad y pruebas de carga (con la demostración de vLLM). En la segunda revisarás la definición del proyecto de tu equipo con lo aprendido en la demo del día anterior.
 
 <!-- agenda:inicio -->
 ### Agenda de la sesión
 
 | Hora | Min | Tipo | Módulo | Bloque |
 | --- | --- | --- | --- | --- |
-| 09:00 | 15 | Teoría | M6 | Activación: de la demo al cliente |
-| 09:15 | 45 | Teoría | M6 | Teoría: casos de negocio y de desarrollo de software |
-| 10:00 | 70 | Práctica | M6 | Laboratorio integrador: evaluación de extremo a extremo y red teaming |
-| 11:10 | 10 | Pausa | M6 | Pausa |
-| 11:20 | 30 | Teoría | M6 | Teoría: del prototipo a producción (demo de vLLM) |
-| 11:50 | 70 | Práctica | M6 | Laboratorio: prueba de carga y panel de métricas |
-| 13:00 | 30 | Teoría | M7 | Teoría: qué se evalúa en el proyecto final |
-| 13:30 | 66 | Práctica | M7 | Taller: canvas, propuesta técnica y plan de validación |
-| 14:36 | 24 | Teoría | M7 | Cierre: ensayo relámpago de la demo |
-| 15:00 | 30 | Recuperación |  | Contenido de la sesión 7 (Lun 14/12, sin clase) |
+| 08:00 | 15 | Teoría | M6 | Activación: de la demo al cliente |
+| 08:15 | 45 | Teoría | M6 | Teoría: casos de negocio y de desarrollo de software |
+| 09:00 | 70 | Práctica | M6 | Laboratorio integrador: evaluación de extremo a extremo y red teaming |
+| 10:10 | 10 | Pausa | M6 | Pausa |
+| 10:20 | 30 | Teoría | M6 | Teoría: del prototipo a producción (demo de vLLM) |
+| 10:50 | 70 | Práctica | M6 | Laboratorio: prueba de carga y panel de métricas |
+| 12:00 | 30 | Teoría | M7 | Teoría: qué se evalúa en el proyecto final |
+| 12:30 | 66 | Práctica | M7 | Taller: canvas, propuesta técnica y plan de validación |
+| 13:36 | 24 | Teoría | M7 | Cierre: mejoras tras la demo y cierre del curso |
+| 14:00 | 30 | Recuperación |  | Contenido de la sesión 7 (Lun 14/12, sin clase) |
 
 Teoría: 2 h 24 min · práctica: 3 h 36 min (las pausas computan en el bloque práctico).
 <!-- agenda:fin -->

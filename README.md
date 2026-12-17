@@ -38,8 +38,8 @@ Durante el curso trabajarás en uno de tres equipos sobre un cliente ficticio, *
 | 10 | Jue 17/12 | 08:00-14:30 | Remoto | M5 (6 h) | [Workflows multiagente y frameworks: LangChain, LlamaIndex y MCP](sesion_10_multiagente_frameworks/README.md) |
 | 11 | Vie 18/12 | 08:00-14:30 | Remoto | M5 (2 h) + M6 (4 h) | [Automatización con agentes · Asistentes inteligentes y chatbots](sesion_11_automatizacion_asistentes/README.md) |
 | 12 | Lun 21/12 | 08:00-14:30 | Remoto | M6 (6 h) | [Generación de documentación, análisis documental y automatización de procesos](sesion_12_documentacion/README.md) |
-| 13 | Mar 22/12 | 09:00-15:30 | Presencial | M6 (4 h) + M7 (2 h) | [Casos de negocio y desarrollo de software · Definición del proyecto final](sesion_13_casos_produccion/README.md) |
-| 14 | Mié 23/12 | 08:00-14:30 | Remoto | M7 (6 h) | [Proyecto final: demo, defensa y evaluación](sesion_14_proyecto_final/README.md) |
+| 13 | Mié 23/12 | 08:00-14:30 | Remoto | M6 (4 h) + M7 (2 h) | [Casos de negocio y desarrollo de software · Definición del proyecto final](sesion_13_casos_produccion/README.md) |
+| 14 | Mar 22/12 | 09:00-15:30 | Presencial | M7 (6 h) | [Proyecto final: demo, defensa y evaluación](sesion_14_proyecto_final/README.md) |
 <!-- calendario:fin -->
 
 ## Módulos

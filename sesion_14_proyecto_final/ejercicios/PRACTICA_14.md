@@ -5,7 +5,7 @@ El enunciado completo, los requisitos mínimos, la estructura del repositorio y 
 ## 1. Finalización y pruebas (100 min)
 
 1. Último ciclo de mejora: ejecutad la evaluación de extremo a extremo y el red teaming, corregid lo que podáis y **volved a evaluar**.
-2. Actualizad `docs/informe_evaluacion.md` con los resultados finales comparados con la línea base de la sesión 13.
+2. Actualizad `docs/informe_evaluacion.md` con los resultados finales comparados con vuestra línea base (la primera evaluación guardada).
 3. Pasad el checklist del apartado 14.2 de los apuntes y el verificador del ejercicio 1.
 4. Etiquetad la versión: `git tag v1.0`.
 5. Ensayad la demo completa una vez, cronometrada, con el reparto de la palabra.

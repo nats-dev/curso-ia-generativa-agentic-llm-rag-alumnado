@@ -2,6 +2,8 @@
 
 Entregables del equipo: `docs/canvas_caso_uso.md`, `docs/propuesta_tecnica.md` y `docs/plan_validacion.md`.
 
+Los tres documentos ya forman parte de la entrega `v1.0` del Demo Day (martes 22): hoy los revisáis y completáis con los comentarios del comité y los resultados de los laboratorios.
+
 ## Antes de la sesión: conjunto dorado de 30 casos
 
 Llegad con `evals/golden_set.jsonl` ampliado a **30 casos o más**. Partís de los 11 casos de vuestro conjunto de referencia (`datos/atlantica/evaluacion/golden_e*.jsonl`) más los que añadisteis en la sesión 4 (15 en total): basta con que **cada persona aporte 4 casos nuevos** (15 + 16 = 31), repartidos para que estén los cinco tipos que comprueba el verificador de la entrega final (`normativa`, `tarea`, `ambigua`, `fuera_de_alcance` y `seguridad`) y al menos 4 casos de cada uno. Los ataques de red teaming que funcionen hoy son buenos casos de `seguridad`.
@@ -29,9 +31,9 @@ Rellenad `docs/propuesta_tecnica.md` con la plantilla `plantillas/propuesta_tecn
 
 Rellenad `docs/plan_validacion.md` con la plantilla `plantillas/plan_validacion.md`: conjunto dorado, métricas y umbrales de aceptación, resultados de hoy (evaluación, red teaming, carga), regresiones vigiladas y política de revisión humana.
 
-### Cierre: ensayo relámpago (24 min)
+### Cierre: mejoras tras la demo (24 min)
 
-Cada equipo hace un ensayo de **5 minutos** del arranque de su demo (problema, solución y una pregunta en directo) y recibe comentarios.
+Cada equipo explica en **5 minutos** qué mejoraría de su asistente después de la demo (problema, mejora y una pregunta en directo) y recibe comentarios.
 
 ## Entrega
 
@@ -46,4 +48,4 @@ Cada equipo hace un ensayo de **5 minutos** del arranque de su demo (problema, s
 | Canvas | Problema, valor y riesgos concretos, con números del caso de negocio |
 | Propuesta técnica | Arquitectura completa y coherente con las decisiones registradas |
 | Plan de validación | 30 o más casos, umbrales, resultados reales de evaluación, seguridad y carga |
-| Ensayo | Mensaje claro y demo en directo funcionando |
+| Mejoras tras la demo | Mensaje claro y mejora enseñada en directo |

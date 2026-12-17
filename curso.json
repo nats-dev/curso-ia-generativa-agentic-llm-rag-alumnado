@@ -262,7 +262,7 @@
        {"min": 56, "tipo": "P", "mod": "M6", "titulo": "Reto 2: informe de validación y trazabilidad"},
        {"min": 24, "tipo": "T", "mod": "M6", "titulo": "Cierre: preguntas de repaso"}
      ]},
-    {"n": 13, "fecha": "2026-12-22", "dia": "Martes", "inicio": "09:00", "modalidad": "Presencial", "recuperacion": 30, "hito": "H4",
+    {"n": 13, "fecha": "2026-12-23", "dia": "Miércoles", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
      "modulos": [["M6", 4], ["M7", 2]],
      "titulo": "Casos de negocio y desarrollo de software · Definición del proyecto final",
      "temas": "Casos en negocio y desarrollo software. Laboratorio integrador. Definición del proyecto final.",
@@ -278,9 +278,9 @@
        {"min": 70, "tipo": "P", "mod": "M6", "titulo": "Laboratorio: prueba de carga y panel de métricas"},
        {"min": 30, "tipo": "T", "mod": "M7", "titulo": "Teoría: qué se evalúa en el proyecto final"},
        {"min": 66, "tipo": "P", "mod": "M7", "titulo": "Taller: canvas, propuesta técnica y plan de validación"},
-       {"min": 24, "tipo": "T", "mod": "M7", "titulo": "Cierre: ensayo relámpago de la demo"}
+       {"min": 24, "tipo": "T", "mod": "M7", "titulo": "Cierre: mejoras tras la demo y cierre del curso"}
      ]},
-    {"n": 14, "fecha": "2026-12-23", "dia": "Miércoles", "inicio": "08:00", "modalidad": "Remoto", "recuperacion": 30, "hito": "H4",
+    {"n": 14, "fecha": "2026-12-22", "dia": "Martes", "inicio": "09:00", "modalidad": "Presencial", "recuperacion": 30, "hito": "H4",
      "modulos": [["M7", 6]],
      "titulo": "Proyecto final: demo, defensa y evaluación",
      "temas": "Implementación del asistente LLM con RAG. Presentación, evaluación práctica y teórica.",
@@ -295,7 +295,7 @@
        {"min": 16, "tipo": "P", "mod": "M7", "titulo": "Evaluación entre pares"},
        {"min": 60, "tipo": "T", "mod": "M7", "titulo": "Prueba individual teórico-práctica"},
        {"min": 45, "tipo": "T", "mod": "M7", "titulo": "Defensa individual de decisiones"},
-       {"min": 24, "tipo": "T", "mod": "M7", "titulo": "Retrospectiva y cierre del curso"}
+       {"min": 24, "tipo": "T", "mod": "M7", "titulo": "Retrospectiva del curso"}
      ]}
   ]
 }
