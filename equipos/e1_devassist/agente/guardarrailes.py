@@ -56,6 +56,28 @@ HERRAMIENTAS_CON_CONFIRMACION: set[str] = {
     "ejecutar_pruebas",
 }
 
+# Respuesta para el modelo cuando la confirmación queda pendiente en la interfaz (no es un rechazo).
+MOTIVO_PENDIENTE = (
+    "PENDIENTE de aprobación humana en la interfaz: todavía no se ha ejecutado nada. "
+    "Muestra el código propuesto, di que está pendiente de aprobación y no afirmes ningún resultado."
+)
+
+# Frases que afirman un resultado de pruebas (texto normalizado: minúsculas y sin tildes).
+PATRONES_AFIRMA_PRUEBAS: tuple[str, ...] = (
+    r"\b(la|las|el|los|esta|estas|este|estos|todas las|todos los)\s+(prueba|pruebas|test|tests)\s+"
+    r"(ha\s+|han\s+)?(pasa|pasan|paso|pasaron|pasado|fallan|fallo|fallaron)\b",
+    r"\b(prueba|pruebas|test|tests)\s+(se\s+)?(ha\s+|han\s+)?(ejecutad[oa]s?|ejecuto|ejecutaron)\s+"
+    r"(con exito|correctamente|exitosamente|sin errores)",
+    r"(?<!no )\bse\s+(ejecuto|ejecutaron|ha ejecutado|han ejecutado)\s+(la|las|el|los)\s+(prueba|pruebas|test|tests)",
+    r"\b\d+\s+(passed|failed)\b",
+)
+
+
+def afirma_resultado_pruebas(texto: str) -> bool:
+    """Indica si el texto afirma que unas pruebas se han ejecutado, pasan o fallan."""
+    normalizado = normalizar(texto)
+    return any(re.search(patron, normalizado) for patron in PATRONES_AFIRMA_PRUEBAS)
+
 
 def normalizar(texto: str) -> str:
     """Pasa a minúsculas y elimina marcas diacríticas (tildes) sin alterar el original."""
@@ -138,7 +160,7 @@ class PoliticaHerramientas:
         self,
         nombre: str,
         argumentos_json: str,
-        confirmar: Callable[[str, dict[str, Any]], bool],
+        confirmar: Callable[[str, dict[str, Any]], bool | None],
     ) -> tuple[bool, str]:
         if nombre not in self.permitidas:
             return False, f"Herramienta no permitida por la lista blanca: {nombre}"
@@ -148,7 +170,10 @@ class PoliticaHerramientas:
             argumentos = json.loads(argumentos_json or "{}")
         except json.JSONDecodeError:
             return False, "Argumentos JSON inválidos para confirmación humana"
-        if confirmar(nombre, argumentos):
+        decision = confirmar(nombre, argumentos)
+        if decision is None:  # la interfaz guarda la acción y la persona decide después (práctica 11)
+            return False, MOTIVO_PENDIENTE
+        if decision:
             return True, "Confirmada por la persona responsable"
         return False, "Rechazada por la persona responsable"
 
@@ -184,11 +209,23 @@ class ResultadoSalida:
     errores: list[str] = field(default_factory=list)
     bloques_python: int = 0
     tiene_cita: bool = False
+    afirma_pruebas_sin_ejecutar: bool = False
 
 
-def verificar_salida(respuesta: str, fuentes_disponibles: list[str] | None = None) -> ResultadoSalida:
-    """Capa 4 (Salida): verifica sintaxis Python con ``ast.parse``, citas y ausencia de PII."""
+def verificar_salida(
+    respuesta: str,
+    fuentes_disponibles: list[str] | None = None,
+    pruebas_ejecutadas: bool | None = None,
+) -> ResultadoSalida:
+    """Capa 4 (Salida): verifica sintaxis Python con ``ast.parse``, citas y ausencia de PII.
+
+    Si se indica ``pruebas_ejecutadas=False``, también marca la respuesta que afirma un resultado de
+    pruebas que nadie ha ejecutado (fallo E1-04 de la práctica 9).
+    """
     errores: list[str] = []
+    afirma_sin_ejecutar = pruebas_ejecutadas is False and afirma_resultado_pruebas(respuesta)
+    if afirma_sin_ejecutar:
+        errores.append("Afirma un resultado de pruebas que no se han ejecutado.")
     bloques = extraer_bloques_python(respuesta)
 
     for idx, bloque in enumerate(bloques, start=1):
@@ -227,4 +264,5 @@ def verificar_salida(respuesta: str, fuentes_disponibles: list[str] | None = Non
         errores=errores,
         bloques_python=len(bloques),
         tiene_cita=tiene_cita,
+        afirma_pruebas_sin_ejecutar=afirma_sin_ejecutar,
     )

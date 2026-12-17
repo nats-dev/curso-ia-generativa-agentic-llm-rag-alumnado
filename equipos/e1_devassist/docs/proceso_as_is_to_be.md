@@ -3,6 +3,9 @@
 > Sesión 11 · Revisión de una merge request y preparación de pruebas unitarias. Los tiempos son una
 > estimación inicial para un cambio pequeño en una función Python; no son una medición observada del
 > equipo y deben validarse con una revisión real.
+> Las tablas, los diagramas y la comparación salen del modelo en código (`Proceso`/`Paso` del
+> ejercicio 1) de `evals/proceso_backlog_p11.py`; `tests/test_proceso_backlog_p11.py` comprueba que
+> el documento y el código coinciden.
 
 ## 1. Proceso
 

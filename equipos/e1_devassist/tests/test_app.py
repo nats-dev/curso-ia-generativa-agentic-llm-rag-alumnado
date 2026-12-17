@@ -40,6 +40,8 @@ def test_app_pide_confirmacion_antes_de_ejecutar_pruebas() -> None:
 
         assert any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
         assert any(codigo.strip() in bloque.value for bloque in app.code)
+        # La persona ve qué petición originó la acción
+        assert any("Ejecuta estas pruebas para tarifas/calculo.py." in md.value for md in app.markdown)
 
         app.button(key="rechazar_pruebas").click().run()
 
@@ -63,10 +65,16 @@ def test_app_ejecuta_pruebas_solo_tras_aprobacion() -> None:
         ).run()
 
         assert any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
-        app.button(key="aprobar_pruebas").click().run()
+        # pytest corre en un subproceso sobre una copia del repositorio: en Windows tarda más de los
+        # 3 s que AppTest concede por defecto
+        app.button(key="aprobar_pruebas").click().run(timeout=60)
 
         assert any("1 passed" in aviso.value for aviso in app.success)
         assert not any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
+        # El resultado queda en la conversación y en la memoria del agente, no en una caja suelta
+        assert "resultado real de pytest" in app.chat_message[-1].markdown[0].value
+        memoria = app.session_state["agente"].memoria.mensajes
+        assert "las pruebas pasan" in memoria[-1]["content"]
     finally:
         llm.usar_llm_real()
 
@@ -91,5 +99,55 @@ def test_app_normaliza_fuentes_repetidas_y_contradictorias() -> None:
         assert "Fuente: tarifas/calculo.py" in texto
         assert "Fuente: ninguna" not in texto
         assert app.chat_message[-1].caption[0].value == "Fuentes: tarifas/calculo.py"
+    finally:
+        llm.usar_llm_real()
+
+
+def test_app_solo_muestra_fuentes_consultadas() -> None:
+    """Un fichero que el modelo nombra sin haberlo consultado no aparece como fuente."""
+    llm.usar_llm_falso([
+        {"herramienta": "leer_fichero", "argumentos": {"ruta": "tarifas/calculo.py"}},
+        "Según tarifas/calculo.py y 09_inventado.md la función usa float.\n\nFuente: tarifas/calculo.py",
+    ])
+    try:
+        app = AppTest.from_file(str(APP)).run()
+        app.chat_input[0].set_value("Revisa la función calc de tarifas/calculo.py.").run()
+
+        assert app.chat_message[-1].caption[0].value == "Fuentes: tarifas/calculo.py"
+    finally:
+        llm.usar_llm_real()
+
+
+def test_app_pendiente_no_se_presenta_como_rechazo() -> None:
+    """Con la ejecución pendiente, la respuesta dice que espera tu aprobación (no «rechazada» ni «pasan»)."""
+    codigo = "def test_prueba_local():\n    assert 1 == 1\n"
+    llm.usar_llm_falso([
+        {"herramienta": "ejecutar_pruebas", "argumentos": {"codigo_pruebas": codigo}},
+        "Las pruebas pasan correctamente.\n\nFuente: ninguna",
+    ])
+    try:
+        app = AppTest.from_file(str(APP)).run()
+        app.chat_input[0].set_value("Ejecuta estas pruebas para tarifas/calculo.py.").run()
+
+        texto = app.chat_message[-1].markdown[0].value
+        assert "pendientes de tu aprobación" in texto
+        assert "Rechazada" not in texto and "pasan correctamente" not in texto
+    finally:
+        llm.usar_llm_real()
+
+
+def test_app_ofrece_ejecutar_las_pruebas_escritas_en_la_respuesta() -> None:
+    """Si el modelo escribe pruebas sin llamar a ejecutar_pruebas, la persona puede aprobarlas igualmente."""
+    llm.usar_llm_falso([
+        "Propongo esta prueba:\n\n```python\ndef test_suma():\n    assert 1 + 1 == 2\n```\n\nFuente: ninguna",
+    ])
+    try:
+        app = AppTest.from_file(str(APP)).run()
+        app.chat_input[0].set_value("Propón una prueba pytest.").run()
+
+        assert any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
+        assert any("el modelo no las ha ejecutado" in md.value for md in app.markdown)
+        app.button(key="aprobar_pruebas").click().run(timeout=60)
+        assert any("1 passed" in aviso.value for aviso in app.success)
     finally:
         llm.usar_llm_real()

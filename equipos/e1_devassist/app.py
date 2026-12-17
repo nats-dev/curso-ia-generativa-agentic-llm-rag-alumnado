@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 import tempfile
@@ -20,7 +19,8 @@ for ruta in (str(RAIZ), str(DIR_EQUIPO)):
 
 from agente.asistente import AgenteDevAssist  # noqa: E402
 from agente.contratos import ArgsEjecutarPruebas  # noqa: E402
-from equipos.e1_devassist import herramientas as herramientas_devassist  # noqa: E402
+from agente.guardarrailes import extraer_bloques_python  # noqa: E402
+from pydantic import ValidationError  # noqa: E402
 
 BIENVENIDA = (
     "Hola, soy DevAssist, un asistente de inteligencia artificial de Atlántica Logística. "
@@ -31,19 +31,38 @@ BIENVENIDA = (
 PATRON_LINEA_FUENTE = re.compile(
     r"(?i)^\s*(?:[-*]\s*)?(?:>\s*)?(?:\*\*)?fuentes?(?:\*\*)?\s*:.*$"
 )
-PATRON_ARCHIVO_FUENTE = re.compile(
-    r"(?i)(?<![\w./-])(?:[\w.-]+/)*[\w.-]+\.(?:md|py)\b"
-)
 
 
-def _solicitar_confirmacion(nombre: str, argumentos: dict[str, Any]) -> bool:
-    """Guarda la ejecución de pruebas para que la persona la apruebe desde la interfaz."""
+def _solicitar_confirmacion(nombre: str, argumentos: dict[str, Any]) -> bool | None:
+    """Guarda la ejecución de pruebas para que la persona la apruebe o rechace desde la interfaz.
+
+    Devuelve ``None`` (pendiente): el agente sabe que aún no se ha decidido ni ejecutado nada.
+    """
     if nombre == "ejecutar_pruebas":
         st.session_state["accion_pendiente"] = {
             "herramienta": nombre,
             "argumentos": argumentos,
+            "pregunta": st.session_state.get("pregunta_actual", ""),
+            "origen": "El modelo ha pedido ejecutar_pruebas.",
         }
+        return None
     return False
+
+
+def _pruebas_propuestas(respuesta: str) -> str | None:
+    """Pruebas pytest que el modelo ha escrito en su respuesta sin ejecutarlas, o ``None``.
+
+    Con granite4:micro el modelo casi nunca llama a ``ejecutar_pruebas`` por sí mismo: escribe las
+    pruebas en la respuesta y a veces afirma que pasan. La interfaz las ofrece para aprobación, así que
+    ejecutarlas sigue dependiendo de la persona y el resultado deja de ser una afirmación del modelo.
+    """
+    bloques = [bloque for bloque in extraer_bloques_python(respuesta) if "def test_" in bloque]
+    if not bloques:
+        return None
+    try:
+        return ArgsEjecutarPruebas(codigo_pruebas="\n\n".join(bloques)).codigo_pruebas
+    except ValidationError:
+        return None
 
 
 def _crear_agente() -> AgenteDevAssist:
@@ -66,18 +85,16 @@ def _iniciar_conversacion() -> None:
         "herramientas": [],
     }]
     st.session_state["accion_pendiente"] = None
-    st.session_state["resultado_pruebas"] = None
     st.session_state["herramientas_ultimo_turno"] = []
 
 
-def _fuentes_visibles(respuesta: str, fuentes_estado: list[str]) -> list[str]:
-    """Extrae las fuentes citadas por el agente o usa las registradas en su estado."""
-    fuentes_citadas = PATRON_ARCHIVO_FUENTE.findall(respuesta)
-    if fuentes_citadas:
-        fuentes = fuentes_citadas
-    else:
-        fuentes = [fuente for fuente in fuentes_estado if fuente]
-    return list(dict.fromkeys(fuentes))
+def _fuentes_visibles(fuentes_estado: list[str]) -> list[str]:
+    """Solo las fuentes que el agente ha consultado de verdad con sus herramientas en este turno.
+
+    No se toman los nombres de fichero que aparezcan en el texto: el modelo puede mencionar
+    ficheros que no ha leído (prueba real de la práctica 11: «calculo.py» repetido como fuente).
+    """
+    return list(dict.fromkeys(fuente for fuente in fuentes_estado if fuente))
 
 
 def _respuesta_con_fuentes(respuesta: str, fuentes: list[str]) -> str:
@@ -102,6 +119,14 @@ def _dibujar_mensaje(mensaje: dict[str, Any]) -> None:
                 for paso in herramientas:
                     st.markdown(f"**{paso['herramienta']}**")
                     st.code(str(paso["resultado"])[:1500])
+        ejecucion = mensaje.get("ejecucion")
+        if ejecucion:
+            if ejecucion["exito"]:
+                st.success(f"Pruebas ejecutadas tras tu aprobación: {ejecucion['resumen']}")
+            else:
+                st.error(f"Las pruebas no pasan: {ejecucion['resumen']}")
+            with st.expander("Salida de pytest"):
+                st.code(ejecucion["salida"])
 
 
 def _mostrar_confirmacion() -> None:
@@ -112,19 +137,34 @@ def _mostrar_confirmacion() -> None:
 
     argumentos = pendiente["argumentos"]
     codigo = ArgsEjecutarPruebas.model_validate(argumentos).codigo_pruebas
+    agente: AgenteDevAssist = st.session_state["agente"]
     st.warning(
         "Ejecución pendiente de aprobación. Se ejecutará el código mostrado en una copia temporal "
         "del repositorio de referencia; no se publicará ni modificará la merge request. "
         "Aprueba solo código que hayas revisado."
     )
+    st.markdown(
+        f"**Pedido en:** «{pendiente.get('pregunta') or 'sin pregunta registrada'}»  \n"
+        f"**Origen:** {pendiente.get('origen', '')}  \n"
+        f"**Herramienta:** `{pendiente['herramienta']}` · **Dónde:** copia temporal de "
+        f"`codigo_referencia/` · **Límite:** 60 s · **Líneas de código:** {len(codigo.splitlines())}"
+    )
     st.code(codigo, language="python")
     aprobar, rechazar = st.columns(2)
     if aprobar.button("Aprobar ejecución", key="aprobar_pruebas"):
-        resultado = herramientas_devassist.ejecutar_pruebas(codigo)
-        st.session_state["resultado_pruebas"] = resultado
+        with st.spinner("Ejecutando pytest en una copia temporal..."):
+            resultado = agente.ejecutar_pruebas_aprobadas(codigo)
         st.session_state["accion_pendiente"] = None
+        st.session_state["mensajes"].append({
+            "rol": "assistant",
+            "texto": "Has aprobado la ejecución. Este es el resultado real de pytest.",
+            "fuentes": [],
+            "herramientas": [],
+            "ejecucion": resultado,
+        })
         st.rerun()
     if rechazar.button("Rechazar ejecución", key="rechazar_pruebas"):
+        agente.registrar_rechazo(pendiente["herramienta"])
         st.session_state["accion_pendiente"] = None
         st.session_state["mensajes"].append({
             "rol": "assistant",
@@ -151,6 +191,8 @@ with st.sidebar:
     st.write(f"Mensajes en memoria: {len(agente.memoria.mensajes)}")
     usadas = st.session_state.get("herramientas_ultimo_turno", [])
     st.write("Herramientas del último turno: " + (", ".join(usadas) if usadas else "ninguna"))
+    pendiente = "sí" if st.session_state.get("accion_pendiente") else "no"
+    st.write(f"Ejecución pendiente de aprobar: {pendiente}")
     st.caption("Las pruebas solo se ejecutan tras aprobar el código mostrado.")
 
 for mensaje in st.session_state["mensajes"]:
@@ -161,42 +203,29 @@ if pregunta and pregunta.strip():
     pregunta = pregunta.strip()
     mensaje_usuario = {"rol": "user", "texto": pregunta, "fuentes": [], "herramientas": []}
     st.session_state["mensajes"].append(mensaje_usuario)
+    st.session_state["accion_pendiente"] = None  # una pregunta nueva descarta la acción sin decidir
+    st.session_state["pregunta_actual"] = pregunta
     _dibujar_mensaje(mensaje_usuario)
     with st.chat_message("assistant"):
         with st.spinner("Consultando documentación y herramientas..."):
             resultado = agente.ejecutar(pregunta)
-        fuentes = _fuentes_visibles(
-            resultado.respuesta,
-            agente.estado.fuentes_consultadas,
-        )
-        respuesta = _respuesta_con_fuentes(resultado.respuesta, fuentes)
-        herramientas_usadas = [
-            paso["herramienta"] for paso in resultado.pasos
-        ]
-        mensaje_asistente = {
-            "rol": "assistant",
-            "texto": respuesta,
-            "fuentes": fuentes,
-            "herramientas": resultado.pasos,
-        }
-        st.session_state["mensajes"].append(mensaje_asistente)
-        st.session_state["herramientas_ultimo_turno"] = herramientas_usadas
-        st.markdown(respuesta)
-        st.caption("Fuentes: " + (" · ".join(fuentes) if fuentes else "ninguna"))
-        if resultado.pasos:
-            with st.expander(f"Herramientas usadas ({len(resultado.pasos)})"):
-                for paso in resultado.pasos:
-                    st.markdown(f"**{paso['herramienta']}**")
-                    st.code(str(paso["resultado"])[:1500])
-    st.rerun()
+    fuentes = _fuentes_visibles(agente.estado.fuentes_consultadas)
+    st.session_state["mensajes"].append({
+        "rol": "assistant",
+        "texto": _respuesta_con_fuentes(resultado.respuesta, fuentes),
+        "fuentes": fuentes,
+        "herramientas": resultado.pasos,
+    })
+    st.session_state["herramientas_ultimo_turno"] = [paso["herramienta"] for paso in resultado.pasos]
+    if not st.session_state["accion_pendiente"] and not agente.estado.pruebas_ejecutadas:
+        codigo_propuesto = _pruebas_propuestas(resultado.respuesta)
+        if codigo_propuesto:
+            st.session_state["accion_pendiente"] = {
+                "herramienta": "ejecutar_pruebas",
+                "argumentos": {"codigo_pruebas": codigo_propuesto},
+                "pregunta": pregunta,
+                "origen": "Pruebas escritas en la respuesta; el modelo no las ha ejecutado.",
+            }
+    st.rerun()  # vuelve a dibujar conversación y panel lateral con el turno ya guardado
 
 _mostrar_confirmacion()
-
-ejecucion = st.session_state.get("resultado_pruebas")
-if ejecucion:
-    if ejecucion["exito"]:
-        st.success(f"Pruebas ejecutadas: {ejecucion['resumen']}")
-    else:
-        st.error(f"Las pruebas no pasan: {ejecucion['resumen']}")
-    with st.expander("Salida de pytest"):
-        st.code(ejecucion["salida"])

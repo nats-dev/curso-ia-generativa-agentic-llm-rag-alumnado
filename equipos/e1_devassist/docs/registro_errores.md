@@ -88,6 +88,26 @@ Para separar los fallos del modelo de los del diseño del agente, repetimos E1-0
 - **Las dos cosas ya las hace el flujo de la P10.** Con granite, ese flujo acierta E1-03 y entrega pruebas verificadas.
 - **Mantenemos `granite4:micro` como modelo del equipo.** `qwen3:4b` tarda entre 5 y 6 veces más en estos casos (638 s frente a 110 s en E1-03), y en este equipo eso no es asumible.
 
+## Práctica 11 · La aplicación con el modelo real
+
+> Probada el 17/12/2026 con `granite4:micro` en Ollama, lanzando `app.py` con `streamlit.testing` (AppTest) y
+> pulsando «Aprobar» igual que lo haría una persona. Los tests de `tests/test_app.py` usan un modelo falso y
+> pasaban; estos fallos solo aparecieron con el modelo real.
+
+| Petición | Antes del arreglo | Ahora | Fallo (taxonomía) y arreglo |
+| --- | --- | --- | --- |
+| «¿Qué longitud máxima de línea marca la guía de estilo de Python?» | Correcto, 100 caracteres (70 s). | Correcto, fuente `04_guia_estilo_python.md` (26 s). | Ninguno. Tras el cambio de fuentes, la búsqueda registraba `documentacion_atlantica`; ahora registra los documentos que devuelve. |
+| «Escribe una prueba pytest para calc … y ejecútala.» | Respuesta vacía dos veces; solo salía `[AVISO GUARDARRAÍL DE SALIDA: Falta citar…]` (41 s). | Resumen de lo comprobado: fichero leído, ninguna prueba ejecutada (42 s). | **Respuesta vacía.** Tras el reintento, el agente redacta un resumen con su estado (`_respuesta_de_respaldo`). |
+| «Ejecuta estas pruebas: …» (con el código) | El modelo no llamó a `ejecutar_pruebas` y respondió «La prueba pasó» (91 s). El guardarraíl de salida lo dio por válido. | Pide `ejecutar_pruebas`; el turno termina «pendiente de tu aprobación» (21 s). Aprobada: 1 passed. | **Resultado inventado** (como E1-04 en la P9). `verificar_salida` recibe `pruebas_ejecutadas` y marca con un aviso arriba de la respuesta cualquier frase que afirme que unas pruebas pasan o fallan sin haberlas ejecutado. |
+| «Propón una prueba pytest para calc … furgoneta de 100 km y 10 kg.» | El modelo pidió `ejecutar_pruebas`, recibió «Rechazada por la persona responsable» antes de que nadie decidiera y siguió llamando al modelo hasta agotar los 120 s. Aprobada a mano: **1 failed, 66.65 ≠ 77.25** (el importe esperado lo inventó el modelo). | Usa `calcular_tarifa` (66,65 €), escribe la prueba y la interfaz la ofrece para aprobar (94 s). Aprobada: 1 passed. | **Exceso de autonomía evitado, pero mal comunicado.** El confirmador de la interfaz devuelve `None` (pendiente) y el agente acaba el turno. Si el modelo escribe pruebas sin ejecutarlas, la interfaz también las ofrece para aprobar. |
+
+Otros cambios del mismo repaso:
+- El resultado de una ejecución aprobada se guarda en la conversación, en la memoria del agente y en la traza (`confirmacion_humana` + `herramienta`). Un rechazo también queda registrado.
+- Las fuentes que muestra la interfaz son solo las que el agente consultó con sus herramientas. Antes se tomaba cualquier nombre de fichero que apareciera en el texto: en una prueba, `calculo.py` salió repetido como fuente.
+- `test_app_ejecuta_pruebas_solo_tras_aprobacion` fallaba en Windows: pytest tarda más de los 3 s que AppTest concede por defecto.
+
+Pruebas: `tests/test_agente_p11.py` (15), `tests/test_proceso_backlog_p11.py` (3) y `tests/test_app.py` (7). Las 66 del equipo pasan.
+
 ## Taxonomía de referencia (apartado 8.6)
 
 - **Recuperación insuficiente:** la consulta RAG devuelve fragmentos poco relevantes o incompletos para responder.

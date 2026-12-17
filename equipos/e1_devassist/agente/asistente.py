@@ -14,6 +14,7 @@ Uso desde equipos/e1_devassist/:
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -46,6 +47,7 @@ from agente.registro import (  # noqa: E402
 )
 from agente.estado import EstadoRevision, MemoriaVentana, tokens_aproximados  # noqa: E402
 from agente.guardarrailes import (  # noqa: E402
+    MOTIVO_PENDIENTE,
     Limites,
     PoliticaHerramientas,
     procesar_entrada,
@@ -54,7 +56,8 @@ from agente.guardarrailes import (  # noqa: E402
 
 CARPETA_TRAZAS = DIR_EQUIPO / "trazas"
 
-Confirmador = Callable[[str, dict[str, Any]], bool]
+# True = aprobada, False = rechazada, None = pendiente (la decide la persona después en la interfaz)
+Confirmador = Callable[[str, dict[str, Any]], bool | None]
 
 
 def denegar_siempre(nombre: str, argumentos: dict[str, Any]) -> bool:
@@ -110,6 +113,7 @@ class AgenteDevAssist(AgenteReAct):
         self.confirmador = confirmador
         self.limites = Limites(max_pasos=max_pasos)
         self.estado = EstadoRevision()
+        self._pruebas_aprobadas = False  # ejecución aprobada en la interfaz tras el último turno
         self.memoria = MemoriaVentana(SISTEMA_DEVASSIST, max_mensajes=6)
         # Resiliencia de los servicios externos (índice documental y modelo)
         self._buscador = buscador or _buscador_por_defecto
@@ -142,7 +146,11 @@ class AgenteDevAssist(AgenteReAct):
             reintentos=self.reintentos,
             dormir=self.dormir,
         )
-        self.estado.registrar_fuente("documentacion_atlantica")
+        # Se registran los documentos que han salido en la búsqueda («[1] 04_guia_estilo_python.md › …»),
+        # para que la interfaz muestre fuentes concretas y no un nombre genérico
+        documentos = re.findall(r"\[\d+\]\s+([\w.-]+\.md)\b", str(resultado))
+        for documento in documentos or ["documentacion_atlantica"]:
+            self.estado.registrar_fuente(documento)
         return resultado
 
     def _leer_fichero_con_estado(self, ruta: str) -> str:
@@ -187,6 +195,77 @@ class AgenteDevAssist(AgenteReAct):
         self.estado.pruebas_ejecutadas = True
         return json.dumps(resultado, ensure_ascii=False)
 
+    # -- Respuestas deterministas cuando el modelo no da una respuesta fiable --------------------------
+
+    def _pruebas_pendientes(self) -> bool:
+        return any("ejecutar_pruebas" in pendiente for pendiente in self.estado.datos_pendientes)
+
+    def _aviso_pruebas_no_ejecutadas(self) -> str:
+        if self._pruebas_pendientes():
+            return ("⚠️ **Las pruebas todavía NO se han ejecutado: están pendientes de tu aprobación.** "
+                    "Cualquier frase de abajo que diga que pasan o fallan no está comprobada.")
+        return ("⚠️ **En este turno no se ha ejecutado ninguna prueba.** "
+                "Cualquier frase de abajo que diga que pasan o fallan no está comprobada.")
+
+    def _respuesta_pendiente_de_aprobacion(self) -> str:
+        codigo = (self.estado.pruebas_propuestas or "").strip()
+        bloque = f"\n\n```python\n{codigo}\n```" if codigo else ""
+        return ("He preparado estas pruebas, pero **todavía no se han ejecutado**: están pendientes de tu "
+                f"aprobación.{bloque}\n\nRevisa el código y pulsa «Aprobar ejecución» o «Rechazar ejecución»."
+                f"\n\nFuente: {', '.join(self.estado.fuentes_consultadas) or 'ninguna'}")
+
+    def _respuesta_de_respaldo(self) -> str:
+        """Resume lo comprobado con las herramientas cuando el modelo responde vacío dos veces."""
+        estado = self.estado
+        lineas = ["No he conseguido redactar una respuesta completa. Esto es lo que sí he comprobado:"]
+        if estado.fichero_objetivo:
+            lineas.append(f"- Fichero leído: `{estado.fichero_objetivo}`.")
+        if estado.hallazgos_estilo:
+            detalle = "; ".join(f"línea {h['linea']}: {h['regla']}" for h in estado.hallazgos_estilo[:5])
+            lineas.append(f"- Incumplimientos de la guía detectados: {len(estado.hallazgos_estilo)} ({detalle}).")
+        for calculo in estado.calculos_verificados:
+            lineas.append(f"- Cálculo verificado: `{calculo}`.")
+        if self._pruebas_pendientes():
+            lineas.append("- Pruebas: pendientes de tu aprobación; todavía no se han ejecutado.")
+        elif not estado.pruebas_ejecutadas:
+            lineas.append("- Pruebas: no se ha ejecutado ninguna.")
+        if len(lineas) == 1:
+            lineas.append("- Nada todavía: no se ha usado ninguna herramienta con resultado.")
+        lineas.append("\nPídemelo por partes, por ejemplo: «Revisa la función calc de tarifas/calculo.py» "
+                      "y después «Propón pruebas pytest para calc».")
+        lineas.append(f"\nFuente: {', '.join(estado.fuentes_consultadas) or 'ninguna'}")
+        return "\n".join(lineas)
+
+    # -- Decisión humana tomada fuera del bucle (interfaz Streamlit, práctica 11) ---------------------
+
+    def ejecutar_pruebas_aprobadas(self, codigo_pruebas: str) -> dict[str, Any]:
+        """Ejecuta las pruebas que la persona ha aprobado y deja constancia en la traza y en la memoria."""
+        self.traza.registrar("confirmacion_humana", herramienta="ejecutar_pruebas", decision="aprobada")
+        inicio = time.perf_counter()
+        resultado = herr_devassist.ejecutar_pruebas(codigo_pruebas)
+        self.estado.pruebas_propuestas = codigo_pruebas
+        self.estado.pruebas_ejecutadas = True
+        self._pruebas_aprobadas = True
+        self.traza.registrar(
+            "herramienta",
+            herramienta="ejecutar_pruebas",
+            argumentos=json.dumps({"codigo_pruebas": codigo_pruebas}, ensure_ascii=False),
+            resultado=json.dumps(resultado, ensure_ascii=False),
+            segundos=round(time.perf_counter() - inicio, 3),
+        )
+        estado_pruebas = "pasan" if resultado["exito"] else "NO pasan"
+        self.memoria.agregar(
+            "assistant",
+            f"La persona aprobó la ejecución. Resultado de ejecutar_pruebas: las pruebas {estado_pruebas} "
+            f"({resultado['resumen']}).",
+        )
+        return resultado
+
+    def registrar_rechazo(self, herramienta: str) -> None:
+        """Deja constancia de que la persona ha rechazado una acción pendiente."""
+        self.traza.registrar("confirmacion_humana", herramienta=herramienta, decision="rechazada")
+        self.memoria.agregar("assistant", f"La persona rechazó la ejecución de {herramienta}: no se ha ejecutado.")
+
     def _construir_registro(self) -> Registro:
         """Las seis herramientas con su contrato (modelo de argumentos + descripción para el modelo)."""
         registro = Registro()
@@ -213,6 +292,13 @@ class AgenteDevAssist(AgenteReAct):
             motivo=motivo,
         )
         if not autorizada:
+            if motivo == MOTIVO_PENDIENTE:
+                self.estado.datos_pendientes.append(f"aprobación humana de {nombre}")
+                try:
+                    self.estado.pruebas_propuestas = json.loads(argumentos_json or "{}").get("codigo_pruebas")
+                except (json.JSONDecodeError, AttributeError):
+                    pass
+                return motivo  # no es un error ni un rechazo: la persona decidirá en la interfaz
             return f"ERROR: {motivo}"
 
         # 2 y 3. Validación con el modelo Pydantic y ejecución controlada: el Registro nunca lanza excepciones
@@ -234,7 +320,9 @@ class AgenteDevAssist(AgenteReAct):
     def ejecutar(self, objetivo: str) -> Resultado:
         """Ejecuta el flujo completo de DevAssist con trazas y 4 capas de guardarraíles."""
         inicio = time.perf_counter()
-        self.estado = EstadoRevision()
+        # Si la persona aprobó una ejecución después del turno anterior, este turno puede comentar su resultado
+        self.estado = EstadoRevision(pruebas_ejecutadas=self._pruebas_aprobadas)
+        self._pruebas_aprobadas = False
         self.traza.registrar("inicio", objetivo=objetivo)
 
         # Capa 1: Guardarraíl de entrada (inyección + ocultación de PII)
@@ -355,9 +443,15 @@ class AgenteDevAssist(AgenteReAct):
                                     "de las herramientas que tienes y cita las fuentes."),
                     })
                     continue
+                if not respuesta:
+                    # Segunda respuesta vacía: en vez de entregar solo un aviso, se cuenta lo comprobado
+                    self.traza.registrar("respuesta_vacia_respaldo")
+                    respuesta = self._respuesta_de_respaldo()
 
-                # Capa 4: Verificación de salida (ast.parse + citas + PII)
-                validacion = verificar_salida(respuesta, self.estado.fuentes_consultadas)
+                # Capa 4: Verificación de salida (ast.parse + citas + PII + resultados de pruebas inventados)
+                validacion = verificar_salida(
+                    respuesta, self.estado.fuentes_consultadas, pruebas_ejecutadas=self.estado.pruebas_ejecutadas
+                )
                 self.estado.sintaxis_valida = validacion.valida
                 self.traza.registrar(
                     "guardarrail_salida",
@@ -380,7 +474,11 @@ class AgenteDevAssist(AgenteReAct):
                     correccion = llm.chat_completo(mensajes, herramientas=[], temperatura=0)
                     llamadas_modelo += 1
                     respuesta_corregida = (correccion.choices[0].message.content or "").strip()
-                    validacion_2 = verificar_salida(respuesta_corregida, self.estado.fuentes_consultadas)
+                    validacion_2 = verificar_salida(
+                        respuesta_corregida,
+                        self.estado.fuentes_consultadas,
+                        pruebas_ejecutadas=self.estado.pruebas_ejecutadas,
+                    )
                     self.estado.sintaxis_valida = validacion_2.valida
                     self.traza.registrar(
                         "guardarrail_salida_reintento",
@@ -390,8 +488,12 @@ class AgenteDevAssist(AgenteReAct):
                     respuesta = respuesta_corregida
                     validacion = validacion_2
 
-                if not validacion.valida:
-                    aviso = " | ".join(validacion.errores)
+                if validacion.afirma_pruebas_sin_ejecutar:
+                    # Arriba y bien visible: el resto de la respuesta no puede leerse como verificado
+                    respuesta = f"{self._aviso_pruebas_no_ejecutadas()}\n\n{respuesta}"
+                otros_errores = [e for e in validacion.errores if "no se han ejecutado" not in e]
+                if otros_errores:
+                    aviso = " | ".join(otros_errores)
                     respuesta = f"{respuesta}\n\n[AVISO GUARDARRAÍL DE SALIDA: {aviso}]"
 
                 self.memoria.agregar("assistant", respuesta)
@@ -443,6 +545,26 @@ class AgenteDevAssist(AgenteReAct):
                     argumentos=argumentos,
                     resultado=resultado_herr,
                     segundos=round(time.perf_counter() - t0_herr, 3),
+                )
+
+            if self._pruebas_pendientes():
+                # La decisión es de la persona: no tiene sentido seguir llamando al modelo (en la prueba real
+                # siguió pensando hasta agotar los 120 s y acabó en «el modelo no responde»)
+                respuesta = self._respuesta_pendiente_de_aprobacion()
+                self.memoria.agregar("assistant", respuesta)
+                self.traza.registrar(
+                    "fin",
+                    motivo="pendiente_aprobacion",
+                    llamadas_modelo=llamadas_modelo,
+                    segundos=round(time.perf_counter() - inicio, 3),
+                )
+                return Resultado(
+                    respuesta=respuesta,
+                    terminado=True,
+                    motivo="pendiente_aprobacion",
+                    pasos=pasos,
+                    llamadas_modelo=llamadas_modelo,
+                    segundos=time.perf_counter() - inicio,
                 )
 
         self.traza.registrar(
