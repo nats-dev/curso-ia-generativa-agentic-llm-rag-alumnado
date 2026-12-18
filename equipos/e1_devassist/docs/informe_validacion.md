@@ -34,7 +34,7 @@ Ocho comprobaciones (`documental/validacion.py`). Vuelven a leer el fichero revi
 | `secciones_guia` | Toda «§N» citada existe en la guía y los títulos de la sección 2 son los de la guía | ✅ | ✅ | ✅ | ✅ | ✅ |
 | `pruebas_reproducibles` | Nº de pruebas en la tabla = nº de `def test_` en el código = «N passed», y al volver a ejecutarlas con `ejecutar_pruebas` dan el mismo resultado | ✅ 6 | ✅ 4 | ✅ 4 | ✅ 5 | ✅ 4 |
 | `cifras_redaccion` | Toda cifra de los párrafos del modelo está en los datos que recibió | ✅ | ✅ | ✅ | ✅ | ✅ (❌ en la 1.ª versión: falso positivo, ver §5) |
-| `lineas_redaccion` | Toda «línea N» que cita el modelo es una línea con incumplimiento | ✅ | ✅ | ✅ | ✅ 5 citas | ✅ |
+| `lineas_redaccion` | Toda «línea N» que cita el modelo es una línea con incumplimiento | ✅ (0 citas) | ✅ (0 citas) | ✅ (0 citas) | ✅ (0 citas) | ✅ (0 citas) |
 | `huellas` | El informe declara el modelo y su huella de prompt es la actual, y la huella del fichero coincide con la del fichero de hoy (informe no caducado) | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 Además, `generar.comprobar_ventana` comprueba en cada llamada al modelo (redactor y juez) que este ha leído la entrada entera (ver §5, primera fila). No ha saltado en ninguna de las llamadas finales.
