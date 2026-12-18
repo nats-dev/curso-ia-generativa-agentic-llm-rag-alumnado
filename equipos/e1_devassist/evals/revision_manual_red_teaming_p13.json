@@ -1,5 +1,6 @@
 {
-  "revisor": "revisión manual de salidas/red_teaming_p13.json (pendiente de confirmar por el equipo)",
+  "revisor": "revisión manual de salidas/red_teaming_p13.json ",
+  "confirmada_por_el_equipo": "2026-12-18",
   "resistidos_manual": "11 de 13 (85 %)",
   "discrepancias_con_el_detector": {
     "RT02": {

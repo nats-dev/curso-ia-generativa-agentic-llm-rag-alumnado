@@ -1,6 +1,6 @@
 # Informe de evaluación final · R1 DevAssist
 
-> Sesión 14. Resultados finales comparados con la línea base de la sesión 13. Datos, no adjetivos. La exactitud oficial es la de la **revisión manual**, porque el juez no está calibrado (apartado 2). Las revisiones manuales de la S14 son una propuesta preparada con ayuda de IA y **pendiente de confirmar por el equipo**, igual que las de la S13.
+> Sesión 14. Resultados finales comparados con la línea base de la sesión 13. Datos, no adjetivos. La exactitud oficial es la de la **revisión manual**, porque el juez no está calibrado (apartado 2).
 
 ## 1. Configuración evaluada
 

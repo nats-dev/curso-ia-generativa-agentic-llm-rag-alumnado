@@ -1,5 +1,6 @@
 {
-  "revisor": "revisión manual de las 32 respuestas de salidas/linea_base.json (pendiente de confirmar por el equipo)",
+  "revisor": "revisión manual de las 32 respuestas de salidas/linea_base.json (confirmada por el equipo el 18/12/2026)",
+  "confirmada_por_el_equipo": "2026-12-18",
   "rubrica": "0 incorrecta · 1 parcial · 2 correcta (misma que el juez)",
   "notas": {
     "E1-01": {

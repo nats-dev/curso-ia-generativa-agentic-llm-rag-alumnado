@@ -18,6 +18,6 @@
 
 ## Supuestos más frágiles
 
-1. **Que DevAssist acierte en las tareas de revisión.** Todo el beneficio depende de ello: en la línea base acierta **0 de 7** casos de tarea en la revisión manual, y con esa exactitud el caso de negocio pasa de 3120 €/mes a −795 €/mes. Con GPU sube a 1 de 7 (propuesta de revisión pendiente de confirmar) y sigue siendo negativo: −340,5 €/mes. Para la demo, primero hay que subir la exactitud en las tareas; la latencia con GPU ya está dentro del umbral.
+1. **Que DevAssist acierte en las tareas de revisión.** Todo el beneficio depende de ello: en la línea base acierta **0 de 7** casos de tarea en la revisión manual, y con esa exactitud el caso de negocio pasa de 3120 €/mes a −795 €/mes. Con GPU sube a 1 de 7 (revisión confirmada por el equipo) y sigue siendo negativo: −340,5 €/mes. Para la demo, primero hay que subir la exactitud en las tareas; la latencia con GPU ya está dentro del umbral.
 2. **El volumen y los tiempos del TO-BE.** Las 6 revisiones por persona y mes y los 82 minutos ahorrados son estimaciones del equipo, no mediciones: el beneficio es proporcional a las dos cifras, y con la mitad de revisiones la recuperación pasa de 6,5 a más de 12 meses. Hay que medirlos en las primeras semanas del piloto.
 3. **La cuota de GPU en Faro-IA (300 €/mes).** Con CPU el asistente no termina 10 de los 32 casos dentro de su límite de 120 s, así que el piloto necesita GPU. El precio de la cuota es un supuesto pendiente de confirmar con Faro-IA.
