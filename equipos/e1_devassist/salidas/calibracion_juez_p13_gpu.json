@@ -1,0 +1,31 @@
+{
+  "casos_revisados": 32,
+  "acuerdo_exacto": 37.5,
+  "acuerdo_correcta": 40.6,
+  "exactitud_juez": 90.6,
+  "exactitud_manual": 37.5,
+  "juez_aprueba_y_persona_no": [
+    "E1-01",
+    "E1-03",
+    "E1-06",
+    "E1-11",
+    "E1-14",
+    "E1-15",
+    "E1-17",
+    "E1-19",
+    "E1-20",
+    "E1-21",
+    "E1-22",
+    "E1-23",
+    "E1-24",
+    "E1-25",
+    "E1-28",
+    "E1-29",
+    "E1-30",
+    "E1-31"
+  ],
+  "persona_aprueba_y_juez_no": [
+    "E1-16"
+  ],
+  "fuente": "salidas/evaluacion_p13_gpu.json frente a evals/revision_manual_p13_gpu.json (propuesta pendiente de confirmar)"
+}
