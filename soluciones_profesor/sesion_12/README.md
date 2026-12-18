@@ -1,9 +1,15 @@
 # Sesión 12. Soluciones del profesor
 
-Consulta el [análisis de los ejercicios resueltos](../../sesion_12_documentacion/ANALISIS_12.md): qué hace cada pieza, qué devolvió el modelo real con las cuatro actas y qué fallos no detectan todavía las comprobaciones.
+[Práctica 12 de los tres equipos](practica/INFORME_PRACTICA_12.md) · Pipelines documentales (estructura y cifras por código, redacción controlada por el LLM), 15 documentos trazables en `salidas/`, validación en tres capas, calibración juez frente a personas, informes `docs/informe_validacion.md` y [comparativa de jueces](practica/COMPARATIVA_JUEZ.md) (`granite4:micro` frente a `gemma3:4b`).
 
-1. **Extracción de actas** (`s12_ej1_extraccion.py`). Acta en JSON validado con Pydantic, fechas normalizadas a ISO y avisos de trazabilidad.
-2. **Generación documental controlada** (`s12_ej2_generacion.py`). Informe de estado con la plantilla de ATL-PMO-009: semáforos, cifras y riesgos los calcula el código y el LLM solo redacta el resumen.
-3. **Validación del documento** (`s12_ej3_validacion.py`). Cuatro reglas deterministas, LLM como juez y muestra reproducible para revisión humana.
+Consulta también el [análisis de los ejercicios resueltos](../../sesion_12_documentacion/ANALISIS_12.md) y el [informe comparativo de la sesión 12](../../sesion_12_documentacion/INFORME_COMPARATIVO_12.md).
 
-Desde la raíz del curso, ejecuta las 23 pruebas deterministas con `python -m pytest sesion_12_documentacion/tests -v`.
+1. **Extracción estructurada y trazabilidad** (`s12_ej1_extraccion.py`). Actas a JSON Pydantic con normalización determinista de fechas y comprobación de nombres.
+2. **Generación documental controlada** (`s12_ej2_generacion.py`). Plantilla de informe de estado con cálculos, semáforo y ordenación por código; resumen redactado por el LLM.
+3. **Validación en tres capas** (`s12_ej3_validacion.py`). Comprobaciones deterministas, LLM como juez con salida estructurada y muestreo reproducible para revisión humana.
+
+Desde la raíz del curso, ejecuta todas las pruebas deterministas (sin depender del modelo) con:
+
+```bash
+python -m pytest sesion_12_documentacion/tests soluciones_profesor/sesion_12/practica -v
+```
