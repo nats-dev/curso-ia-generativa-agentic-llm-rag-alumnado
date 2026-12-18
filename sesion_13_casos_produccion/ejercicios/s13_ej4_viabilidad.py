@@ -19,23 +19,31 @@ class CasoNegocio:
 
 def beneficio_mensual(c: CasoNegocio) -> float:
     """Ahorro (horas × coste hora) menos coste de operación, con 2 decimales."""
-    raise NotImplementedError("Completa este bloque")
+    return round(c.horas_ahorradas_mes * c.coste_hora - c.coste_operacion_mes, 2)
 
 
 def meses_recuperacion(c: CasoNegocio) -> float:
     """Meses para recuperar la implantación (redondeado hacia arriba a 1 decimal). ``math.inf`` si el beneficio ≤ 0."""
-    raise NotImplementedError("Completa este bloque")
+    beneficio = beneficio_mensual(c)
+    if beneficio <= 0:
+        return math.inf
+    return math.ceil(c.coste_implantacion / beneficio * 10) / 10
 
 
 def roi_primer_anio(c: CasoNegocio) -> float:
     """(12 × beneficio mensual − implantación) / implantación × 100, con 1 decimal."""
-    raise NotImplementedError("Completa este bloque")
+    return round((12 * beneficio_mensual(c) - c.coste_implantacion) / c.coste_implantacion * 100, 1)
 
 
 def recomendacion(c: CasoNegocio) -> str:
     """«Adelante» si recupera en ≤ 12 meses, riesgo ≤ 3 y madurez ≥ 3; «Piloto acotado» si recupera en ≤ 24 meses
     y madurez ≥ 2; «No recomendado» en otro caso."""
-    raise NotImplementedError("Completa este bloque")
+    meses = meses_recuperacion(c)
+    if meses <= 12 and c.riesgo <= 3 and c.madurez_datos >= 3:
+        return "Adelante"
+    if meses <= 24 and c.madurez_datos >= 2:
+        return "Piloto acotado"
+    return "No recomendado"
 
 
 def resumen(c: CasoNegocio) -> str:
@@ -48,3 +56,13 @@ if __name__ == "__main__":
     # Informe semanal de PMO Copilot: 119 min ahorrados × 4 semanas × 6 jefes de proyecto, 45 €/h.
     pmo = CasoNegocio("PMO Copilot", 119 / 60 * 4 * 6, 45, 18_000, 250, riesgo=2, madurez_datos=4)
     print(resumen(pmo))
+
+    # DevAssist (mi reto, R1): AS-IS 108 min → TO-BE 26 min por revisión (sesión 11). Piloto de 10 personas de
+    # Desarrollo con 6 revisiones al mes cada una; 20.000 € de implantación y 570 €/mes de operación (GPU de Faro-IA
+    # y mantenimiento). Con los tiempos más prudentes del docente (140 → 74 min) el ahorro baja a 66 min por revisión.
+    revisiones_mes = 10 * 6
+    devassist = CasoNegocio("DevAssist", revisiones_mes * (108 - 26) / 60, 45, 20_000, 570, riesgo=2, madurez_datos=4)
+    devassist_prudente = CasoNegocio("DevAssist (tiempos del docente)", revisiones_mes * (140 - 74) / 60, 45, 20_000, 570,
+                                     riesgo=2, madurez_datos=4)
+    print(resumen(devassist))
+    print(resumen(devassist_prudente))
