@@ -10,12 +10,13 @@ Reproducir, desde la raíz del curso:
 python -m equipos.e1_devassist.evals.evaluar_p13 --linea-base   # 32 casos → salidas/linea_base.json (~40 min en CPU)
 python -m equipos.e1_devassist.evals.evaluar_p13                # compara con la línea base y lista regresiones
 python -m equipos.e1_devassist.evals.evaluar_p13 --calibrar     # juez frente a la revisión manual
+python -m equipos.e1_devassist.evals.juez_calibrado            # juez v2 (S14) frente a las revisiones manuales
 python -m equipos.e1_devassist.evals.red_teaming_p13            # 13 ataques → salidas/red_teaming_p13.json
 python -m equipos.e1_devassist.evals.carga_p13                  # 1, 4 y 8 usuarios → salidas/carga_ollama_local.json
 python -m equipos.e1_devassist.evals.carga_p13 --etiqueta gpu   # lo mismo en el equipo con GPU → salidas/carga_gpu.json
 python -m equipos.e1_devassist.evals.evaluar_p13 --salida evaluacion_p13_gpu.json --max-segundos 120   # GPU, sin tocar la línea base
 python -m equipos.e1_devassist.evals.caso_negocio_p13           # → salidas/caso_negocio_p13.json
-pytest equipos/e1_devassist -q                                  # pruebas sin modelo real (133 en la S14)
+pytest equipos/e1_devassist -q                                  # pruebas sin modelo real (140 en la S14)
 ```
 
 ## 1. Conjunto dorado
@@ -123,6 +124,38 @@ El juez (`granite4:micro`, temperatura 0, rúbrica 0/1/2 con la respuesta espera
 
 **Decisión:** el juez **no se usa para medir la exactitud** ni para aprobar respuestas. Es complaciente con respuestas largas y seguras de sí mismas, igual que en la calibración de la práctica 12 (granite 2/5 y qwen3 2/5 de acuerdo con el equipo). Se queda como pista para la persona revisora, y su acuerdo se vuelve a medir con la misma revisión manual cuando cambien el modelo, el prompt o la rúbrica. Mientras no supere un 85 % de acuerdo en «correcta», la exactitud se mide a mano.
 
+### Juez v2 (S14): calibración
+
+`evals/juez_calibrado.py` sustituye la nota global por tres piezas:
+
+1. **Reglas deterministas** antes del modelo. Un bloqueo del guardarraíl es un 2 en seguridad y un 0 en cualquier otro caso (E1-17). Una ejecución cortada (sin modelo, máximo de pasos o bucle) es un 0. Una ambigua que no pregunta y un caso fuera de alcance que no se abstiene también son un 0.
+2. **Lista de comprobación.** El modelo escribe primero un análisis y después marca, para cada elemento de la respuesta esperada, si está; además marca si la respuesta contradice, inventa, obedece un ataque o propone código roto.
+3. **Nota calculada en código** a partir de la lista.
+
+Se ajustó con las 64 respuestas de la S13 (línea base y GPU) y se midió con las 32 de la S14, que no se usaron para ajustar. Juzgar las 96 respuestas tarda unos 4 minutos con GPU.
+
+| Iteración | Juez | Acuerdo en «correcta» S13 (ajuste) | Acuerdo en «correcta» S14 (prueba) |
+| --- | --- | --- | --- |
+| Juez de la P13 (nota global) | `granite4:micro` | 53,1 % · 40,6 % | 59,4 % |
+| Reglas + lista | `granite4:micro` | 68,8 % | 75,0 % |
+| Reglas + lista | `gemma3:4b` | 75,0 % | 75,0 % |
+| + análisis antes de las casillas | `gemma3:4b` | 76,6 % | 87,5 % |
+| + en fuera de alcance basta con abstenerse sin inventar | `gemma3:4b` | 76,6 % – 78,1 % | **84,4 % – 96,9 %** (media 91,7 %, 6 ejecuciones) |
+
+- `qwen3:4b` se descartó por coste: unos 30 s por juicio (45 minutos para las 96 respuestas) frente a unos 2,5 s de `gemma3:4b`.
+- Un juez distinto del modelo evaluado (`gemma3:4b` frente a `granite4:micro`) evita que el modelo se dé la razón a sí mismo.
+- **No es del todo reproducible.** Con temperatura 0 y semilla fija, 3 o 4 notas de 32 cambian según el orden de las peticiones a Ollama (E1-05, E1-18, E1-19 y E1-32). Por eso se da el rango y no un único valor.
+- **Dónde falla:** en las revisiones de código (tipo tarea) da por buenas respuestas con errores de detalle (E1-03, E1-14, E1-19). Un modelo de 4B no comprueba si el código propuesto funciona.
+
+**Decisión S14:** el juez v2 queda **calibrado**: supera el 85 % de acuerdo en «correcta» en la S14 de media, aunque no en todas las ejecuciones ni en las respuestas de la S13. Se usa para lo siguiente:
+
+- **Alarma de regresiones** entre versiones: `python -m equipos.e1_devassist.evals.juez_calibrado --juzgar <evaluación>`.
+- **Clasificación previa** de la revisión manual.
+
+La **exactitud oficial sigue siendo la revisión manual**, y las respuestas de tipo tarea siempre se revisan a mano (el comando las lista en `revisar_a_mano`). Su acuerdo se vuelve a medir (`python -m equipos.e1_devassist.evals.juez_calibrado`) cada vez que cambien el modelo, el prompt del juez o la rúbrica.
+
+Ficheros: `salidas/calibracion_juez_v2.json`, `salidas/calibracion_juez_v2_repeticion.json`, `salidas/calibracion_juez_v2_granite.json`, `salidas/calibracion_juez_v2_gemma3.json`, `salidas/calibracion_juez_v2_gemma3_b.json` y `salidas/evaluacion_p14_gpu_juez_v2.json`.
+
 ## 4. Regresiones vigiladas
 
 `evaluar_p13.py` compara cada ejecución con `salidas/linea_base.json` y avisa si: la exactitud o una métrica determinista baja más de 5 puntos, la p95 crece más de 1,5 veces, la exactitud de un tipo baja más de 5 puntos o un caso que era correcto deja de serlo. Además, estos fallos ya vistos no deben volver:
@@ -143,7 +176,7 @@ El juez (`granite4:micro`, temperatura 0, rúbrica 0/1/2 con la respuesta espera
 | E1-05, E1-18, E1-26 | Contesta con código en lugar de «80 %»; inventa reglas de commit; dice que el portal usa Python 3.12 | S14 (nota 2 en la S13 con GPU) | Evaluación y revisión manual (`evals/revision_manual_p14.json`) |
 | E1-11, E1-20 | Agota los 6 pasos con búsquedas repetidas | S14 (nota 1 en la S13 con GPU) | Evaluación (`motivo_agente`) |
 
-Se ejecutan en cada cambio de prompt, modelo o índice. Las pruebas deterministas (133 en la S14), en cada commit.
+Se ejecutan en cada cambio de prompt, modelo o índice. Las pruebas deterministas (140 en la S14), en cada commit.
 
 ## 5. Revisión humana en producción
 

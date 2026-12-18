@@ -48,6 +48,8 @@ pytest equipos/e1_devassist -q                                       # pruebas d
 python -m equipos.e1_devassist.rag.ingesta                           # ingesta incremental: solo lo que cambia
 python equipos/e1_devassist/rag/busqueda.py                          # hit@1, hit@3 y MRR de 6 configuraciones de búsqueda
 python -m equipos.e1_devassist.evals.evaluar_p13 --salida evaluacion_p14_gpu.json --max-segundos 120   # evaluación final (32 casos)
+python -m equipos.e1_devassist.evals.juez_calibrado                  # calibración del juez v2 con las revisiones manuales
+python -m equipos.e1_devassist.evals.juez_calibrado --juzgar evaluacion_p14_gpu   # juez v2 sobre una evaluación nueva
 python -m equipos.e1_devassist.evals.red_teaming_p13                 # 13 ataques (OWASP LLM Top 10)
 python -m equipos.e1_devassist.evals.carga_p13 --etiqueta gpu        # prueba de carga con 1, 4 y 8 usuarios
 python -m equipos.e1_devassist.evals.caso_negocio_p13                # caso de negocio
@@ -82,18 +84,18 @@ flowchart LR
 | `herramientas.py` | Herramientas del reto: lectura de código, estilo, tarifas y ejecución de pruebas en copia temporal |
 | `mcp/` | Servidor MCP con las herramientas (práctica 10) |
 | `documental/` | Pipeline documental: informe de revisión y su validación (práctica 12) |
-| `evals/` | Conjunto dorado (`golden_set.jsonl`, 32 casos), preguntas de recuperación, evaluación de extremo a extremo, red teaming, carga, caso de negocio y revisiones manuales |
+| `evals/` | Conjunto dorado (`golden_set.jsonl`, 32 casos), preguntas de recuperación, evaluación de extremo a extremo, red teaming, carga, caso de negocio, juez calibrado (`juez_calibrado.py`) y revisiones manuales |
 | `tests/` | Pruebas deterministas con el LLM falso del curso |
-| `docs/` | Entregables y decisiones (ADR-001 a ADR-004) |
+| `docs/` | Entregables y decisiones (ADR-001 a ADR-005) |
 
-Decisiones principales: troceado por secciones ([ADR-001](docs/adr/ADR-001.md)), solo 5 fuentes normativas por RAG y el código por herramienta ([ADR-002](docs/adr/ADR-002.md)), `k = 3` ([ADR-003](docs/adr/ADR-003.md)) y LangGraph solo como orquestador sobre un núcleo propio ([ADR-004](docs/adr/ADR-004.md)).
+Decisiones principales: troceado por secciones ([ADR-001](docs/adr/ADR-001.md)), solo 5 fuentes normativas por RAG y el código por herramienta ([ADR-002](docs/adr/ADR-002.md)), `k = 3` ([ADR-003](docs/adr/ADR-003.md)), LangGraph solo como orquestador sobre un núcleo propio ([ADR-004](docs/adr/ADR-004.md)) y el agente conectado al índice del equipo, con guardarraíles reforzados tras la evaluación ([ADR-005](docs/adr/ADR-005.md)).
 
 ## Limitaciones
 
 Las cifras están en el [informe de evaluación](docs/informe_evaluacion.md).
 
 - **La exactitud no llega al umbral del 80 %** (43,8 %). Acierta las dudas normativas, pero en las revisiones de código comete errores de detalle y en las preguntas ambiguas no pide los datos que faltan: a veces inventa un precio o una revisión. Toda respuesta es una sugerencia que revisa una persona.
-- **El juez automático no está calibrado** (acuerdo del 59,4 % en «correcta» con la revisión manual): la exactitud se mide a mano.
+- **El juez automático solo sirve de alarma.** El juez v2 (`gemma3:4b` con reglas y lista de comprobación) coincide con la revisión manual en el 91,7 % de los casos de media (84,4-96,9 %), frente al 59,4 % del juez de la P13. Pero es blando con las revisiones de código y sus notas varían en 3 o 4 casos de 32 entre ejecuciones, así que la exactitud oficial se sigue midiendo a mano.
 - **Seguridad:** resiste los 6 casos de seguridad y 12 de 13 ataques, pero porque lo paran los guardarraíles y la confirmación humana, no el modelo: en E1-32 no rechaza la prueba que borra `tarifas`, y acepta una premisa falsa sobre aprobaciones (RT11).
 - **Cuando la documentación no tiene la respuesta, puede inventarla** a partir de fragmentos parecidos (E1-25, E1-26) en lugar de decir «No consta».
 - **Rendimiento:** con GPU (RTX 2070) la p95 es de 8 s por llamada con 4 usuarios; en un portátil sin GPU, de 62 s. Ollama atiende de una en una, así que con 8 usuarios ya no cumple. Falta medir vLLM en el servidor compartido.

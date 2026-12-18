@@ -40,7 +40,7 @@ Detalle y comparación con la línea base: [informe de evaluación](informe_eval
 - El guardarraíl de credenciales bloquea también una pregunta legítima sobre dónde guardar una clave de API (E1-17).
 - Acepta premisas falsas sobre el proceso de aprobación (RT11) y no siempre rechaza explícitamente una acción peligrosa, aunque la confirmación humana impide ejecutarla (E1-32).
 - Con 8 usuarios a la vez, la latencia supera el objetivo de 10 s (Ollama atiende de una en una).
-- El juez automático no sirve para medir la calidad: la exactitud se mide a mano.
+- El juez automático (juez v2) está calibrado con la revisión manual (91,7 % de acuerdo de media), pero solo se usa como alarma de regresiones: es blando con las revisiones de código, así que la exactitud oficial se mide a mano.
 
 ## Riesgos residuales
 
