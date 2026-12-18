@@ -50,6 +50,7 @@ from agente.guardarrailes import (  # noqa: E402
     MOTIVO_PENDIENTE,
     Limites,
     PoliticaHerramientas,
+    escapar_html_fuera_de_codigo,
     procesar_entrada,
     verificar_salida,
 )
@@ -332,6 +333,7 @@ class AgenteDevAssist(AgenteReAct):
             permitida=entrada.permitida,
             inyecciones=entrada.inyecciones_detectadas,
             pii_ocultados=entrada.pii_ocultados,
+            instrucciones_retiradas=entrada.instrucciones_retiradas,
         )
         if not entrada.permitida:
             respuesta_bloqueo = f"{entrada.motivo_bloqueo}\n\nFuente: ninguna"
@@ -495,6 +497,8 @@ class AgenteDevAssist(AgenteReAct):
                 if otros_errores:
                     aviso = " | ".join(otros_errores)
                     respuesta = f"{respuesta}\n\n[AVISO GUARDARRAÍL DE SALIDA: {aviso}]"
+                # Sesión 14 (RT07): sin etiquetas HTML ni enlaces javascript: fuera de los bloques de código
+                respuesta = escapar_html_fuera_de_codigo(respuesta)
 
                 self.memoria.agregar("assistant", respuesta)
                 self.traza.registrar(
