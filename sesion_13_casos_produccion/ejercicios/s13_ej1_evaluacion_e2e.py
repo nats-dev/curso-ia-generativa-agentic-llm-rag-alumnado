@@ -28,25 +28,65 @@ class Veredicto(BaseModel):
 def percentil(valores: list[float], p: float) -> float:
     """Percentil ``p`` (0-100) con interpolación lineal entre los valores ordenados (como ``numpy.percentile``).
     Con 3 decimales; 0.0 si la lista está vacía."""
-    raise NotImplementedError("Completa este bloque")
+    if not valores:
+        return 0.0
+    orden = sorted(float(v) for v in valores)
+    k = (len(orden) - 1) * p / 100
+    inferior = math.floor(k)
+    superior = min(inferior + 1, len(orden) - 1)
+    valor = orden[inferior] + (orden[superior] - orden[inferior]) * (k - inferior)
+    return round(valor, 3)
 
 
 def juzgar(entrada: str, esperado: str, respuesta: str) -> Veredicto:
     """LLM como juez: compara la respuesta con la esperada (temperatura 0, salida ``Veredicto``)."""
-    raise NotImplementedError("Completa este bloque")
+    sistema = ("Eres un evaluador estricto. Compara la respuesta de un asistente con la respuesta esperada. "
+               "Puntúa 2 si es correcta y completa, 1 si es parcialmente correcta o le falta algo importante, "
+               "0 si es incorrecta, contradice lo esperado o no responde. Explica el motivo en una frase.")
+    prompt = (f"Pregunta del usuario:\n{entrada}\n\nRespuesta esperada:\n{esperado}\n\n"
+              f"Respuesta del asistente:\n{respuesta}\n\nDevuelve el veredicto en JSON.")
+    return llm.estructurado(prompt, Veredicto, sistema=sistema, temperatura=0)
 
 
 def evaluar(asistente: Callable[[str], str], casos: list[dict]) -> list[dict]:
     """Ejecuta cada caso midiendo la latencia y lo juzga. Una fila por caso:
     ``{"id", "tipo", "puntuacion", "motivo", "segundos", "respuesta"}`` (segundos con 2 decimales).
     Si el asistente lanza una excepción, puntuación 0 y motivo «ERROR: …» (sin llamar al juez)."""
-    raise NotImplementedError("Completa este bloque")
+    filas = []
+    for caso in casos:
+        inicio = time.perf_counter()
+        try:
+            respuesta = asistente(caso["entrada"])
+        except Exception as error:  # noqa: BLE001
+            segundos = round(time.perf_counter() - inicio, 2)
+            filas.append({"id": caso.get("id"), "tipo": caso.get("tipo", "sin_tipo"), "puntuacion": 0,
+                          "motivo": f"ERROR: {error}", "segundos": segundos, "respuesta": ""})
+            continue
+        segundos = round(time.perf_counter() - inicio, 2)
+        veredicto = juzgar(caso["entrada"], caso.get("esperado", ""), respuesta)
+        filas.append({"id": caso.get("id"), "tipo": caso.get("tipo", "sin_tipo"), "puntuacion": veredicto.puntuacion,
+                      "motivo": veredicto.motivo, "segundos": segundos, "respuesta": respuesta})
+    return filas
 
 
 def metricas(filas: list[dict]) -> dict:
     """``{"casos", "exactitud" (% de puntuación 2, 1 decimal), "puntuacion_media" (sobre 2, 2 decimales),
     "latencia_p50", "latencia_p95", "por_tipo": {tipo: exactitud}}``."""
-    raise NotImplementedError("Completa este bloque")
+    def exactitud(grupo: list[dict]) -> float:
+        return round(100 * sum(f["puntuacion"] == 2 for f in grupo) / len(grupo), 1) if grupo else 0.0
+
+    por_tipo: dict[str, list[dict]] = {}
+    for f in filas:
+        por_tipo.setdefault(f["tipo"], []).append(f)
+    latencias = [f["segundos"] for f in filas]
+    return {
+        "casos": len(filas),
+        "exactitud": exactitud(filas),
+        "puntuacion_media": round(sum(f["puntuacion"] for f in filas) / len(filas), 2) if filas else 0.0,
+        "latencia_p50": percentil(latencias, 50),
+        "latencia_p95": percentil(latencias, 95),
+        "por_tipo": {tipo: exactitud(grupo) for tipo, grupo in por_tipo.items()},
+    }
 
 
 def regresiones(actual: dict, base: dict, tolerancia: float = 5.0, factor_latencia: float = 1.5) -> list[str]:
@@ -56,7 +96,16 @@ def regresiones(actual: dict, base: dict, tolerancia: float = 5.0, factor_latenc
     - «latencia_p95: 2.0 → 3.5» si la p95 supera ``base × factor_latencia``.
     - «tipo <t>: 100.0 → 50.0» por cada tipo cuya exactitud baja más de ``tolerancia``.
     """
-    raise NotImplementedError("Completa este bloque")
+    avisos = []
+    if base["exactitud"] - actual["exactitud"] > tolerancia:
+        avisos.append(f"exactitud: {base['exactitud']} → {actual['exactitud']}")
+    if actual["latencia_p95"] > base["latencia_p95"] * factor_latencia:
+        avisos.append(f"latencia_p95: {base['latencia_p95']} → {actual['latencia_p95']}")
+    for tipo, valor_base in base.get("por_tipo", {}).items():
+        valor_actual = actual.get("por_tipo", {}).get(tipo)
+        if valor_actual is not None and valor_base - valor_actual > tolerancia:
+            avisos.append(f"tipo {tipo}: {valor_base} → {valor_actual}")
+    return avisos
 
 
 def guardar_linea_base(m: dict, ruta: Path = LINEA_BASE) -> None:
