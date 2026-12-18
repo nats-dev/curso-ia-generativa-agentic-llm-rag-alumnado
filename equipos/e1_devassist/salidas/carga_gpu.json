@@ -1,0 +1,39 @@
+{
+  "fecha": "2026-12-18 14:10",
+  "url": "http://localhost:11434/v1",
+  "modelo": "granite4:micro",
+  "peticiones_por_usuario": 2,
+  "max_tokens": 200,
+  "filas": [
+    {
+      "usuarios": 1,
+      "peticiones": 2,
+      "errores": 0,
+      "latencia_p50": 1.99,
+      "latencia_p95": 2.0,
+      "tokens_por_segundo": 100.3,
+      "peticiones_por_segundo": 0.5,
+      "duracion_s": 4.0
+    },
+    {
+      "usuarios": 4,
+      "peticiones": 8,
+      "errores": 0,
+      "latencia_p50": 7.96,
+      "latencia_p95": 8.0,
+      "tokens_por_segundo": 100.4,
+      "peticiones_por_segundo": 0.5,
+      "duracion_s": 15.9
+    },
+    {
+      "usuarios": 8,
+      "peticiones": 16,
+      "errores": 0,
+      "latencia_p50": 16.02,
+      "latencia_p95": 16.05,
+      "tokens_por_segundo": 99.7,
+      "peticiones_por_segundo": 0.5,
+      "duracion_s": 32.1
+    }
+  ]
+}

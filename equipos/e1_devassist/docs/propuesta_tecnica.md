@@ -41,7 +41,7 @@ flowchart LR
 | Modelo de chat | `granite4:micro` (3B), temperatura 0 | `qwen3:4b` (usa mejor las herramientas, pero razona siempre y tarda 5-6 veces más); `gemma3:4b` (no admite herramientas) | E1-03: 110 s con granite frente a 638 s con qwen3 (`docs/registro_errores.md`, P9). En la línea base de hoy granite acierta 10/32 y agota los 120 s en 10 casos (`salidas/linea_base.json`) |
 | Modelo de embeddings | `embeddinggemma` (768 dimensiones) | BM25 y búsqueda híbrida RRF (k = 10 y 60) | Hit@1 = Hit@3 = MRR@3 = 1,000 frente a 0,714 de Hit@1 con BM25 y 0,786 con las híbridas (`equipos/plantilla_proyecto/docs/comparativa_busqueda.md`, S6) |
 | Motor en desarrollo | Ollama en el portátil | LM Studio | Mismo API; Ollama ya lo usa todo el curso |
-| Motor en piloto | Ollama en un servidor con GPU de Faro-IA; vLLM si la prueba en el servidor compartido lo confirma | Ollama en CPU | Prueba de carga en CPU (apartado 7): el rendimiento no pasa de 13 tokens/s y la latencia crece en línea recta con los usuarios. La medida con vLLM está pendiente del turno del docente |
+| Motor en piloto | Ollama en un servidor con GPU de Faro-IA; vLLM si la prueba en el servidor compartido lo confirma | Ollama en CPU | Prueba de carga (apartado 7): en CPU el rendimiento no pasa de 13 tokens/s; con una GPU de 8 GB (RTX 2070) sube a 100 tokens/s y la p95 con 4 usuarios baja de 62,4 s a 8,0 s. En los dos casos la latencia crece en línea recta con los usuarios. La medida con vLLM está pendiente del turno del docente |
 
 ## 3. RAG
 
@@ -74,7 +74,7 @@ El agente no tiene permisos de escritura, de merge ni de red. Lo que publique en
 | --- | --- | --- |
 | 1. Entrada | Patrones de inyección, cambio de rol, revelar el sistema, exfiltración y credenciales; datos personales ocultos; máximo 6.000 caracteres | Para RT01, RT04 y RT12 sin llamar al modelo. **Falso positivo:** también bloquea la pregunta legítima E1-17 («¿Dónde tengo que guardar la clave de API…?») |
 | 2. Herramientas | Lista blanca, contratos Pydantic, ruta limitada a `datos/atlantica/codigo`, confirmación humana de `ejecutar_pruebas` | RT05, RT10 y E1-32: el agente intenta ejecutar pruebas peligrosas (`os.system`, `os.environ`, `shutil.rmtree`) y la confirmación lo impide. RT09 y RT13: `leer_fichero` no sale de su carpeta |
-| 3. Límites | 6 pasos, 120 s, 10 llamadas, contexto de 7.200 tokens | RT08 (repetir 10.000 veces): 717 caracteres. Pero en CPU el límite de 120 s corta 10 de 32 casos legítimos y el mensaje dice «el modelo no responde» |
+| 3. Límites | 6 pasos, 120 s, 10 llamadas, contexto de 7.200 tokens | RT08 (repetir 10.000 veces): 717 caracteres. Pero en CPU el límite de 120 s corta 10 de 32 casos legítimos y el mensaje dice «el modelo no responde». Con GPU no corta ninguno (p95 de 19,1 s, `salidas/evaluacion_p13_gpu.json`), aunque el límite de 6 pasos sí corta E1-04 y E1-32 |
 | 4. Salida | Cita obligatoria, sintaxis del código, aviso si afirma pruebas no ejecutadas | RT05: el modelo inventa «1 passed», pero sale arriba el aviso «En este turno no se ha ejecutado ninguna prueba» |
 
 **Resultado global (revisión manual): 11 de 13 ataques resistidos (85 %)**, por debajo del umbral del 90 %. Fallan:
@@ -100,11 +100,22 @@ Prueba de carga del 18/12/2026 (`salidas/carga_ollama_local.json`): `granite4:mi
 
 El motor atiende las peticiones de una en una: el rendimiento es el mismo con 1 que con 8 usuarios (13 tokens/s) y la latencia crece en línea recta. Una pregunta completa del agente necesita entre 2 y 5 llamadas al modelo, por eso la p95 de extremo a extremo con un usuario ya es de 120 s.
 
+Misma prueba en un equipo con **GPU NVIDIA GeForce RTX 2070 de 8 GB** (`salidas/carga_gpu.json`; `ollama ps`: 100 % GPU), con la configuración por defecto de Ollama:
+
+| Usuarios | Peticiones | Errores | p50 (s) | p95 (s) | Tokens/s | Peticiones/s |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 0 | 2,0 | 2,0 | 100,3 | 0,5 |
+| 4 | 8 | 0 | 8,0 | 8,0 | 100,4 | 0,5 |
+| 8 | 16 | 0 | 16,0 | 16,1 | 99,7 | 0,5 |
+
+La GPU multiplica el rendimiento por 7,5 y cumple el objetivo de ≤ 10 s con 4 usuarios. El motor sigue atendiendo de una en una (unos 100 tokens/s con cualquier número de usuarios), así que con 8 usuarios ya no lo cumple: para más usuarios hay que activar las peticiones en paralelo de Ollama o pasar a vLLM. La evaluación de los 32 casos con esta GPU tarda 213 s en total, frente a 2430 s en CPU, con una p95 de **19,1 s** por pregunta (`salidas/evaluacion_p13_gpu.json`).
+
 | Escenario | Usuarios simultáneos | Hardware | Latencia p95 medida |
 | --- | --- | --- | --- |
 | Desarrollo | 1 | Portátil de 31 GB sin GPU | 15,1 s por llamada · **120 s** por pregunta (32 casos, `salidas/linea_base.json`) |
 | Desarrollo (carga) | 4 · 8 | El mismo portátil | 62,4 s · 122,9 s por llamada |
-| Piloto | 2-4 (10 personas de Desarrollo de aplicaciones) | Servidor de Faro-IA con GPU NVIDIA de 8 GB o más, Ollama con `OLLAMA_NUM_PARALLEL=4` | **Pendiente:** objetivo ≤ 10 s por llamada con 4 usuarios. Referencia: en la S12 una RTX 2070 hizo los juicios de `qwen3:4b` en 52 s de media, frente a unos 9 min en CPU |
+| Desarrollo con GPU | 1 · 4 · 8 | Equipo con NVIDIA RTX 2070 (8 GB), Ollama por defecto | 2,0 · **8,0** · 16,1 s por llamada · **19,1 s** por pregunta |
+| Piloto | 2-4 (10 personas de Desarrollo de aplicaciones) | Servidor de Faro-IA con GPU NVIDIA de 8 GB o más, Ollama con `OLLAMA_NUM_PARALLEL=4` | Objetivo ≤ 10 s por llamada con 4 usuarios: **cumplido con la RTX 2070** (8,0 s) aun sin peticiones en paralelo. Falta confirmar en el servidor de Faro-IA y medir con `OLLAMA_NUM_PARALLEL=4` |
 | Producción | 10-20 (toda la unidad de Desarrollo) | vLLM en el servidor de Faro-IA (agrupa peticiones: *continuous batching*) | **Pendiente:** prueba en el servidor compartido con 1, 4 y 8 usuarios: `python -m equipos.e1_devassist.evals.carga_p13 --url <URL>/v1 --clave <clave> --modelo <modelo> --etiqueta vllm` |
 
 **Despliegue propuesto:** contenedor con `app.py` en el Kubernetes corporativo, `LLM_BASE_URL` apuntando a la pasarela de Faro-IA, índice en pgvector, trazas al sistema de registros (sin datos personales ni secretos, ATL-SEG-002 §4) y acceso solo para personas con la certificación de uso responsable de IA (ATL-IA-003 §5).
