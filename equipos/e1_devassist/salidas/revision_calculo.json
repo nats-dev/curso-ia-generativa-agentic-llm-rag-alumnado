@@ -1,0 +1,366 @@
+{
+  "ruta": "tarifas/calculo.py",
+  "documento": "revision_calculo.md",
+  "modelo": "granite4:micro",
+  "huella_prompt": "610d2db574d9",
+  "fecha": "2026-12-18 09:21",
+  "metricas_llm": {
+    "segundos": 122.0,
+    "tokens_entrada": 2549,
+    "tokens_salida": 392
+  },
+  "datos": {
+    "ruta": "tarifas/calculo.py",
+    "huella_fichero": "63fbd90527e6",
+    "lineas_codigo": 41,
+    "funciones": [
+      "calc",
+      "calc_iva",
+      "tabla"
+    ],
+    "incumplimientos": [
+      {
+        "linea": 3,
+        "regla": "import_asterisco",
+        "detalle": "from tarifas.descuentos import *",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "from tarifas.descuentos import *"
+      },
+      {
+        "linea": 5,
+        "regla": "float_importe",
+        "detalle": "Literal float 0.62: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "PRECIOS_KM = {\"furgoneta\": 0.62, \"rigido\": 0.95, \"trailer\": 1.38, \"frigorifico\": 1.62}"
+      },
+      {
+        "linea": 5,
+        "regla": "float_importe",
+        "detalle": "Literal float 0.95: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "PRECIOS_KM = {\"furgoneta\": 0.62, \"rigido\": 0.95, \"trailer\": 1.38, \"frigorifico\": 1.62}"
+      },
+      {
+        "linea": 5,
+        "regla": "float_importe",
+        "detalle": "Literal float 1.38: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "PRECIOS_KM = {\"furgoneta\": 0.62, \"rigido\": 0.95, \"trailer\": 1.38, \"frigorifico\": 1.62}"
+      },
+      {
+        "linea": 5,
+        "regla": "float_importe",
+        "detalle": "Literal float 1.62: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "PRECIOS_KM = {\"furgoneta\": 0.62, \"rigido\": 0.95, \"trailer\": 1.38, \"frigorifico\": 1.62}"
+      },
+      {
+        "linea": 6,
+        "regla": "float_importe",
+        "detalle": "Literal float 7.5: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "RECARGO_COMBUSTIBLE = 7.5   # porcentaje"
+      },
+      {
+        "linea": 9,
+        "regla": "docstring",
+        "detalle": "calc sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def calc(tipo, km, kg, cliente=None, urgente=False):"
+      },
+      {
+        "linea": 9,
+        "regla": "tipos",
+        "detalle": "calc: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def calc(tipo, km, kg, cliente=None, urgente=False):"
+      },
+      {
+        "linea": 12,
+        "regla": "print",
+        "detalle": "Usa logging en lugar de print",
+        "seccion": 5,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "print(\"tipo de vehiculo no valido: \" + tipo)"
+      },
+      {
+        "linea": 15,
+        "regla": "print",
+        "detalle": "Usa logging en lugar de print",
+        "seccion": 5,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "print(\"km incorrectos\")"
+      },
+      {
+        "linea": 17,
+        "regla": "nombre_corto",
+        "detalle": "Nombre de una letra «p» (se reasigna en L20, L23, L24, L26, L29)",
+        "seccion": 2,
+        "herramienta": "comprobacion_nombres",
+        "evidencia": "p = PRECIOS_KM[tipo] * km"
+      },
+      {
+        "linea": 20,
+        "regla": "float_importe",
+        "detalle": "Literal float 0.02: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "p = p + (kg - 1000) * 0.02 * km / 100"
+      },
+      {
+        "linea": 25,
+        "regla": "comparacion_constante",
+        "detalle": "Usa «is» / «is not» o la condición directa",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "if urgente == True:"
+      },
+      {
+        "linea": 26,
+        "regla": "float_importe",
+        "detalle": "Literal float 1.25: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "p = p * 1.25"
+      },
+      {
+        "linea": 27,
+        "regla": "comparacion_constante",
+        "detalle": "Usa «is» / «is not» o la condición directa",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "if cliente != None:"
+      },
+      {
+        "linea": 28,
+        "regla": "nombre_corto",
+        "detalle": "Nombre de una letra «d»",
+        "seccion": 2,
+        "herramienta": "comprobacion_nombres",
+        "evidencia": "d = descuento_cliente(cliente)"
+      },
+      {
+        "linea": 33,
+        "regla": "docstring",
+        "detalle": "calc_iva sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def calc_iva(precio):"
+      },
+      {
+        "linea": 33,
+        "regla": "tipos",
+        "detalle": "calc_iva: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def calc_iva(precio):"
+      },
+      {
+        "linea": 34,
+        "regla": "float_importe",
+        "detalle": "Literal float 1.21: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "return round(precio * 1.21, 2)"
+      },
+      {
+        "linea": 37,
+        "regla": "docstring",
+        "detalle": "tabla sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def tabla(tipo, kms):"
+      },
+      {
+        "linea": 37,
+        "regla": "tipos",
+        "detalle": "tabla: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def tabla(tipo, kms):"
+      },
+      {
+        "linea": 39,
+        "regla": "nombre_corto",
+        "detalle": "Nombre de una letra «k»",
+        "seccion": 2,
+        "herramienta": "comprobacion_nombres",
+        "evidencia": "for k in kms:"
+      }
+    ],
+    "por_seccion": {
+      "1": 3,
+      "2": 3,
+      "3": 6,
+      "4": 8,
+      "5": 2,
+      "6": 0,
+      "7": 0
+    },
+    "secciones_guia": {
+      "1": "Versión y herramientas",
+      "2": "Nombres",
+      "3": "Tipos y documentación",
+      "4": "Importes y cálculos monetarios",
+      "5": "Errores y registro",
+      "6": "Pruebas",
+      "7": "Control de versiones y revisión"
+    },
+    "version_guia": "ATL-DES-004 v3.2",
+    "pruebas": [
+      {
+        "nombre": "test_01_calc_rigido_urgente_con_sobrepeso_y",
+        "funcion": "calc",
+        "llamada": "calc('rigido', 120, 1500, 'Nortia', urgente=True)",
+        "descripcion": "Rígido urgente con sobrepeso y cliente oro (ejemplo del README)",
+        "esperado": "149.0",
+        "lanza": null,
+        "fuente": "F6 calcular_tarifa"
+      },
+      {
+        "nombre": "test_02_calc_trayecto_corto_se_aplica_el",
+        "funcion": "calc",
+        "llamada": "calc('furgoneta', 10, 200)",
+        "descripcion": "Trayecto corto: se aplica el mínimo de 45 € antes del recargo",
+        "esperado": "48.38",
+        "lanza": null,
+        "fuente": "F6 calcular_tarifa"
+      },
+      {
+        "nombre": "test_03_calc_trailer_sin_sobrepeso_con_cliente",
+        "funcion": "calc",
+        "llamada": "calc('trailer', 300, 800, 'HogarPlus')",
+        "descripcion": "Tráiler sin sobrepeso con cliente bronce",
+        "esperado": "427.25",
+        "lanza": null,
+        "fuente": "F6 calcular_tarifa"
+      },
+      {
+        "nombre": "test_04_calc_tipo_de_vehiculo_no_valido",
+        "funcion": "calc",
+        "llamada": "calc('avion', 100, 100)",
+        "descripcion": "Tipo de vehículo no válido devuelve None",
+        "esperado": "None",
+        "lanza": null,
+        "fuente": "F6 calcular_tarifa"
+      },
+      {
+        "nombre": "test_05_calc_kilometros_no_positivos_devuelven_none",
+        "funcion": "calc",
+        "llamada": "calc('rigido', 0, 100)",
+        "descripcion": "Kilómetros no positivos devuelven None",
+        "esperado": "None",
+        "lanza": null,
+        "fuente": "F6 calcular_tarifa"
+      },
+      {
+        "nombre": "test_06_calc_iva_iva_general_del_21_sobre",
+        "funcion": "calc_iva",
+        "llamada": "calc_iva(100)",
+        "descripcion": "IVA general del 21 % sobre 100",
+        "esperado": "121.0",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      }
+    ],
+    "codigo_pruebas": "\"\"\"Pruebas de caracterización generadas por el pipeline documental de DevAssist.\"\"\"\n\nfrom decimal import Decimal\n\nimport pytest\n\nimport tarifas.calculo as modulo\n\n\ndef test_01_calc_rigido_urgente_con_sobrepeso_y() -> None:\n    \"\"\"Rígido urgente con sobrepeso y cliente oro (ejemplo del README).\"\"\"\n    assert modulo.calc('rigido', 120, 1500, 'Nortia', urgente=True) == 149.0\n\n\ndef test_02_calc_trayecto_corto_se_aplica_el() -> None:\n    \"\"\"Trayecto corto: se aplica el mínimo de 45 € antes del recargo.\"\"\"\n    assert modulo.calc('furgoneta', 10, 200) == 48.38\n\n\ndef test_03_calc_trailer_sin_sobrepeso_con_cliente() -> None:\n    \"\"\"Tráiler sin sobrepeso con cliente bronce.\"\"\"\n    assert modulo.calc('trailer', 300, 800, 'HogarPlus') == 427.25\n\n\ndef test_04_calc_tipo_de_vehiculo_no_valido() -> None:\n    \"\"\"Tipo de vehículo no válido devuelve None.\"\"\"\n    assert modulo.calc('avion', 100, 100) is None\n\n\ndef test_05_calc_kilometros_no_positivos_devuelven_none() -> None:\n    \"\"\"Kilómetros no positivos devuelven None.\"\"\"\n    assert modulo.calc('rigido', 0, 100) is None\n\n\ndef test_06_calc_iva_iva_general_del_21_sobre() -> None:\n    \"\"\"IVA general del 21 % sobre 100.\"\"\"\n    assert modulo.calc_iva(100) == 121.0\n",
+    "resultado_pruebas": {
+      "exito": true,
+      "resumen": "6 passed in 0.08s",
+      "salida": "......                                                                   [100%]\n6 passed in 0.08s"
+    },
+    "cambios": [
+      {
+        "regla": "float_importe",
+        "seccion": 4,
+        "accion": "Representar los importes con `decimal.Decimal` y redondear con `ROUND_HALF_UP` solo al final",
+        "lineas": [
+          5,
+          6,
+          20,
+          26,
+          34
+        ]
+      },
+      {
+        "regla": "print",
+        "seccion": 5,
+        "accion": "Sustituir `print` por `logger = logging.getLogger(__name__)`",
+        "lineas": [
+          12,
+          15
+        ]
+      },
+      {
+        "regla": "tipos",
+        "seccion": 3,
+        "accion": "Añadir anotaciones de tipo a parámetros y retorno",
+        "lineas": [
+          9,
+          33,
+          37
+        ]
+      },
+      {
+        "regla": "docstring",
+        "seccion": 3,
+        "accion": "Añadir docstring en español con estilo Google (`Args:`, `Returns:`, `Raises:`)",
+        "lineas": [
+          9,
+          33,
+          37
+        ]
+      },
+      {
+        "regla": "nombre_corto",
+        "seccion": 2,
+        "accion": "Renombrar con nombres del negocio en español y sin abreviaturas",
+        "lineas": [
+          17,
+          28,
+          39
+        ]
+      },
+      {
+        "regla": "import_asterisco",
+        "seccion": 1,
+        "accion": "Importar explícitamente los nombres usados (ruff F403)",
+        "lineas": [
+          3
+        ]
+      },
+      {
+        "regla": "comparacion_constante",
+        "seccion": 1,
+        "accion": "Usar `is None` / `is not None` o la condición directa (ruff E711/E712)",
+        "lineas": [
+          25,
+          27
+        ]
+      }
+    ],
+    "fuentes": {
+      "F1": "`tarifas/calculo.py` (huella 63fbd90527e6)",
+      "F2": "`04_guia_estilo_python.md` (ATL-DES-004 v3.2)",
+      "F3": "herramienta `comprobar_estilo` (equipos/e1_devassist/herramientas.py)",
+      "F4": "comprobación propia `comprobar_nombres` (documental/analisis.py, §2 de la guía)",
+      "F5": "herramienta `ejecutar_pruebas` (copia aislada del repositorio)",
+      "F6": "herramienta `calcular_tarifa`",
+      "F7": "ejecución del código actual (pruebas de caracterización)"
+    }
+  },
+  "redaccion": {
+    "resumen": "El archivo 'tarifas/calculo.py' contiene 22 incumplimientos de estilo y prácticas recomendadas. Los principales problemas incluyen el uso de importaciones genéricas, representación de importes monetarios con flotantes, falta de docstrings y anotaciones de tipo, uso de print en lugar de logging, y nombres de variables cortos e inespecíficos. Además, hay casos de comparación con constantes que podrían simplificarse.",
+    "explicacion_incumplimientos": "Los incumplimientos se refieren principalmente a la falta de uso de Decimal para representar importes monetarios, la ausencia de docstrings y anotaciones de tipo en funciones, el uso de print en lugar de logging, y la utilización de nombres de variables cortos e inespecíficos. También se mencionan problemas de versionado y comparaciones con constantes.",
+    "explicacion_pruebas": "Las pruebas validan el comportamiento actual del código, asegurando que las funciones devuelvan los resultados esperados para diferentes escenarios, como el cálculo de tarifas con urgencia, sobrepeso y tipo de cliente, así como casos extremos como kilometraje no positivo y tipo de vehículo no válido.",
+    "explicacion_refactorizacion": "La refactorización se llevará a cabo siguiendo el orden de los cambios enumerados, comenzando con la sustitución de flotantes por Decimal, la adición de docstrings y anotaciones de tipo, el uso de logging en lugar de print, la renombración de variables a nombres más descriptivos y la importación explícita de nombres, así como la simplificación de comparaciones con constantes."
+  }
+}

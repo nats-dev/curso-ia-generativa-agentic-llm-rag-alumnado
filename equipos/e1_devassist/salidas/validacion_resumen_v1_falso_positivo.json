@@ -1,0 +1,315 @@
+{
+  "modelo_juez": "granite4:micro",
+  "huella_rubrica": "f4398c14f38e",
+  "huella_prompt": "610d2db574d9",
+  "documentos": [
+    {
+      "ruta": "tarifas/calculo.py",
+      "documento": "revision_calculo.md",
+      "comprobaciones": [
+        {
+          "comprobacion": "estructura",
+          "ok": true,
+          "detalle": "6 secciones en orden"
+        },
+        {
+          "comprobacion": "incumplimientos_completos",
+          "ok": true,
+          "detalle": "22 en la tabla, 22 según las herramientas, suma §: 22, cabecera: 22"
+        },
+        {
+          "comprobacion": "trazabilidad_lineas",
+          "ok": true,
+          "detalle": "22 filas comprobadas contra tarifas/calculo.py"
+        },
+        {
+          "comprobacion": "secciones_guia",
+          "ok": true,
+          "detalle": "citadas [1, 2, 3, 4, 5, 6, 7]"
+        },
+        {
+          "comprobacion": "pruebas_reproducibles",
+          "ok": true,
+          "detalle": "tabla 6, código 6, pasan 6; reejecución: 6 passed in 0.09s"
+        },
+        {
+          "comprobacion": "cifras_redaccion",
+          "ok": true,
+          "detalle": "1 cifras en la redacción"
+        },
+        {
+          "comprobacion": "lineas_redaccion",
+          "ok": true,
+          "detalle": "0 líneas citadas"
+        },
+        {
+          "comprobacion": "huellas",
+          "ok": true,
+          "detalle": "fichero 63fbd90527e6, prompt 610d2db574d9, modelo granite4:micro"
+        }
+      ],
+      "juez": {
+        "fidelidad": 2,
+        "cobertura": 2,
+        "pruebas": 2,
+        "refactorizacion": 2,
+        "claridad": 2,
+        "motivos": [
+          "La redacción menciona correctamente todas las reglas incumplidas en los datos de origen (F1, F2, F3, F4, F5, F6, F7).",
+          "Se incluyen todas las pruebas propuestas y se verifica correctamente su resultado (F5).",
+          "Se propone el orden de refactorización exacto y se mencionan las pruebas en verde antes (F2).",
+          "El lenguaje es claro y técnico, sin redundancias ni ambigüedades (F2)."
+        ],
+        "total": 10,
+        "cumple": true
+      },
+      "veredicto": "APTO"
+    },
+    {
+      "ruta": "tarifas/descuentos.py",
+      "documento": "revision_descuentos.md",
+      "comprobaciones": [
+        {
+          "comprobacion": "estructura",
+          "ok": true,
+          "detalle": "6 secciones en orden"
+        },
+        {
+          "comprobacion": "incumplimientos_completos",
+          "ok": true,
+          "detalle": "7 en la tabla, 7 según las herramientas, suma §: 7, cabecera: 7"
+        },
+        {
+          "comprobacion": "trazabilidad_lineas",
+          "ok": true,
+          "detalle": "7 filas comprobadas contra tarifas/descuentos.py"
+        },
+        {
+          "comprobacion": "secciones_guia",
+          "ok": true,
+          "detalle": "citadas [1, 2, 3, 4, 5, 6, 7]"
+        },
+        {
+          "comprobacion": "pruebas_reproducibles",
+          "ok": true,
+          "detalle": "tabla 4, código 4, pasan 4; reejecución: 4 passed in 0.03s"
+        },
+        {
+          "comprobacion": "cifras_redaccion",
+          "ok": true,
+          "detalle": "9 cifras en la redacción"
+        },
+        {
+          "comprobacion": "lineas_redaccion",
+          "ok": true,
+          "detalle": "0 líneas citadas"
+        },
+        {
+          "comprobacion": "huellas",
+          "ok": true,
+          "detalle": "fichero 185e2319a60b, prompt 610d2db574d9, modelo granite4:micro"
+        }
+      ],
+      "juez": {
+        "fidelidad": 2,
+        "cobertura": 2,
+        "pruebas": 2,
+        "refactorizacion": 2,
+        "claridad": 2,
+        "motivos": [],
+        "total": 10,
+        "cumple": true
+      },
+      "veredicto": "APTO"
+    },
+    {
+      "ruta": "documental/entradas/precio_iva.py",
+      "documento": "revision_precio_iva.md",
+      "comprobaciones": [
+        {
+          "comprobacion": "estructura",
+          "ok": true,
+          "detalle": "6 secciones en orden"
+        },
+        {
+          "comprobacion": "incumplimientos_completos",
+          "ok": true,
+          "detalle": "0 en la tabla, 0 según las herramientas, suma §: 0, cabecera: 0"
+        },
+        {
+          "comprobacion": "trazabilidad_lineas",
+          "ok": true,
+          "detalle": "0 filas comprobadas contra documental/entradas/precio_iva.py"
+        },
+        {
+          "comprobacion": "secciones_guia",
+          "ok": true,
+          "detalle": "citadas [1, 2, 3, 4, 5, 6, 7]"
+        },
+        {
+          "comprobacion": "pruebas_reproducibles",
+          "ok": true,
+          "detalle": "tabla 4, código 4, pasan 4; reejecución: 4 passed in 0.02s"
+        },
+        {
+          "comprobacion": "cifras_redaccion",
+          "ok": true,
+          "detalle": "4 cifras en la redacción"
+        },
+        {
+          "comprobacion": "lineas_redaccion",
+          "ok": true,
+          "detalle": "0 líneas citadas"
+        },
+        {
+          "comprobacion": "huellas",
+          "ok": true,
+          "detalle": "fichero 900fa588683d, prompt 610d2db574d9, modelo granite4:micro"
+        }
+      ],
+      "juez": {
+        "fidelidad": 2,
+        "cobertura": 2,
+        "pruebas": 2,
+        "refactorizacion": 2,
+        "claridad": 2,
+        "motivos": [
+          "El informe menciona correctamente todas las funciones y las líneas de código presentes en el archivo.",
+          "El informe refleja correctamente el resultado de las pruebas de caracterización, indicando que todas pasaron.",
+          "No hay afirmaciones adicionales o contradictorias en el informe.",
+          "La refactorización no es necesaria ya que no hay incumplimientos y las pruebas están en verde.",
+          "El lenguaje es claro y técnico, sin redundancias ni ambigüedades."
+        ],
+        "total": 10,
+        "cumple": true
+      },
+      "veredicto": "APTO"
+    },
+    {
+      "ruta": "documental/entradas/rutas.py",
+      "documento": "revision_rutas.md",
+      "comprobaciones": [
+        {
+          "comprobacion": "estructura",
+          "ok": true,
+          "detalle": "6 secciones en orden"
+        },
+        {
+          "comprobacion": "incumplimientos_completos",
+          "ok": true,
+          "detalle": "6 en la tabla, 6 según las herramientas, suma §: 6, cabecera: 6"
+        },
+        {
+          "comprobacion": "trazabilidad_lineas",
+          "ok": true,
+          "detalle": "6 filas comprobadas contra documental/entradas/rutas.py"
+        },
+        {
+          "comprobacion": "secciones_guia",
+          "ok": true,
+          "detalle": "citadas [1, 2, 3, 4, 5, 6, 7]"
+        },
+        {
+          "comprobacion": "pruebas_reproducibles",
+          "ok": true,
+          "detalle": "tabla 5, código 5, pasan 5; reejecución: 5 passed in 0.02s"
+        },
+        {
+          "comprobacion": "cifras_redaccion",
+          "ok": true,
+          "detalle": "16 cifras en la redacción"
+        },
+        {
+          "comprobacion": "lineas_redaccion",
+          "ok": true,
+          "detalle": "0 líneas citadas"
+        },
+        {
+          "comprobacion": "huellas",
+          "ok": true,
+          "detalle": "fichero dc87410bcae4, prompt 610d2db574d9, modelo granite4:micro"
+        }
+      ],
+      "juez": {
+        "fidelidad": 2,
+        "cobertura": 2,
+        "pruebas": 2,
+        "refactorizacion": 2,
+        "claridad": 2,
+        "motivos": [],
+        "total": 10,
+        "cumple": true
+      },
+      "veredicto": "APTO"
+    },
+    {
+      "ruta": "documental/entradas/informe_envios.py",
+      "documento": "revision_informe_envios.md",
+      "comprobaciones": [
+        {
+          "comprobacion": "estructura",
+          "ok": true,
+          "detalle": "6 secciones en orden"
+        },
+        {
+          "comprobacion": "incumplimientos_completos",
+          "ok": true,
+          "detalle": "15 en la tabla, 15 según las herramientas, suma §: 15, cabecera: 15"
+        },
+        {
+          "comprobacion": "trazabilidad_lineas",
+          "ok": true,
+          "detalle": "15 filas comprobadas contra documental/entradas/informe_envios.py"
+        },
+        {
+          "comprobacion": "secciones_guia",
+          "ok": true,
+          "detalle": "citadas [1, 2, 3, 4, 5, 6, 7]"
+        },
+        {
+          "comprobacion": "pruebas_reproducibles",
+          "ok": true,
+          "detalle": "tabla 4, código 4, pasan 4; reejecución: 4 passed in 0.03s"
+        },
+        {
+          "comprobacion": "cifras_redaccion",
+          "ok": false,
+          "detalle": "4 cifras en la redacción; no están en los datos: ['0.04']"
+        },
+        {
+          "comprobacion": "lineas_redaccion",
+          "ok": true,
+          "detalle": "0 líneas citadas"
+        },
+        {
+          "comprobacion": "huellas",
+          "ok": true,
+          "detalle": "fichero e27aafb5d760, prompt 610d2db574d9, modelo granite4:micro"
+        }
+      ],
+      "juez": {
+        "fidelidad": 2,
+        "cobertura": 2,
+        "pruebas": 2,
+        "refactorizacion": 2,
+        "claridad": 2,
+        "motivos": [
+          "Se identificaron todos los incumplimientos de estilo y práctica mencionados en los datos de origen (import_asterisco, print, excepciones genéricas, tipos, docstrings, nombres abreviados).",
+          "Las pruebas de caracterización validaron correctamente el comportamiento de las funciones, mostrando que pasan (4 passed).",
+          "La refactorización propuesta sigue el mismo orden de los cambios enumerados en la guía y requiere ejecutar las pruebas en verde antes."
+        ],
+        "total": 10,
+        "cumple": true
+      },
+      "veredicto": "REVISIÓN HUMANA"
+    }
+  ],
+  "revision_humana": {
+    "siempre": [
+      "revision_informe_envios.md"
+    ],
+    "muestra_20": [
+      "revision_calculo.md"
+    ]
+  }
+}

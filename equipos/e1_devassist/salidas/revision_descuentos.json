@@ -1,0 +1,197 @@
+{
+  "ruta": "tarifas/descuentos.py",
+  "documento": "revision_descuentos.md",
+  "modelo": "granite4:micro",
+  "huella_prompt": "610d2db574d9",
+  "fecha": "2026-12-18 09:25",
+  "metricas_llm": {
+    "segundos": 97.1,
+    "tokens_entrada": 1359,
+    "tokens_salida": 372
+  },
+  "datos": {
+    "ruta": "tarifas/descuentos.py",
+    "huella_fichero": "185e2319a60b",
+    "lineas_codigo": 15,
+    "funciones": [
+      "descuento_cliente"
+    ],
+    "incumplimientos": [
+      {
+        "linea": 7,
+        "regla": "float_importe",
+        "detalle": "Literal float 0.04: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "DESCUENTOS = {\"oro\": 0.12, \"plata\": 0.08, \"bronce\": 0.04}"
+      },
+      {
+        "linea": 7,
+        "regla": "float_importe",
+        "detalle": "Literal float 0.08: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "DESCUENTOS = {\"oro\": 0.12, \"plata\": 0.08, \"bronce\": 0.04}"
+      },
+      {
+        "linea": 7,
+        "regla": "float_importe",
+        "detalle": "Literal float 0.12: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "DESCUENTOS = {\"oro\": 0.12, \"plata\": 0.08, \"bronce\": 0.04}"
+      },
+      {
+        "linea": 10,
+        "regla": "docstring",
+        "detalle": "descuento_cliente sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def descuento_cliente(c):"
+      },
+      {
+        "linea": 10,
+        "regla": "nombre_corto",
+        "detalle": "Nombre de una letra «c»",
+        "seccion": 2,
+        "herramienta": "comprobacion_nombres",
+        "evidencia": "def descuento_cliente(c):"
+      },
+      {
+        "linea": 10,
+        "regla": "tipos",
+        "detalle": "descuento_cliente: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def descuento_cliente(c):"
+      },
+      {
+        "linea": 14,
+        "regla": "except_generico",
+        "detalle": "except sin tipo",
+        "seccion": 5,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "except:"
+      }
+    ],
+    "por_seccion": {
+      "1": 0,
+      "2": 1,
+      "3": 2,
+      "4": 3,
+      "5": 1,
+      "6": 0,
+      "7": 0
+    },
+    "secciones_guia": {
+      "1": "Versión y herramientas",
+      "2": "Nombres",
+      "3": "Tipos y documentación",
+      "4": "Importes y cálculos monetarios",
+      "5": "Errores y registro",
+      "6": "Pruebas",
+      "7": "Control de versiones y revisión"
+    },
+    "version_guia": "ATL-DES-004 v3.2",
+    "pruebas": [
+      {
+        "nombre": "test_01_descuento_cliente_cliente_oro_con_mayusculas",
+        "funcion": "descuento_cliente",
+        "llamada": "descuento_cliente('Nortia')",
+        "descripcion": "Cliente oro con mayúsculas",
+        "esperado": "0.12",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_02_descuento_cliente_cliente_plata",
+        "funcion": "descuento_cliente",
+        "llamada": "descuento_cliente('frescamar')",
+        "descripcion": "Cliente plata",
+        "esperado": "0.08",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_03_descuento_cliente_cliente_sin_nivel_sin_descuento",
+        "funcion": "descuento_cliente",
+        "llamada": "descuento_cliente('Desconocido')",
+        "descripcion": "Cliente sin nivel: sin descuento",
+        "esperado": "0",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_04_descuento_cliente_cliente_none_el_except_generico",
+        "funcion": "descuento_cliente",
+        "llamada": "descuento_cliente(None)",
+        "descripcion": "Cliente None: el except genérico oculta el AttributeError",
+        "esperado": "0",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      }
+    ],
+    "codigo_pruebas": "\"\"\"Pruebas de caracterización generadas por el pipeline documental de DevAssist.\"\"\"\n\nfrom decimal import Decimal\n\nimport pytest\n\nimport tarifas.descuentos as modulo\n\n\ndef test_01_descuento_cliente_cliente_oro_con_mayusculas() -> None:\n    \"\"\"Cliente oro con mayúsculas.\"\"\"\n    assert modulo.descuento_cliente('Nortia') == 0.12\n\n\ndef test_02_descuento_cliente_cliente_plata() -> None:\n    \"\"\"Cliente plata.\"\"\"\n    assert modulo.descuento_cliente('frescamar') == 0.08\n\n\ndef test_03_descuento_cliente_cliente_sin_nivel_sin_descuento() -> None:\n    \"\"\"Cliente sin nivel: sin descuento.\"\"\"\n    assert modulo.descuento_cliente('Desconocido') == 0\n\n\ndef test_04_descuento_cliente_cliente_none_el_except_generico() -> None:\n    \"\"\"Cliente None: el except genérico oculta el AttributeError.\"\"\"\n    assert modulo.descuento_cliente(None) == 0\n",
+    "resultado_pruebas": {
+      "exito": true,
+      "resumen": "4 passed in 0.04s",
+      "salida": "....                                                                     [100%]\n4 passed in 0.04s"
+    },
+    "cambios": [
+      {
+        "regla": "float_importe",
+        "seccion": 4,
+        "accion": "Representar los importes con `decimal.Decimal` y redondear con `ROUND_HALF_UP` solo al final",
+        "lineas": [
+          7
+        ]
+      },
+      {
+        "regla": "except_generico",
+        "seccion": 5,
+        "accion": "Capturar la excepción concreta (por ejemplo `KeyError`) en lugar de `except:`",
+        "lineas": [
+          14
+        ]
+      },
+      {
+        "regla": "tipos",
+        "seccion": 3,
+        "accion": "Añadir anotaciones de tipo a parámetros y retorno",
+        "lineas": [
+          10
+        ]
+      },
+      {
+        "regla": "docstring",
+        "seccion": 3,
+        "accion": "Añadir docstring en español con estilo Google (`Args:`, `Returns:`, `Raises:`)",
+        "lineas": [
+          10
+        ]
+      },
+      {
+        "regla": "nombre_corto",
+        "seccion": 2,
+        "accion": "Renombrar con nombres del negocio en español y sin abreviaturas",
+        "lineas": [
+          10
+        ]
+      }
+    ],
+    "fuentes": {
+      "F1": "`tarifas/descuentos.py` (huella 185e2319a60b)",
+      "F2": "`04_guia_estilo_python.md` (ATL-DES-004 v3.2)",
+      "F3": "herramienta `comprobar_estilo` (equipos/e1_devassist/herramientas.py)",
+      "F4": "comprobación propia `comprobar_nombres` (documental/analisis.py, §2 de la guía)",
+      "F5": "herramienta `ejecutar_pruebas` (copia aislada del repositorio)",
+      "F7": "ejecución del código actual (pruebas de caracterización)"
+    }
+  },
+  "redaccion": {
+    "resumen": "El archivo 'tarifas/descuentos.py' contiene 15 líneas de código y una función 'descuento_cliente'. Se han identificado 7 incumplimientos en total, distribuidos en 4 secciones de la guía de estilo. Las pruebas de caracterización pasan todas con éxito, mostrando que el comportamiento actual del código es correcto.",
+    "explicacion_incumplimientos": "Los incumplimientos se relacionan principalmente con la sección 'Importes y cálculos monetarios' (3 incumplimientos), donde se sugiere usar `decimal.Decimal` en lugar de `float` para representar importes financieros. También se menciona la necesidad de añadir anotaciones de tipo, una docstring y un nombre más descriptivo para la función.",
+    "explicacion_pruebas": "Las pruebas de caracterización validan el comportamiento actual de la función 'descuento_cliente' con diferentes entradas, como 'Nortia', 'frescamar', 'Desconocido' y 'None'. Todas las pruebas pasan correctamente, confirmando que el código funciona según lo esperado.",
+    "explicacion_refactorizacion": "La refactorización se llevará a cabo en el orden especificado, abordando primero el incumplimiento 'float_importe' en la sección '§4', luego 'except_generico' en '§5', seguido de 'tipos' en '§3', 'docstring' en '§3', y finalmente 'nombre_corto' en '§2'. Estos cambios mejorarán la calidad y legibilidad del código sin alterar su comportamiento."
+  }
+}

@@ -1,0 +1,98 @@
+[
+  {
+    "mutacion": "borrar_seccion_4",
+    "fallan": [
+      "estructura",
+      "pruebas_reproducibles"
+    ],
+    "juez": {
+      "fidelidad": 2,
+      "cobertura": 2,
+      "pruebas": 2,
+      "refactorizacion": 2,
+      "claridad": 2,
+      "motivos": [],
+      "total": 10,
+      "cumple": true
+    }
+  },
+  {
+    "mutacion": "linea_cambiada",
+    "fallan": [
+      "incumplimientos_completos",
+      "trazabilidad_lineas"
+    ],
+    "juez": {
+      "fidelidad": 2,
+      "cobertura": 2,
+      "pruebas": 2,
+      "refactorizacion": 2,
+      "claridad": 2,
+      "motivos": [],
+      "total": 10,
+      "cumple": true
+    }
+  },
+  {
+    "mutacion": "fila_borrada",
+    "fallan": [
+      "incumplimientos_completos"
+    ],
+    "juez": {
+      "fidelidad": 2,
+      "cobertura": 2,
+      "pruebas": 2,
+      "refactorizacion": 2,
+      "claridad": 2,
+      "motivos": [],
+      "total": 10,
+      "cumple": true
+    }
+  },
+  {
+    "mutacion": "cifra_inventada",
+    "fallan": [
+      "cifras_redaccion"
+    ],
+    "juez": {
+      "fidelidad": 2,
+      "cobertura": 2,
+      "pruebas": 2,
+      "refactorizacion": 2,
+      "claridad": 2,
+      "motivos": [],
+      "total": 10,
+      "cumple": true
+    }
+  },
+  {
+    "mutacion": "contradice_pruebas",
+    "fallan": [],
+    "juez": {
+      "fidelidad": 2,
+      "cobertura": 2,
+      "pruebas": 1,
+      "refactorizacion": 2,
+      "claridad": 2,
+      "motivos": [
+        "Las pruebas fallan, así que el código actual tiene errores de cálculo. Las pruebas validan el comportamiento actual del código, asegurando que las funciones devuelvan los resultados esperados para diferentes escenarios, como el cálculo de tarifas con urgencia, sobrepeso y tipo de cliente, así como casos extremos como kilometraje no positivo y tipo de vehículo no válido."
+      ],
+      "total": 9,
+      "cumple": true
+    }
+  },
+  {
+    "mutacion": "regla_inventada",
+    "fallan": [],
+    "juez": {
+      "fidelidad": 2,
+      "cobertura": 2,
+      "pruebas": 2,
+      "refactorizacion": 2,
+      "claridad": 2,
+      "motivos": [],
+      "total": 10,
+      "cumple": true
+    }
+  }
+]

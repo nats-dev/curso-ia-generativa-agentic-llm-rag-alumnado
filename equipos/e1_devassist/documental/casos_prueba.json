@@ -1,0 +1,36 @@
+{
+  "_descripcion": "Casos de las pruebas de caracterización. El valor esperado NO se escribe aquí: lo calcula el pipeline ejecutando el código actual (y calcular_tarifa en tarifas/calculo.py).",
+  "tarifas/calculo.py": [
+    {"funcion": "calc", "args": "'rigido', 120, 1500, 'Nortia', urgente=True", "descripcion": "Rígido urgente con sobrepeso y cliente oro (ejemplo del README)"},
+    {"funcion": "calc", "args": "'furgoneta', 10, 200", "descripcion": "Trayecto corto: se aplica el mínimo de 45 € antes del recargo"},
+    {"funcion": "calc", "args": "'trailer', 300, 800, 'HogarPlus'", "descripcion": "Tráiler sin sobrepeso con cliente bronce"},
+    {"funcion": "calc", "args": "'avion', 100, 100", "descripcion": "Tipo de vehículo no válido devuelve None"},
+    {"funcion": "calc", "args": "'rigido', 0, 100", "descripcion": "Kilómetros no positivos devuelven None"},
+    {"funcion": "calc_iva", "args": "100", "descripcion": "IVA general del 21 % sobre 100"}
+  ],
+  "tarifas/descuentos.py": [
+    {"funcion": "descuento_cliente", "args": "'Nortia'", "descripcion": "Cliente oro con mayúsculas"},
+    {"funcion": "descuento_cliente", "args": "'frescamar'", "descripcion": "Cliente plata"},
+    {"funcion": "descuento_cliente", "args": "'Desconocido'", "descripcion": "Cliente sin nivel: sin descuento"},
+    {"funcion": "descuento_cliente", "args": "None", "descripcion": "Cliente None: el except genérico oculta el AttributeError"}
+  ],
+  "documental/entradas/precio_iva.py": [
+    {"funcion": "precio_con_iva", "args": "Decimal('100')", "descripcion": "IVA general sobre 100"},
+    {"funcion": "precio_con_iva", "args": "Decimal('19.99'), IVA_REDUCIDO", "descripcion": "IVA reducido con redondeo final"},
+    {"funcion": "cuota_iva", "args": "Decimal('45.50')", "descripcion": "Cuota de IVA general"},
+    {"funcion": "precio_con_iva", "args": "Decimal('-1')", "lanza": "ValueError", "descripcion": "Base negativa lanza ValueError"}
+  ],
+  "documental/entradas/rutas.py": [
+    {"funcion": "distancia_total", "args": "[120.5, 80, 45.5]", "descripcion": "Suma de tramos"},
+    {"funcion": "horas_conduccion", "args": "'rigido', 350", "descripcion": "Horas de un rígido a 70 km/h"},
+    {"funcion": "descansos_obligatorios", "args": "9.2", "descripcion": "Dos descansos en 9,2 horas"},
+    {"funcion": "horas_conduccion", "args": "'patinete', 10", "lanza": "ValueError", "descripcion": "Tipo de vehículo no válido lanza ValueError"},
+    {"funcion": "resumen_ruta", "args": "'trailer', [300, 150]", "descripcion": "Resumen de una ruta de tráiler"}
+  ],
+  "documental/entradas/informe_envios.py": [
+    {"funcion": "total_facturado", "args": "[{'importe': 10.1}, {'importe': 20.2}]", "descripcion": "Suma de importes con float"},
+    {"funcion": "ticket_medio", "args": "[]", "descripcion": "Lista vacía: el except genérico devuelve 0"},
+    {"funcion": "envios_urgentes", "args": "[{'urgente': True, 'estado': 'entregado'}, {'urgente': True, 'estado': 'en ruta'}, {'urgente': False, 'estado': 'en ruta'}], solo_pendientes=True", "descripcion": "Urgentes pendientes"},
+    {"funcion": "mediana_importes", "args": "[{'importe': 30}, {'importe': 10}, {'importe': 20}]", "descripcion": "Mediana de importes"}
+  ]
+}

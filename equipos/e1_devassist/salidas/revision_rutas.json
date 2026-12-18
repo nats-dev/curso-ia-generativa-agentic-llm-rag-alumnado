@@ -1,0 +1,209 @@
+{
+  "ruta": "documental/entradas/rutas.py",
+  "documento": "revision_rutas.md",
+  "modelo": "granite4:micro",
+  "huella_prompt": "610d2db574d9",
+  "fecha": "2026-12-18 09:31",
+  "metricas_llm": {
+    "segundos": 71.9,
+    "tokens_entrada": 1498,
+    "tokens_salida": 393
+  },
+  "datos": {
+    "ruta": "documental/entradas/rutas.py",
+    "huella_fichero": "dc87410bcae4",
+    "lineas_codigo": 42,
+    "funciones": [
+      "distancia_total",
+      "horas_conduccion",
+      "descansos_obligatorios",
+      "resumen_ruta"
+    ],
+    "incumplimientos": [
+      {
+        "linea": 5,
+        "regla": "float_importe",
+        "detalle": "Literal float 4.5: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "HORAS_ENTRE_DESCANSOS = 4.5"
+      },
+      {
+        "linea": 20,
+        "regla": "docstring",
+        "detalle": "horas_conduccion sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def horas_conduccion(tipo, km):"
+      },
+      {
+        "linea": 20,
+        "regla": "tipos",
+        "detalle": "horas_conduccion: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def horas_conduccion(tipo, km):"
+      },
+      {
+        "linea": 21,
+        "regla": "comparacion_constante",
+        "detalle": "Usa «is» / «is not» o la condición directa",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "if VELOCIDAD_MEDIA_KMH.get(tipo) == None:"
+      },
+      {
+        "linea": 41,
+        "regla": "nombre_corto",
+        "detalle": "Nombre de una letra «h»",
+        "seccion": 2,
+        "herramienta": "comprobacion_nombres",
+        "evidencia": "h = horas_conduccion(tipo, km)"
+      },
+      {
+        "linea": 42,
+        "regla": "longitud",
+        "detalle": "117 caracteres (máximo 100)",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "return f\"Ruta de {km} km en {tipo}: {h} horas de conduccion y {descansos_obligatorios(h)} descansos obligatorios\""
+      }
+    ],
+    "por_seccion": {
+      "1": 2,
+      "2": 1,
+      "3": 2,
+      "4": 1,
+      "5": 0,
+      "6": 0,
+      "7": 0
+    },
+    "secciones_guia": {
+      "1": "Versión y herramientas",
+      "2": "Nombres",
+      "3": "Tipos y documentación",
+      "4": "Importes y cálculos monetarios",
+      "5": "Errores y registro",
+      "6": "Pruebas",
+      "7": "Control de versiones y revisión"
+    },
+    "version_guia": "ATL-DES-004 v3.2",
+    "pruebas": [
+      {
+        "nombre": "test_01_distancia_total_suma_de_tramos",
+        "funcion": "distancia_total",
+        "llamada": "distancia_total([120.5, 80, 45.5])",
+        "descripcion": "Suma de tramos",
+        "esperado": "246.0",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_02_horas_conduccion_horas_de_un_rigido_a",
+        "funcion": "horas_conduccion",
+        "llamada": "horas_conduccion('rigido', 350)",
+        "descripcion": "Horas de un rígido a 70 km/h",
+        "esperado": "5.0",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_03_descansos_obligatorios_dos_descansos_en_9_2",
+        "funcion": "descansos_obligatorios",
+        "llamada": "descansos_obligatorios(9.2)",
+        "descripcion": "Dos descansos en 9,2 horas",
+        "esperado": "2",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_04_horas_conduccion_tipo_de_vehiculo_no_valido",
+        "funcion": "horas_conduccion",
+        "llamada": "horas_conduccion('patinete', 10)",
+        "descripcion": "Tipo de vehículo no válido lanza ValueError",
+        "esperado": null,
+        "lanza": "ValueError",
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_05_resumen_ruta_resumen_de_una_ruta_de",
+        "funcion": "resumen_ruta",
+        "llamada": "resumen_ruta('trailer', [300, 150])",
+        "descripcion": "Resumen de una ruta de tráiler",
+        "esperado": "'Ruta de 450 km en trailer: 6.92 horas de conduccion y 1 descansos obligatorios'",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      }
+    ],
+    "codigo_pruebas": "\"\"\"Pruebas de caracterización generadas por el pipeline documental de DevAssist.\"\"\"\n\nfrom decimal import Decimal\n\nimport pytest\n\nimport importlib.util\nimport pathlib\n\nFUENTE = '# utilidades de rutas para la planificacion de Faro\\nimport math\\n\\nVELOCIDAD_MEDIA_KMH = {\"furgoneta\": 80, \"rigido\": 70, \"trailer\": 65, \"frigorifico\": 65}\\nHORAS_ENTRE_DESCANSOS = 4.5\\n\\n\\ndef distancia_total(tramos: list[float]) -> float:\\n    \"\"\"Suma los kilómetros de todos los tramos de una ruta.\\n\\n    Args:\\n        tramos: Kilómetros de cada tramo.\\n\\n    Returns:\\n        Kilómetros totales.\\n    \"\"\"\\n    return sum(tramos)\\n\\n\\ndef horas_conduccion(tipo, km):\\n    if VELOCIDAD_MEDIA_KMH.get(tipo) == None:\\n        raise ValueError(\"tipo de vehiculo no valido\")\\n    return round(km / VELOCIDAD_MEDIA_KMH[tipo], 2)\\n\\n\\ndef descansos_obligatorios(horas: float) -> int:\\n    \"\"\"Número de descansos de 45 minutos según las horas de conducción.\\n\\n    Args:\\n        horas: Horas de conducción.\\n\\n    Returns:\\n        Descansos obligatorios.\\n    \"\"\"\\n    return math.floor(horas / HORAS_ENTRE_DESCANSOS)\\n\\n\\ndef resumen_ruta(tipo: str, tramos: list[float]) -> str:\\n    \"\"\"Texto breve con la distancia, las horas y los descansos de una ruta.\"\"\"\\n    km = distancia_total(tramos)\\n    h = horas_conduccion(tipo, km)\\n    return f\"Ruta de {km} km en {tipo}: {h} horas de conduccion y {descansos_obligatorios(h)} descansos obligatorios\"\\n'\n_RUTA = pathlib.Path(__file__).with_name('rutas.py')\n_RUTA.write_text(FUENTE, encoding=\"utf-8\")\n_SPEC = importlib.util.spec_from_file_location('rutas', _RUTA)\nmodulo = importlib.util.module_from_spec(_SPEC)\n_SPEC.loader.exec_module(modulo)\n\n\ndef test_01_distancia_total_suma_de_tramos() -> None:\n    \"\"\"Suma de tramos.\"\"\"\n    assert modulo.distancia_total([120.5, 80, 45.5]) == 246.0\n\n\ndef test_02_horas_conduccion_horas_de_un_rigido_a() -> None:\n    \"\"\"Horas de un rígido a 70 km/h.\"\"\"\n    assert modulo.horas_conduccion('rigido', 350) == 5.0\n\n\ndef test_03_descansos_obligatorios_dos_descansos_en_9_2() -> None:\n    \"\"\"Dos descansos en 9,2 horas.\"\"\"\n    assert modulo.descansos_obligatorios(9.2) == 2\n\n\ndef test_04_horas_conduccion_tipo_de_vehiculo_no_valido() -> None:\n    \"\"\"Tipo de vehículo no válido lanza ValueError.\"\"\"\n    with pytest.raises(ValueError):\n        modulo.horas_conduccion('patinete', 10)\n\n\ndef test_05_resumen_ruta_resumen_de_una_ruta_de() -> None:\n    \"\"\"Resumen de una ruta de tráiler.\"\"\"\n    assert modulo.resumen_ruta('trailer', [300, 150]) == 'Ruta de 450 km en trailer: 6.92 horas de conduccion y 1 descansos obligatorios'\n",
+    "resultado_pruebas": {
+      "exito": true,
+      "resumen": "5 passed in 0.03s",
+      "salida": ".....                                                                    [100%]\n5 passed in 0.03s"
+    },
+    "cambios": [
+      {
+        "regla": "float_importe",
+        "seccion": 4,
+        "accion": "Representar los importes con `decimal.Decimal` y redondear con `ROUND_HALF_UP` solo al final",
+        "lineas": [
+          5
+        ]
+      },
+      {
+        "regla": "tipos",
+        "seccion": 3,
+        "accion": "Añadir anotaciones de tipo a parámetros y retorno",
+        "lineas": [
+          20
+        ]
+      },
+      {
+        "regla": "docstring",
+        "seccion": 3,
+        "accion": "Añadir docstring en español con estilo Google (`Args:`, `Returns:`, `Raises:`)",
+        "lineas": [
+          20
+        ]
+      },
+      {
+        "regla": "nombre_corto",
+        "seccion": 2,
+        "accion": "Renombrar con nombres del negocio en español y sin abreviaturas",
+        "lineas": [
+          41
+        ]
+      },
+      {
+        "regla": "comparacion_constante",
+        "seccion": 1,
+        "accion": "Usar `is None` / `is not None` o la condición directa (ruff E711/E712)",
+        "lineas": [
+          21
+        ]
+      },
+      {
+        "regla": "longitud",
+        "seccion": 1,
+        "accion": "Reformatear con `black` a 100 caracteres por línea",
+        "lineas": [
+          42
+        ]
+      }
+    ],
+    "fuentes": {
+      "F1": "`documental/entradas/rutas.py` (huella dc87410bcae4)",
+      "F2": "`04_guia_estilo_python.md` (ATL-DES-004 v3.2)",
+      "F3": "herramienta `comprobar_estilo` (equipos/e1_devassist/herramientas.py)",
+      "F4": "comprobación propia `comprobar_nombres` (documental/analisis.py, §2 de la guía)",
+      "F5": "herramienta `ejecutar_pruebas` (copia aislada del repositorio)",
+      "F7": "ejecución del código actual (pruebas de caracterización)"
+    }
+  },
+  "redaccion": {
+    "resumen": "El archivo 'documental/entradas/rutas.py' contiene 42 líneas de código y define las funciones 'distancia_total', 'horas_conduccion', 'descansos_obligatorios' y 'resumen_ruta'. Se han identificado un total de 6 incumplimientos en el código.",
+    "explicacion_incumplimientos": "Los incumplimientos se encuentran en las siguientes líneas: 5 (regla float_importe), 20 (reglas docstring, tipos), 21 (regla comparacion_constante), 41 (regla nombre_corto) y 42 (regla longitud). Estos incumplimientos afectan a diferentes secciones como 'Importes y cálculos monetarios', 'Tipos y documentación', 'Versión y herramientas' y 'Nombres'.",
+    "explicacion_pruebas": "Las pruebas realizadas pasan con éxito, mostrando un total de 5 pruebas exitosas en 0.03 segundos. Las pruebas cubren diferentes escenarios como la suma de tramos, horas de conducción, descansos, tipo de vehículo no válido y resumen de una ruta.",
+    "explicacion_refactorizacion": "Se proponen los siguientes cambios para refactorizar el código: 1) Representar importes con decimal.Decimal y redondear solo al final; 2) Añadir anotaciones de tipo a parámetros y retorno; 3) Añadir docstring en español con estilo Google; 4) Renombrar con nombres del negocio en español sin abreviaturas; 5) Usar is None / is not None o la condición directa; 6) Reformatear con black a 100 caracteres por línea."
+  }
+}

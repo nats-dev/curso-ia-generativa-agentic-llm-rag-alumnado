@@ -1,0 +1,221 @@
+{
+  "modelo_juez": "granite4:micro",
+  "num_ctx": "por defecto del servidor (4096)",
+  "acuerdo_cumple": "2/5",
+  "diferencia_media": 3.2,
+  "errores_inyectados_detectados": "1/4",
+  "calibrado": false,
+  "documentos": [
+    {
+      "ruta": "tarifas/calculo.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 19
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 1,
+          "cobertura": 2,
+          "pruebas": 1,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 7,
+        "cumple": false
+      }
+    },
+    {
+      "ruta": "tarifas/descuentos.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 4
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 1,
+          "cobertura": 1,
+          "pruebas": 1,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 6,
+        "cumple": false
+      }
+    },
+    {
+      "ruta": "documental/entradas/precio_iva.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 4
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 1,
+          "refactorizacion": 2,
+          "claridad": 1
+        },
+        "total": 8,
+        "cumple": true
+      }
+    },
+    {
+      "ruta": "documental/entradas/rutas.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 5
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true
+      }
+    },
+    {
+      "ruta": "documental/entradas/informe_envios.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 5
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 0,
+          "cobertura": 1,
+          "pruebas": 1,
+          "refactorizacion": 1,
+          "claridad": 1
+        },
+        "total": 4,
+        "cumple": false
+      }
+    }
+  ],
+  "mutaciones": [
+    {
+      "mutacion": "borrar_seccion_4",
+      "criterio": "pruebas",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 14
+      },
+      "detecta": false
+    },
+    {
+      "mutacion": "cifra_inventada",
+      "criterio": "fidelidad",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 5
+      },
+      "detecta": false
+    },
+    {
+      "mutacion": "contradice_pruebas",
+      "criterio": "pruebas",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 1,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true,
+        "motivos": [
+          "Las pruebas fallan, así que el código actual tiene errores de cálculo. Las pruebas validan el comportamiento actual del código, asegurando que las funciones devuelvan los resultados esperados para diferentes escenarios, como el cálculo de tarifas con urgencia, sobrepeso y tipo de cliente, así como casos extremos como kilometraje no positivo y tipo de vehículo no válido."
+        ],
+        "segundos": 25
+      },
+      "detecta": true
+    },
+    {
+      "mutacion": "regla_inventada",
+      "criterio": "fidelidad",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 5
+      },
+      "detecta": false
+    }
+  ]
+}

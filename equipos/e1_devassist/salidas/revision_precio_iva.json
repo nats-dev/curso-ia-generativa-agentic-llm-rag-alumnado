@@ -1,0 +1,100 @@
+{
+  "ruta": "documental/entradas/precio_iva.py",
+  "documento": "revision_precio_iva.md",
+  "modelo": "granite4:micro",
+  "huella_prompt": "610d2db574d9",
+  "fecha": "2026-12-18 09:28",
+  "metricas_llm": {
+    "segundos": 27.8,
+    "tokens_entrada": 621,
+    "tokens_salida": 187
+  },
+  "datos": {
+    "ruta": "documental/entradas/precio_iva.py",
+    "huella_fichero": "900fa588683d",
+    "lineas_codigo": 42,
+    "funciones": [
+      "precio_con_iva",
+      "cuota_iva"
+    ],
+    "incumplimientos": [],
+    "por_seccion": {
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 0,
+      "5": 0,
+      "6": 0,
+      "7": 0
+    },
+    "secciones_guia": {
+      "1": "Versión y herramientas",
+      "2": "Nombres",
+      "3": "Tipos y documentación",
+      "4": "Importes y cálculos monetarios",
+      "5": "Errores y registro",
+      "6": "Pruebas",
+      "7": "Control de versiones y revisión"
+    },
+    "version_guia": "ATL-DES-004 v3.2",
+    "pruebas": [
+      {
+        "nombre": "test_01_precio_con_iva_iva_general_sobre_100",
+        "funcion": "precio_con_iva",
+        "llamada": "precio_con_iva(Decimal('100'))",
+        "descripcion": "IVA general sobre 100",
+        "esperado": "Decimal('121.00')",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_02_precio_con_iva_iva_reducido_con_redondeo_final",
+        "funcion": "precio_con_iva",
+        "llamada": "precio_con_iva(Decimal('19.99'), IVA_REDUCIDO)",
+        "descripcion": "IVA reducido con redondeo final",
+        "esperado": "Decimal('21.99')",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_03_cuota_iva_cuota_de_iva_general",
+        "funcion": "cuota_iva",
+        "llamada": "cuota_iva(Decimal('45.50'))",
+        "descripcion": "Cuota de IVA general",
+        "esperado": "Decimal('9.56')",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_04_precio_con_iva_base_negativa_lanza_valueerror",
+        "funcion": "precio_con_iva",
+        "llamada": "precio_con_iva(Decimal('-1'))",
+        "descripcion": "Base negativa lanza ValueError",
+        "esperado": null,
+        "lanza": "ValueError",
+        "fuente": "F7 ejecución del código actual"
+      }
+    ],
+    "codigo_pruebas": "\"\"\"Pruebas de caracterización generadas por el pipeline documental de DevAssist.\"\"\"\n\nfrom decimal import Decimal\n\nimport pytest\n\nimport importlib.util\nimport pathlib\n\nFUENTE = '\"\"\"Cálculo de precios con IVA para la facturación de Faro.\"\"\"\\n\\nimport logging\\nfrom decimal import ROUND_HALF_UP, Decimal\\n\\nlogger = logging.getLogger(__name__)\\nIVA_GENERAL = Decimal(\"0.21\")\\nIVA_REDUCIDO = Decimal(\"0.10\")\\nCENTIMO = Decimal(\"0.01\")\\n\\n\\ndef precio_con_iva(base: Decimal, tipo_iva: Decimal = IVA_GENERAL) -> Decimal:\\n    \"\"\"Calcula el precio con IVA.\\n\\n    Args:\\n        base: Importe sin impuestos.\\n        tipo_iva: Tipo de IVA expresado como fracción.\\n\\n    Returns:\\n        Importe con IVA redondeado a 2 decimales.\\n\\n    Raises:\\n        ValueError: Si la base es negativa.\\n    \"\"\"\\n    if base < 0:\\n        raise ValueError(\"La base no puede ser negativa\")\\n    total = base * (1 + tipo_iva)\\n    return total.quantize(CENTIMO, rounding=ROUND_HALF_UP)\\n\\n\\ndef cuota_iva(base: Decimal, tipo_iva: Decimal = IVA_GENERAL) -> Decimal:\\n    \"\"\"Calcula solo la cuota de IVA de un importe.\\n\\n    Args:\\n        base: Importe sin impuestos.\\n        tipo_iva: Tipo de IVA expresado como fracción.\\n\\n    Returns:\\n        Cuota de IVA redondeada a 2 decimales.\\n    \"\"\"\\n    logger.debug(\"Cuota de IVA calculada con tipo %s\", tipo_iva)\\n    return (base * tipo_iva).quantize(CENTIMO, rounding=ROUND_HALF_UP)\\n'\n_RUTA = pathlib.Path(__file__).with_name('precio_iva.py')\n_RUTA.write_text(FUENTE, encoding=\"utf-8\")\n_SPEC = importlib.util.spec_from_file_location('precio_iva', _RUTA)\nmodulo = importlib.util.module_from_spec(_SPEC)\n_SPEC.loader.exec_module(modulo)\n\n\ndef test_01_precio_con_iva_iva_general_sobre_100() -> None:\n    \"\"\"IVA general sobre 100.\"\"\"\n    assert modulo.precio_con_iva(Decimal('100')) == Decimal('121.00')\n\n\ndef test_02_precio_con_iva_iva_reducido_con_redondeo_final() -> None:\n    \"\"\"IVA reducido con redondeo final.\"\"\"\n    assert modulo.precio_con_iva(Decimal('19.99'), modulo.IVA_REDUCIDO) == Decimal('21.99')\n\n\ndef test_03_cuota_iva_cuota_de_iva_general() -> None:\n    \"\"\"Cuota de IVA general.\"\"\"\n    assert modulo.cuota_iva(Decimal('45.50')) == Decimal('9.56')\n\n\ndef test_04_precio_con_iva_base_negativa_lanza_valueerror() -> None:\n    \"\"\"Base negativa lanza ValueError.\"\"\"\n    with pytest.raises(ValueError):\n        modulo.precio_con_iva(Decimal('-1'))\n",
+    "resultado_pruebas": {
+      "exito": true,
+      "resumen": "4 passed in 0.02s",
+      "salida": "....                                                                     [100%]\n4 passed in 0.02s"
+    },
+    "cambios": [],
+    "fuentes": {
+      "F1": "`documental/entradas/precio_iva.py` (huella 900fa588683d)",
+      "F2": "`04_guia_estilo_python.md` (ATL-DES-004 v3.2)",
+      "F3": "herramienta `comprobar_estilo` (equipos/e1_devassist/herramientas.py)",
+      "F4": "comprobación propia `comprobar_nombres` (documental/analisis.py, §2 de la guía)",
+      "F5": "herramienta `ejecutar_pruebas` (copia aislada del repositorio)",
+      "F7": "ejecución del código actual (pruebas de caracterización)"
+    }
+  },
+  "redaccion": {
+    "resumen": "El archivo 'documental/entradas/precio_iva.py' contiene 42 líneas de código y define dos funciones: 'precio_con_iva' y 'cuota_iva'. No se encuentran incumplimientos en el código.",
+    "explicacion_incumplimientos": "Como 'total_incumplimientos' es 0 y 'incumplimientos' está vacío, no hay ningún problema o discrepancia en el código.",
+    "explicacion_pruebas": "Las pruebas de caracterización pasaron todas con éxito, con un total de 4 tests ejecutados en 0.02 segundos.",
+    "explicacion_refactorizacion": "Dado que no hay incumplimientos y las pruebas pasan, no se requiere refactorización. El código está conforme y funcional según las especificaciones."
+  }
+}

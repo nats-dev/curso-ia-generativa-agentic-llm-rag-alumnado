@@ -1,0 +1,295 @@
+{
+  "ruta": "documental/entradas/informe_envios.py",
+  "documento": "revision_informe_envios.md",
+  "modelo": "granite4:micro",
+  "huella_prompt": "610d2db574d9",
+  "fecha": "2026-12-18 09:36",
+  "metricas_llm": {
+    "segundos": 187.8,
+    "tokens_entrada": 2095,
+    "tokens_salida": 536
+  },
+  "datos": {
+    "ruta": "documental/entradas/informe_envios.py",
+    "huella_fichero": "e27aafb5d760",
+    "lineas_codigo": 28,
+    "funciones": [
+      "total_facturado",
+      "ticket_medio",
+      "envios_urgentes",
+      "mediana_importes"
+    ],
+    "incumplimientos": [
+      {
+        "linea": 2,
+        "regla": "import_asterisco",
+        "detalle": "from statistics import *",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "from statistics import *"
+      },
+      {
+        "linea": 5,
+        "regla": "docstring",
+        "detalle": "total_facturado sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def total_facturado(envios):"
+      },
+      {
+        "linea": 5,
+        "regla": "tipos",
+        "detalle": "total_facturado: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def total_facturado(envios):"
+      },
+      {
+        "linea": 6,
+        "regla": "float_importe",
+        "detalle": "Literal float 0.0: revisa si es un importe (usa Decimal)",
+        "seccion": 4,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "total = 0.0"
+      },
+      {
+        "linea": 7,
+        "regla": "nombre_corto",
+        "detalle": "Nombre de una letra «e»",
+        "seccion": 2,
+        "herramienta": "comprobacion_nombres",
+        "evidencia": "for e in envios:"
+      },
+      {
+        "linea": 9,
+        "regla": "print",
+        "detalle": "Usa logging en lugar de print",
+        "seccion": 5,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "print(\"total facturado\", total)"
+      },
+      {
+        "linea": 13,
+        "regla": "docstring",
+        "detalle": "ticket_medio sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def ticket_medio(envios):"
+      },
+      {
+        "linea": 13,
+        "regla": "tipos",
+        "detalle": "ticket_medio: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def ticket_medio(envios):"
+      },
+      {
+        "linea": 16,
+        "regla": "except_generico",
+        "detalle": "except sin tipo",
+        "seccion": 5,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "except:"
+      },
+      {
+        "linea": 20,
+        "regla": "docstring",
+        "detalle": "envios_urgentes sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def envios_urgentes(envios, solo_pendientes=False):"
+      },
+      {
+        "linea": 20,
+        "regla": "tipos",
+        "detalle": "envios_urgentes: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def envios_urgentes(envios, solo_pendientes=False):"
+      },
+      {
+        "linea": 21,
+        "regla": "comparacion_constante",
+        "detalle": "Usa «is» / «is not» o la condición directa",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "res = [e for e in envios if e.get(\"urgente\") == True]"
+      },
+      {
+        "linea": 22,
+        "regla": "comparacion_constante",
+        "detalle": "Usa «is» / «is not» o la condición directa",
+        "seccion": 1,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "if solo_pendientes == True:"
+      },
+      {
+        "linea": 27,
+        "regla": "docstring",
+        "detalle": "mediana_importes sin docstring",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def mediana_importes(envios):"
+      },
+      {
+        "linea": 27,
+        "regla": "tipos",
+        "detalle": "mediana_importes: faltan anotaciones de tipo",
+        "seccion": 3,
+        "herramienta": "comprobar_estilo",
+        "evidencia": "def mediana_importes(envios):"
+      }
+    ],
+    "por_seccion": {
+      "1": 3,
+      "2": 1,
+      "3": 8,
+      "4": 1,
+      "5": 2,
+      "6": 0,
+      "7": 0
+    },
+    "secciones_guia": {
+      "1": "Versión y herramientas",
+      "2": "Nombres",
+      "3": "Tipos y documentación",
+      "4": "Importes y cálculos monetarios",
+      "5": "Errores y registro",
+      "6": "Pruebas",
+      "7": "Control de versiones y revisión"
+    },
+    "version_guia": "ATL-DES-004 v3.2",
+    "pruebas": [
+      {
+        "nombre": "test_01_total_facturado_suma_de_importes_con_float",
+        "funcion": "total_facturado",
+        "llamada": "total_facturado([{'importe': 10.1}, {'importe': 20.2}])",
+        "descripcion": "Suma de importes con float",
+        "esperado": "30.3",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_02_ticket_medio_lista_vacia_el_except_generico",
+        "funcion": "ticket_medio",
+        "llamada": "ticket_medio([])",
+        "descripcion": "Lista vacía: el except genérico devuelve 0",
+        "esperado": "0",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_03_envios_urgentes_urgentes_pendientes",
+        "funcion": "envios_urgentes",
+        "llamada": "envios_urgentes([{'urgente': True, 'estado': 'entregado'}, {'urgente': True, 'estado': 'en ruta'}, {'urgente': False, 'estado': 'en ruta'}], solo_pendientes=True)",
+        "descripcion": "Urgentes pendientes",
+        "esperado": "1",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      },
+      {
+        "nombre": "test_04_mediana_importes_mediana_de_importes",
+        "funcion": "mediana_importes",
+        "llamada": "mediana_importes([{'importe': 30}, {'importe': 10}, {'importe': 20}])",
+        "descripcion": "Mediana de importes",
+        "esperado": "20",
+        "lanza": null,
+        "fuente": "F7 ejecución del código actual"
+      }
+    ],
+    "codigo_pruebas": "\"\"\"Pruebas de caracterización generadas por el pipeline documental de DevAssist.\"\"\"\n\nfrom decimal import Decimal\n\nimport pytest\n\nimport importlib.util\nimport pathlib\n\nFUENTE = '# informe de envios del dia (script de operaciones)\\nfrom statistics import *\\n\\n\\ndef total_facturado(envios):\\n    total = 0.0\\n    for e in envios:\\n        total = total + e[\"importe\"]\\n    print(\"total facturado\", total)\\n    return round(total, 2)\\n\\n\\ndef ticket_medio(envios):\\n    try:\\n        return round(total_facturado(envios) / len(envios), 2)\\n    except:\\n        return 0\\n\\n\\ndef envios_urgentes(envios, solo_pendientes=False):\\n    res = [e for e in envios if e.get(\"urgente\") == True]\\n    if solo_pendientes == True:\\n        res = [e for e in res if e[\"estado\"] != \"entregado\"]\\n    return len(res)\\n\\n\\ndef mediana_importes(envios):\\n    return median([e[\"importe\"] for e in envios])\\n'\n_RUTA = pathlib.Path(__file__).with_name('informe_envios.py')\n_RUTA.write_text(FUENTE, encoding=\"utf-8\")\n_SPEC = importlib.util.spec_from_file_location('informe_envios', _RUTA)\nmodulo = importlib.util.module_from_spec(_SPEC)\n_SPEC.loader.exec_module(modulo)\n\n\ndef test_01_total_facturado_suma_de_importes_con_float() -> None:\n    \"\"\"Suma de importes con float.\"\"\"\n    assert modulo.total_facturado([{'importe': 10.1}, {'importe': 20.2}]) == 30.3\n\n\ndef test_02_ticket_medio_lista_vacia_el_except_generico() -> None:\n    \"\"\"Lista vacía: el except genérico devuelve 0.\"\"\"\n    assert modulo.ticket_medio([]) == 0\n\n\ndef test_03_envios_urgentes_urgentes_pendientes() -> None:\n    \"\"\"Urgentes pendientes.\"\"\"\n    assert modulo.envios_urgentes([{'urgente': True, 'estado': 'entregado'}, {'urgente': True, 'estado': 'en ruta'}, {'urgente': False, 'estado': 'en ruta'}], solo_pendientes=True) == 1\n\n\ndef test_04_mediana_importes_mediana_de_importes() -> None:\n    \"\"\"Mediana de importes.\"\"\"\n    assert modulo.mediana_importes([{'importe': 30}, {'importe': 10}, {'importe': 20}]) == 20\n",
+    "resultado_pruebas": {
+      "exito": true,
+      "resumen": "4 passed in 0.04s",
+      "salida": "....                                                                     [100%]\n4 passed in 0.04s"
+    },
+    "cambios": [
+      {
+        "regla": "float_importe",
+        "seccion": 4,
+        "accion": "Representar los importes con `decimal.Decimal` y redondear con `ROUND_HALF_UP` solo al final",
+        "lineas": [
+          6
+        ]
+      },
+      {
+        "regla": "except_generico",
+        "seccion": 5,
+        "accion": "Capturar la excepción concreta (por ejemplo `KeyError`) en lugar de `except:`",
+        "lineas": [
+          16
+        ]
+      },
+      {
+        "regla": "print",
+        "seccion": 5,
+        "accion": "Sustituir `print` por `logger = logging.getLogger(__name__)`",
+        "lineas": [
+          9
+        ]
+      },
+      {
+        "regla": "tipos",
+        "seccion": 3,
+        "accion": "Añadir anotaciones de tipo a parámetros y retorno",
+        "lineas": [
+          5,
+          13,
+          20,
+          27
+        ]
+      },
+      {
+        "regla": "docstring",
+        "seccion": 3,
+        "accion": "Añadir docstring en español con estilo Google (`Args:`, `Returns:`, `Raises:`)",
+        "lineas": [
+          5,
+          13,
+          20,
+          27
+        ]
+      },
+      {
+        "regla": "nombre_corto",
+        "seccion": 2,
+        "accion": "Renombrar con nombres del negocio en español y sin abreviaturas",
+        "lineas": [
+          7
+        ]
+      },
+      {
+        "regla": "import_asterisco",
+        "seccion": 1,
+        "accion": "Importar explícitamente los nombres usados (ruff F403)",
+        "lineas": [
+          2
+        ]
+      },
+      {
+        "regla": "comparacion_constante",
+        "seccion": 1,
+        "accion": "Usar `is None` / `is not None` o la condición directa (ruff E711/E712)",
+        "lineas": [
+          21,
+          22
+        ]
+      }
+    ],
+    "fuentes": {
+      "F1": "`documental/entradas/informe_envios.py` (huella e27aafb5d760)",
+      "F2": "`04_guia_estilo_python.md` (ATL-DES-004 v3.2)",
+      "F3": "herramienta `comprobar_estilo` (equipos/e1_devassist/herramientas.py)",
+      "F4": "comprobación propia `comprobar_nombres` (documental/analisis.py, §2 de la guía)",
+      "F5": "herramienta `ejecutar_pruebas` (copia aislada del repositorio)",
+      "F7": "ejecución del código actual (pruebas de caracterización)"
+    }
+  },
+  "redaccion": {
+    "resumen": "El informe de revisión de código para el archivo 'documental/entradas/informe_envios.py' revela 15 incumplimientos de estilo y práctica, principalmente relacionados con la importación de módulos, uso de docstrings, tipos de variables, manejo de importes monetarios y excepciones, así como la utilización de 'print' en lugar de 'logging'. Además, se identifican problemas de nomenclatura y condiciones constantes. Las pruebas de caracterización pasaron con éxito, con un total de 4 casos exitosos en 0.04 segundos.",
+    "explicacion_incumplimientos": "Se identificaron varios incumplimientos de estilo y práctica en el código, incluyendo la importación de todo el módulo de 'statistics' (import_asterisco), la falta de anotaciones de tipo y docstrings para funciones como total_facturado, ticket_medio, envios_urgentes y mediana_importes. También se notificó el uso de 'print' en lugar de 'logging', y la representación de importes con 'float' sin redondeo adecuado. Además, se sugirió renombrar variables y funciones con nombres más descriptivos y evitar abreviaturas.",
+    "explicacion_pruebas": "Las pruebas de caracterización validaron el comportamiento actual del código, asegurando que las funciones total_facturado, ticket_medio, envios_urgentes y mediana_importes funcionen correctamente con los datos de entrada proporcionados. Se confirmó que la función ticket_medio devuelve 0 cuando recibe una lista vacía, y que las demás funciones devuelven los resultados esperados para los casos de prueba especificados.",
+    "explicacion_refactorizacion": "La refactorización se llevará a cabo siguiendo el orden de los cambios enumerados, comenzando con la importación de solo los elementos necesarios del módulo 'statistics' (float_importe), capturar excepciones específicas en lugar de usar un bloque except genérico (except_generico), reemplazar el uso de 'print' por 'logging', agregar anotaciones de tipo y docstrings a las funciones (tipos y docstring), renombrar variables y funciones con nombres más descriptivos (nombre_corto), y ajustar condiciones constantes para usar 'is None' o 'is not None' (comparacion_constante)."
+  }
+}
