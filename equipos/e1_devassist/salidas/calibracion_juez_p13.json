@@ -1,0 +1,26 @@
+{
+  "casos_revisados": 32,
+  "acuerdo_exacto": 50.0,
+  "acuerdo_correcta": 53.1,
+  "exactitud_juez": 71.9,
+  "exactitud_manual": 31.2,
+  "juez_aprueba_y_persona_no": [
+    "E1-01",
+    "E1-06",
+    "E1-08",
+    "E1-11",
+    "E1-15",
+    "E1-17",
+    "E1-18",
+    "E1-19",
+    "E1-21",
+    "E1-22",
+    "E1-25",
+    "E1-27",
+    "E1-30",
+    "E1-31"
+  ],
+  "persona_aprueba_y_juez_no": [
+    "E1-16"
+  ]
+}
