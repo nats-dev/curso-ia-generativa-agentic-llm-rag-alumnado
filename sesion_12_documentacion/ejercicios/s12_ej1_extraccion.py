@@ -53,19 +53,44 @@ def _normal(texto: str) -> str:
 def normalizar_fecha(texto: str | None, anio: int = 2026) -> str | None:
     """Fecha en formato ISO ``AAAA-MM-DD`` a partir de «3 de noviembre de 2026», «10/11/2026», «25/11»
     (con el año por defecto) o «2026-11-03». Devuelve None si no se reconoce o el texto es None."""
-    raise NotImplementedError("Completa este bloque")
+    from datetime import date  # solo para comprobar que la fecha existe (40/13 no existe)
+
+    if texto is None:
+        return None
+    t = _normal(texto)
+    if m := re.search(r"\b(\d{4})-(\d{1,2})-(\d{1,2})\b", t):                       # 2026-11-03
+        a, mes, dia = int(m[1]), int(m[2]), int(m[3])
+    elif m := re.search(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}))?\b", t):                 # 10/11/2026 o 25/11
+        dia, mes, a = int(m[1]), int(m[2]), int(m[3]) if m[3] else anio
+    elif m := re.search(r"\b(\d{1,2})\s+de\s+([a-z]+)(?:\s+de\s+(\d{4}))?", t):      # 3 de noviembre (de 2026)
+        if m[2] not in MESES:
+            return None
+        dia, mes, a = int(m[1]), MESES[m[2]], int(m[3]) if m[3] else anio
+    else:
+        return None
+    try:
+        return date(a, mes, dia).isoformat()
+    except ValueError:  # día o mes imposibles
+        return None
 
 
 def extraer_acta(texto: str) -> Acta:
     """Extrae el acta con ``llm.estructurado`` y ``SISTEMA`` y normaliza a ISO la fecha de la reunión y las de
     las acciones (si una fecha no se reconoce, se deja como estaba)."""
-    raise NotImplementedError("Completa este bloque")
+    acta = llm.estructurado(texto, Acta, sistema=SISTEMA)
+    acta.fecha = normalizar_fecha(acta.fecha) or acta.fecha
+    for accion in acta.acciones:
+        if accion.fecha:
+            accion.fecha = normalizar_fecha(accion.fecha) or accion.fecha
+    return acta
 
 
 def aparece(nombre: str, texto: str) -> bool:
     """True si alguna palabra de más de 2 letras del nombre aparece en el texto (sin mayúsculas ni tildes).
     «Lucía Prieto» aparece en un acta que solo dice «Lucía»."""
-    raise NotImplementedError("Completa este bloque")
+    texto_normal = _normal(texto)
+    palabras = [p for p in re.findall(r"\w+", _normal(nombre)) if len(p) > 2]
+    return any(re.search(rf"\b{re.escape(p)}\b", texto_normal) for p in palabras)
 
 
 def problemas_trazabilidad(acta: Acta, texto: str) -> list[str]:
@@ -74,7 +99,17 @@ def problemas_trazabilidad(acta: Acta, texto: str) -> list[str]:
     - «Asistente no encontrado: X», «Responsable no encontrado: X» (según ``aparece``).
     - «Riesgo sin probabilidad o impacto: <descripción>» si falta alguno de los dos.
     """
-    raise NotImplementedError("Completa este bloque")
+    problemas = []
+    for asistente in acta.asistentes:
+        if not aparece(asistente, texto):
+            problemas.append(f"Asistente no encontrado: {asistente}")
+    for accion in acta.acciones:
+        if not aparece(accion.responsable, texto):
+            problemas.append(f"Responsable no encontrado: {accion.responsable}")
+    for riesgo in acta.riesgos:
+        if riesgo.probabilidad is None or riesgo.impacto is None:
+            problemas.append(f"Riesgo sin probabilidad o impacto: {riesgo.descripcion}")
+    return problemas
 
 
 def procesar_carpeta(carpeta: Path = CARPETA_ACTAS) -> dict[str, dict]:
