@@ -19,6 +19,7 @@ python -m venv .venv
 pip install -r equipos/e1_devassist/requirements.txt
 ollama pull granite4:micro
 ollama pull embeddinggemma
+ollama pull gemma3:4b                                    # solo para el juez v2 (evals/juez_calibrado.py)
 python comprobar_entorno.py                              # comprueba Python, Ollama y los modelos
 ```
 
