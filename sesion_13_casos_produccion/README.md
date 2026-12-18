@@ -104,7 +104,7 @@ Ollama es excelente para desarrollar y para pocos usuarios. Con muchos usuarios 
 
 ```bash
 # En el servidor compartido (lo arranca el docente):
-vllm serve <modelo> --port 8000 --max-model-len 16384 --gpu-memory-utilization 0.85
+vllm serve <modelo> --port 8000 --max-model-len 8192 --gpu-memory-utilization 0.85
 ```
 
 `--gpu-memory-utilization` es la fracción de la GPU que vLLM reserva de entrada (pesos y caché KV): con 0,85 no queda sitio para Ollama, por eso las dos medidas se hacen una detrás de otra.
