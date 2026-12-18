@@ -36,12 +36,17 @@ class DatosInforme:
 
 def semaforo(desviacion: float, hito_en_peligro: bool = False) -> str:
     """Verde (≤ 5 %), Ámbar (≤ 15 %) o Rojo (> 15 % o hito crítico en peligro), según ATL-PMO-009."""
-    raise NotImplementedError("Completa este bloque")
+    if hito_en_peligro or desviacion > 15:
+        return "Rojo"
+    return "Ámbar" if desviacion > 5 else "Verde"
 
 
 def semaforo_general(datos: DatosInforme) -> str:
     """El peor color entre plazo (con hito en peligro si algún hito está «En riesgo») y coste."""
-    raise NotImplementedError("Completa este bloque")
+    gravedad = {"Verde": 0, "Ámbar": 1, "Rojo": 2}
+    hito_en_peligro = any(estado == "En riesgo" for _, _, estado in datos.hitos)
+    colores = [semaforo(datos.desviacion_plazo, hito_en_peligro), semaforo(datos.desviacion_coste)]
+    return max(colores, key=gravedad.__getitem__)
 
 
 def resumen_con_llm(datos: DatosInforme) -> str:
@@ -65,7 +70,30 @@ def generar_informe(datos: DatosInforme, resumen: str) -> str:
     6. Viñetas con las decisiones, o «Ninguna.».
     Termina con «Fuentes: a, b.» si hay fuentes. Empieza con «# Informe de estado · <proyecto> · <semana>».
     """
-    raise NotImplementedError("Completa este bloque")
+    def tabla(cabecera: list[str], filas: list[list]) -> list[str]:
+        lineas = ["| " + " | ".join(cabecera) + " |", "|" + " --- |" * len(cabecera)]
+        return lineas + ["| " + " | ".join(str(celda) for celda in fila) + " |" for fila in filas]
+
+    en_peligro = any(estado == "En riesgo" for _, _, estado in datos.hitos)
+    porcentaje = round(100 * datos.completados / datos.comprometidos) if datos.comprometidos else 0
+    riesgos = sorted(datos.riesgos, key=lambda r: r[1] * r[2], reverse=True)
+
+    contenido = {
+        SECCIONES[0]: [resumen.strip()],
+        SECCIONES[1]: tabla(["General", "Plazo", "Coste"], [[semaforo_general(datos),
+                            semaforo(datos.desviacion_plazo, en_peligro), semaforo(datos.desviacion_coste)]]),
+        SECCIONES[2]: [f"{datos.completados} de {datos.comprometidos} puntos completados ({porcentaje} %)."],
+        SECCIONES[3]: tabla(["Hito", "Fecha", "Estado"], [list(h) for h in datos.hitos]),
+        SECCIONES[4]: tabla(["Riesgo", "P", "I", "Exposición", "¿Escalar?"],
+                            [[d, p, i, p * i, "Sí" if p * i >= 15 else "No"] for d, p, i in riesgos]),
+        SECCIONES[5]: [f"- {d}" for d in datos.decisiones] or ["Ninguna."],
+    }
+    partes = [f"# Informe de estado · {datos.proyecto} · {datos.semana}"]
+    for titulo, lineas in contenido.items():
+        partes.append(f"## {titulo}\n\n" + "\n".join(lineas))
+    if datos.fuentes:
+        partes.append(f"Fuentes: {', '.join(datos.fuentes)}.")
+    return "\n\n".join(partes) + "\n"
 
 
 DATOS_EJEMPLO = DatosInforme(
