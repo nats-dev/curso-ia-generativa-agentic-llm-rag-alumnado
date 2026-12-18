@@ -8,3 +8,4 @@ Material de referencia del profesor, publicado cuando la sesión ya se ha trabaj
 - [`sesion_09/`](sesion_09/README.md): sesion_09_herramientas_apis
 - [`sesion_10/`](sesion_10/README.md): sesion_10_multiagente_frameworks
 - [`sesion_11/`](sesion_11/README.md): sesion_11_automatizacion_asistentes
+- [`sesion_12/`](sesion_12/README.md): sesion_12_documentacion
