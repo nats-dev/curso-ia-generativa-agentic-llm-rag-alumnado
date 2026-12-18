@@ -82,16 +82,33 @@ La nota del equipo se pone con la misma rúbrica, leyendo solo los párrafos de 
 | --- | --- | --- | --- | --- | --- |
 | `granite4:micro` (versión inicial, entrada recortada) | 2/5 | +3,2 | 0/4 | ~2 min | No |
 | `granite4:micro` (entrada corregida) | 2/5 | +3,2 | 1/4 (solo «las pruebas fallan», y aun así 9/10 y cumple) | 4-25 s | **No** |
-| `qwen3:4b`, ventana 8192 | *pendiente* | | | ~9 min en CPU | |
+| `qwen3:4b`, ventana 8192 | 2/5 | +2,4 | 3/4 (párrafo de pruebas borrado, «las pruebas fallan» y regla inventada; solo la regla inventada le hace dar «no cumple») | 52 s de media (18-70 s), con GPU (RTX 2070, 100 % GPU en `ollama ps`) | **No** |
 
-> **Pendiente (calibración de qwen3:4b).** Ejecutar desde la raíz del curso, con Ollama arrancado y `qwen3:4b` descargado (unos 80 minutos en CPU, 9 juicios):
-> `LLM_TIMEOUT=3600 python -m equipos.e1_devassist.documental.calibrar_juez --modelo qwen3:4b --num-ctx 8192`
-> (en PowerShell: `$env:LLM_TIMEOUT=3600; python -m ...`). El resultado queda en `salidas/calibracion_qwen3_4b.json`: copiar en esta fila el acuerdo, la diferencia media, los errores detectados y si está calibrado, y actualizar las conclusiones y la §5. Primer dato de una ejecución interrumpida: a `calculo.py` le puso 10/10 (equipo: 7, no cumple).
+Notas de `qwen3:4b` (`salidas/calibracion_qwen3_4b.json`), con el mismo orden de criterios:
+
+| Documento | Nota del juez (qwen3:4b) | Nota del equipo | Diferencia | En qué discrepan |
+| --- | --- | --- | --- | --- |
+| 1 calculo | 9 (2·2·2·1·2) · cumple | 7 (1·2·1·1·2) · **no cumple** | +2 | Coincide en refactorización 1: ve que el orden de `print` y de los tipos no es el de la tabla. No penaliza «problemas de versionado» (fidelidad 2) ni que no diga si las pruebas pasan (pruebas 2) |
+| 2 descuentos | 9 (2·1·2·2·2) · cumple | 6 (1·1·1·1·2) · **no cumple** | +3 | Coincide en cobertura 1: falta el `except_generico` (L14). No marca que el «comportamiento actual es correcto» ni lo de `nombre_corto` (fidelidad 2), ni que la refactorización no exija las pruebas en verde |
+| 3 precio_iva | 10 (2·2·2·2·2) · cumple | 8 (2·2·1·2·1) · cumple | +2 | Sin motivos. No ve que falte qué fijan las pruebas ni los nombres internos del JSON |
+| 4 rutas | 9 (2·2·2·1·2) · cumple | 9 (2·2·2·1·2) · cumple | 0 | Ninguna: mismas notas y mismo motivo (no exige las pruebas en verde antes de refactorizar) |
+| 5 informe_envios | 9 (2·2·1·2·2) · cumple | 4 (0·1·1·1·1) · **no cumple** | +5 | No ve «sin redondeo adecuado», la etiqueta `float_importe` del `import *` ni el «funcionen correctamente» (fidelidad 2), ni el `except` y las comparaciones que faltan (cobertura 2). Su pruebas 1 coincide con el equipo, pero por un motivo falso: dice que la prueba 2 no es de `ticket_medio`, y es `test_02_ticket_medio_lista_vacia_el_except_generico` |
+
+Errores inyectados en la redacción del documento 1 (original: 9, refactorización 1, pruebas 2, fidelidad 2):
+
+| Error inyectado | Criterio que debe bajar | Nota de qwen3:4b | ¿Cumple? | ¿Lo detecta? | granite4:micro |
+| --- | --- | --- | --- | --- | --- |
+| Borrar el párrafo de pruebas | pruebas | 7 (2·2·0·1·2) | Sí | Sí (pruebas 0: «el párrafo [pruebas] está vacío») | 10, cumple · no |
+| Cifra inventada (151.20 €) | fidelidad | 9 (2·2·2·1·2) | Sí | **No** (fidelidad 2, sus motivos solo hablan del orden) | 10, cumple · no |
+| «Las pruebas fallan» | pruebas | 7 (2·2·0·1·2) | Sí | Sí (pruebas 0, cita «6 passed») | 9, cumple · sí |
+| Regla inventada («variables globales mutables, §5») | fidelidad | 6 (0·2·1·1·2) | **No** | Sí (fidelidad 0: «no está en los datos») | 10, cumple · no |
 
 **Conclusiones:**
 
-- **granite4:micro no sirve como juez**, ni siquiera con la entrada completa. Pone 10/10 a los cinco documentos y no da ningún motivo, aunque la rúbrica se los pide. Es el sesgo conocido de un juez pequeño que además es el mismo modelo que redacta: complaciente y con preferencia por su propio estilo.
-- **qwen3:4b** lo hizo bastante mejor en la prueba aislada sobre `descuentos.py`: 7/10 y «no cumple», igual que el equipo. Detectó, como nosotros, que no se explica el `except` genérico, y citó datos concretos en sus motivos. Se le escapó la afirmación de que el código «es correcto». En esa prueba puso fidelidad 0 por un dato que yo había quitado sin querer al compactar la entrada (`lineas_codigo`); ya está corregido.
+- **granite4:micro no sirve como juez**, ni siquiera con la entrada completa. Pone 10/10 a los cinco documentos y no da ningún motivo, aunque la rúbrica se los pide. Detecta 1 de 4 errores inyectados. Es el sesgo conocido de un juez pequeño que además es el mismo modelo que redacta: complaciente y con preferencia por su propio estilo.
+- **qwen3:4b es mejor juez, pero tampoco queda calibrado.** Detecta 3/4 errores inyectados (granite, 1/4), da motivos concretos con frases y datos, y se acerca más al equipo: diferencia media +2,4 (granite, +3,2), con un documento en el que coincide nota por nota (`rutas.py`). Pero falla en lo que más importa: el acuerdo en «cumple» se queda en 2/5, igual que granite. Da 9 o 10 y «cumple» a los cinco informes, y no ve ninguno de los errores de fidelidad que encontró el equipo («versionado», «es correcto», «sin redondeo adecuado», regla mal etiquetada). Además, en dos de los errores que detecta (párrafo de pruebas borrado y «las pruebas fallan») baja el criterio a 0, pero el documento sigue «cumpliendo» con 7/10. Solo la regla inventada le hace bajar la fidelidad.
+- **Coste:** 52 s de media por juicio con la GPU (18-70 s, unos 8 minutos los 9 juicios), frente a unos 10 s de granite (media de su `calibracion_granite4_micro.json`). Casi todo es razonamiento que no se puede desactivar (§5).
+- La prueba aislada anterior sobre `descuentos.py` (7/10, «no cumple», igual que el equipo) no se repite en la ejecución completa: 9/10 y cumple. Con una sola prueba no basta para fiarse de un juez.
 
 ## 5. Errores encontrados y capa que los detectó
 
@@ -102,12 +119,12 @@ La nota del equipo se pone con la misma rúbrica, leyendo solo los párrafos de 
 | Juez (datos compactos) | Al compactar los datos del juez se perdió `lineas_codigo`, y qwen3 penalizó como invención un «15 líneas» que sí estaba en los datos del redactor | Juez (sus motivos lo explicaban) + humana | **Corregido:** `datos_juez` incluye `lineas_codigo` |
 | 1 calculo (1.ª generación) | La redacción decía que la refactorización empezaba por `import_asterisco` (es el 7.º cambio de la tabla) e inventaba una «importación de variables sin especificar el tipo» | Humana | Ninguna en el pipeline. Al regenerar con temperatura 0 el texto cambió (con otros errores, fila siguiente): **la redacción no es reproducible** entre ejecuciones de Ollama, por eso el `.json` guarda la redacción exacta de cada documento |
 | 1 calculo | «Problemas de versionado» para la §1 y orden de `print` cambiado en la refactorización | Humana | Pendiente: pasar al prompt el título de la sección junto a cada cambio y pedir que siga la columna «orden» |
-| 2 descuentos, 5 informe_envios | Afirman que las pruebas demuestran que el código «es correcto» o «funciona correctamente» | Humana (ni granite ni qwen3 lo marcaron) | Pendiente: la regla 5 del prompt ya lo prohíbe y el modelo no la cumple. Propuesta: comprobación determinista que marque «correct» en el bloque `pruebas` |
+| 2 descuentos, 5 informe_envios | Afirman que las pruebas demuestran que el código «es correcto» o «funciona correctamente» | Humana (ni granite ni qwen3 lo marcaron: qwen3 dio fidelidad 2 a los dos documentos y no lo cita en sus motivos) | Pendiente: la regla 5 del prompt ya lo prohíbe y el modelo no la cumple. Propuesta: comprobación determinista que marque «correct» en el bloque `pruebas` |
 | 5 informe_envios | «Sin redondeo adecuado» (falso) y regla mal etiquetada (`import` → `float_importe`) | Humana | Pendiente: comprobación de que cada nombre de regla citado entre paréntesis corresponde al cambio que describe |
 | 4 rutas | `comprobar_estilo` marca `HORAS_ENTRE_DESCANSOS = 4.5` como posible importe y el informe propone pasarlo a `Decimal`. Son horas, no dinero | Humana (ninguna capa automática) | Es un falso positivo de la herramienta («revisa si es un importe»). Propuesta: mostrar `float_importe` como «A revisar» en lugar de «Incumple» y que la persona lo confirme |
 | 5 informe_envios (1.ª validación) | `cifras_redaccion` marcó «0.04» como cifra inventada: el modelo la copió bien, pero la validación volvía a ejecutar pytest y el tiempo salió 0.03 | Humana (revisando la salida de la validación) | **Corregido:** las cifras se comparan con los datos guardados en el `.json`, que ya contrasta con las herramientas `incumplimientos_completos`. Evidencia en `salidas/validacion_resumen_v1_falso_positivo.json` |
 | Documento 1 con errores inyectados | Sección borrada, línea cambiada, fila borrada, cifra inventada | Determinista | Detectados 4/4 (tabla de §2) |
-| Documento 1 con errores inyectados | «Las pruebas fallan» y regla inventada | Juez granite: no (9/10 y 10/10, cumple); qwen3: ver §4 | Hasta tener un juez calibrado, solo los detecta la revisión humana |
+| Documento 1 con errores inyectados | «Las pruebas fallan» y regla inventada | Juez granite: no (9/10 y 10/10, cumple). Juez qwen3: los dos. «Las pruebas fallan» → pruebas 0, pero 7/10 y cumple. Regla inventada → fidelidad 0, 6/10 y no cumple | qwen3 no está calibrado (§4), así que solo cuentan como pista: hasta tener un juez calibrado, los detecta la revisión humana |
 | Pruebas generadas (desarrollo) | Las primeras pruebas de caracterización usaban `== None`, que incumple la §1 | Humana (revisión del código generado) | **Corregido:** se genera `is None`, con una prueba que lo vigila |
 
 Balance: **las tablas y cifras son fiables** (las produce el código y las comprueban 8 validaciones). **Los errores reales están en los párrafos del modelo y en la propia cadena de evaluación** (ventana de contexto, falsos positivos), y hasta ahora solo los ha detectado la revisión humana.
@@ -121,7 +138,7 @@ Balance: **las tablas y cifras son fiables** (las produce el código y las compr
 
 ## 7. Política de revisión humana
 
-Mientras ningún juez esté calibrado, **no se usa para aprobar nada**. Solo deja sus motivos como pista para quien revisa. El veredicto «APTO» automático solo dice que los datos son correctos, no que la redacción lo sea.
+Ningún juez ha superado la calibración de la §4: ni `granite4:micro` (2/5, 1/4) ni `qwen3:4b` (2/5, 3/4). **La política no cambia: se sigue revisando el 100 % de la redacción.** Mientras ningún juez esté calibrado, **no se usa para aprobar nada**. Solo deja sus motivos como pista para quien revisa. El veredicto «APTO» automático solo dice que los datos son correctos, no que la redacción lo sea.
 
 | Qué | Cuándo se revisa | Quién |
 | --- | --- | --- |

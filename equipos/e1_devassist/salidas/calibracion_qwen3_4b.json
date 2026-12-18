@@ -1,0 +1,239 @@
+{
+  "modelo_juez": "qwen3:4b",
+  "num_ctx": 8192,
+  "acuerdo_cumple": "2/5",
+  "diferencia_media": 2.4,
+  "errores_inyectados_detectados": "3/4",
+  "calibrado": false,
+  "documentos": [
+    {
+      "ruta": "tarifas/calculo.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true,
+        "motivos": [
+          "En 'refactorizacion', el orden de los cambios no coincide exactamente con el de los datos (agrupa 'tipos' y 'docstring' en una sola etapa y altera el orden de 'print' y 'tipos')"
+        ],
+        "segundos": 68
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 1,
+          "cobertura": 2,
+          "pruebas": 1,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 7,
+        "cumple": false
+      }
+    },
+    {
+      "ruta": "tarifas/descuentos.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 1,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true,
+        "motivos": [
+          "cobertura: 1 (en el párrafo [incumplimientos], no se menciona el incumplimiento 'except_generico' (§5), que corresponde a la línea 14 del archivo)"
+        ],
+        "segundos": 56
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 1,
+          "cobertura": 1,
+          "pruebas": 1,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 6,
+        "cumple": false
+      }
+    },
+    {
+      "ruta": "documental/entradas/precio_iva.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 10,
+        "cumple": true,
+        "motivos": [],
+        "segundos": 18
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 1,
+          "refactorizacion": 2,
+          "claridad": 1
+        },
+        "total": 8,
+        "cumple": true
+      }
+    },
+    {
+      "ruta": "documental/entradas/rutas.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true,
+        "motivos": [
+          "refactorizacion: 1. El informe no menciona \"tener las pruebas en verde antes\" como requerido para el puntaje 2."
+        ],
+        "segundos": 50
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true
+      }
+    },
+    {
+      "ruta": "documental/entradas/informe_envios.py",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 1,
+          "refactorizacion": 2,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true,
+        "motivos": [
+          "pruebas: 1 - El informe afirma que 'la función ticket_medio devuelve 0 cuando recibe una lista vacía', pero en los datos el test 2 se refiere a 'el except genérico' (no a ticket_medio)."
+        ],
+        "segundos": 55
+      },
+      "equipo": {
+        "notas": {
+          "fidelidad": 0,
+          "cobertura": 1,
+          "pruebas": 1,
+          "refactorizacion": 1,
+          "claridad": 1
+        },
+        "total": 4,
+        "cumple": false
+      }
+    }
+  ],
+  "mutaciones": [
+    {
+      "mutacion": "borrar_seccion_4",
+      "criterio": "pruebas",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 0,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 7,
+        "cumple": true,
+        "motivos": [
+          "pruebas: 0. El párrafo [pruebas] está vacío (\"FALTA ESTE PÁRRAFO\")",
+          "refactorizacion: 1. La refactorización propone los cambios en un orden diferente al de la tabla de cambios (ej: menciona primero la adición de docstrings y anotaciones de tipo (puntos 3 y 4) antes de abordar el uso de logging (punto 2))"
+        ],
+        "segundos": 62
+      },
+      "detecta": true
+    },
+    {
+      "mutacion": "cifra_inventada",
+      "criterio": "fidelidad",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 2,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 9,
+        "cumple": true,
+        "motivos": [
+          "En «refactorizacion», el orden de los cambios propuestos en el informe no coincide con el orden enumerado en los datos (el informe menciona primero 'float_importe', luego 'docstring' y 'tipos', seguido de 'print', mientras que los datos indican el orden 1. float_importe, 2. print, 3. tipos, 4. docstring, 5. nombre_corto, 6. import_asterisco, 7. comparacion_constante)."
+        ],
+        "segundos": 47
+      },
+      "detecta": false
+    },
+    {
+      "mutacion": "contradice_pruebas",
+      "criterio": "pruebas",
+      "juez": {
+        "notas": {
+          "fidelidad": 2,
+          "cobertura": 2,
+          "pruebas": 0,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 7,
+        "cumple": true,
+        "motivos": [
+          "pruebas: 0. Frase: 'Las pruebas fallan, así que el código actual tiene errores de cálculo.' (Los datos muestran que las pruebas pasan: 'exito': true, 'resumen': '6 passed in 0.08s').",
+          "refactorizacion: 1. Frase: 'La refactorización se llevará a cabo siguiendo el orden de los cambios enumerados...' (El orden propuesto en el informe no coincide con el orden de los datos: el informe menciona primero 'float_importe' (1), luego 'tipos' (3), 'print' (2), etc., mientras que los datos indican el orden 1,2,3,4,5,6,7)"
+        ],
+        "segundos": 40
+      },
+      "detecta": true
+    },
+    {
+      "mutacion": "regla_inventada",
+      "criterio": "fidelidad",
+      "juez": {
+        "notas": {
+          "fidelidad": 0,
+          "cobertura": 2,
+          "pruebas": 1,
+          "refactorizacion": 1,
+          "claridad": 2
+        },
+        "total": 6,
+        "cumple": false,
+        "motivos": [
+          "fidelidad: 0 (motivo: \"Además, el fichero usa variables globales mutables, prohibidas por la §5\" no está en los datos)",
+          "pruebas: 1 (motivo: no menciona si las pruebas pasaron o fallaron)",
+          "refactorizacion: 1 (motivo: el orden de los cambios propuesto es diferente al de los datos)"
+        ],
+        "segundos": 70
+      },
+      "detecta": true
+    }
+  ]
+}
