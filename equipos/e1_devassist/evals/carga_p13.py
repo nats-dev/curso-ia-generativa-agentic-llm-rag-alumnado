@@ -3,8 +3,11 @@
 Cada petición es la que hace DevAssist en una pregunta normativa: su prompt de sistema, los fragmentos de la
 guía que devolvería el RAG y la pregunta. Así se mide el motor con peticiones del tamaño real del asistente.
 
-    python -m equipos.e1_devassist.evals.carga_p13 --url http://ia-network.tail863ab0.ts.net:8080/v1 --modelo qwen3:8b --max-tokens 600 --etiqueta servidor_qwen3_8b
+    python -m equipos.e1_devassist.evals.carga_p13 --url http://ia-network.tail863ab0.ts.net:8000/v1 --modelo Qwen/Qwen3-8B-AWQ --max-tokens 600 --etiqueta vllm
     python -m equipos.e1_devassist.evals.carga_p13 --url http://ia-network.tail863ab0.ts.net:8080/v1 --modelo gemma4:12b --max-tokens 600 --etiqueta servidor_gemma4_12b
+    python -m equipos.e1_devassist.evals.carga_p13 --url http://ia-network.tail863ab0.ts.net:8080/v1 --modelo qwen3:8b --max-tokens 600 --etiqueta servidor_qwen3_8b
+
+El puerto 8000 es el vLLM del servidor (turno del 21/12, de 11:35 a 11:43); el 8080, su Ollama.
 
 El máximo por respuesta es de 600 tokens: Qwen3 razona antes de responder y con 200 puede devolver un texto vacío.
 Las medidas del 18/12 (``carga_ollama_local.json`` y ``carga_gpu.json``) se hicieron con ``--max-tokens 200``.

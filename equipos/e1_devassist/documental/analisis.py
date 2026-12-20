@@ -164,7 +164,9 @@ def comprobar_nombres(codigo: str) -> list[dict[str, Any]]:
 def incumplimientos(codigo: str) -> list[Incumplimiento]:
     """Hallazgos de ``comprobar_estilo`` más la comprobación de nombres, con su sección y la línea de evidencia."""
     lineas = codigo.splitlines()
-    filas = [(p, "comprobar_estilo") for p in herr.comprobar_estilo(codigo)]
+    # Desde la S14 comprobar_estilo también marca los nombres de una letra; aquí se usa la comprobación propia,
+    # que los agrupa por nombre, para que el informe de la P12 no los cuente dos veces.
+    filas = [(p, "comprobar_estilo") for p in herr.comprobar_estilo(codigo) if p["regla"] != "nombre_corto"]
     filas += [(p, "comprobacion_nombres") for p in comprobar_nombres(codigo)]
     resultado = []
     for problema, herramienta in filas:

@@ -24,7 +24,7 @@ from agente.registro import ServicioNoDisponible, llamar_con_resiliencia  # noqa
 from comun import llm  # noqa: E402
 
 CODIGO_CON_FALLOS = "from os import *\n\ndef total(a, b):\n    print(a)\n    return a + b\n"
-CODIGO_LIMPIO = 'def suma(a: int, b: int) -> int:\n    """Suma dos enteros."""\n    return a + b\n'
+CODIGO_LIMPIO = 'def suma(primero: int, segundo: int) -> int:\n    """Suma dos enteros."""\n    return primero + segundo\n'
 
 
 @pytest.fixture(autouse=True)

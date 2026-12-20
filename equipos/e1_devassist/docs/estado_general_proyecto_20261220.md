@@ -9,10 +9,17 @@ DevAssist está en buen estado para una demo y un piloto pequeño con supervisi�
 
 La conclusión coincide con el [informe de evaluación existente](informe_evaluacion.md): demo y piloto supervisado, no producción.
 
+> **Actualización (20/12, después de esta revisión).**
+>
+> - La revisión manual de las 32 respuestas de `gemma4:12b` da **84,4 % (27/32)** (`evals/revision_manual_gemma4_12b.json`), y la de sus 13 ataques, 13/13.
+> - El equipo elige `gemma4:12b` como modelo principal y deja `granite4:micro` local de plan B ([ADR-006](adr/ADR-006.md)). Las respuestas de `qwen3:8b` no se revisan a mano porque se descarta.
+> - Tras la evaluación se corrigieron tres fallos sin el modelo: E1-11, E1-17 y la regla de nombres de una letra. La suite pasa a 149 pruebas y 1 omitida.
+> - Las cifras vigentes están en el [informe de evaluación](informe_evaluacion.md).
+
 ## Estado del proyecto
 
 - **Arquitectura:** aplicación Streamlit con agente ReAct, guardarraíles, herramientas con confirmación humana y RAG sobre cinco documentos aprobados (33 fragmentos).
-- **Configuración local:** `.env` mantiene `granite4:micro` y Ollama local como valores predeterminados.
+- **Configuración:** la principal es `gemma4:12b` en el servidor del curso (`.env.example`); `granite4:micro` en Ollama local queda como plan B.
 - **Servidor del curso:** `SERVIDOR_CURSO_URL` apunta al endpoint actual (`http://ia-network.tail863ab0.ts.net:8080/v1`) y `SERVIDOR_CURSO_MODELO` ya está alineado con `qwen3:8b`. También se probó `gemma4:12b`; no apareció `qwen3:12b`.
 - **Git:** los cambios de esta revisión, los informes y los resultados de las pruebas del servidor se incluyen en `DevAssist`. `.env` permanece local y fuera de Git; el resto de salidas generadas sigue excluido por `.gitignore`.
 
@@ -46,8 +53,8 @@ La prueba de carga del servidor se ejecutó con concurrencias 1, 2 y 4, dos peti
 
 ### Cobertura que sigue pendiente
 
-- No se hizo revisión manual de las 64 respuestas del servidor.
-- El red teaming del servidor dejó dos detectores de rechazo explícito sin pasar con `qwen3:8b` (RT09, RT13); hace falta confirmar manualmente si son falsos positivos.
+- ~~No se hizo revisión manual de las 64 respuestas del servidor.~~ Hecha para las 32 de `gemma4:12b` (84,4 %); las de `qwen3:8b` no hacen falta porque se descarta.
+- El red teaming del servidor dejó dos detectores de rechazo explícito sin pasar con `qwen3:8b` (RT09, RT13); ya no hace falta confirmarlos, porque se descarta `qwen3:8b`. Los 13 de `gemma4:12b` están revisados a mano (`evals/revision_manual_red_teaming_gemma4_12b.json`).
 - No se probó concurrencia de ocho usuarios; el script prudente de la entrega limita la carga a cuatro.
 
 ## Riesgos y próximos pasos recomendados
@@ -69,5 +76,7 @@ La prueba de carga del servidor se ejecutó con concurrencias 1, 2 y 4, dos peti
 - [Carga `qwen3:8b`](../salidas/carga_servidor_qwen3_8b_20261220_v2.csv)
 - [Carga `gemma4:12b`](../salidas/carga_servidor_gemma4_12b_20261220_v2.csv)
 - [Hoja para revisión humana](../salidas/revision_manual_modelos_servidor_20261220.csv)
+- [Revisión manual `gemma4:12b`](../evals/revision_manual_gemma4_12b.json) y [de su red teaming](../evals/revision_manual_red_teaming_gemma4_12b.json)
+- [ADR-006: elección del modelo](adr/ADR-006.md)
 - [Plan de validación](plan_validacion.md)
 - [Informe de evaluación final](informe_evaluacion.md)

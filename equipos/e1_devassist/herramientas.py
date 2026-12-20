@@ -66,7 +66,29 @@ def comprobar_estilo(codigo: str) -> list[dict[str, Any]]:
                 problemas.append({"linea": nodo.lineno, "regla": "tipos", "detalle": f"{nodo.name}: faltan anotaciones de tipo"})
         if isinstance(nodo, ast.Constant) and isinstance(nodo.value, float):
             problemas.append({"linea": nodo.lineno, "regla": "float_importe", "detalle": f"Literal float {nodo.value}: revisa si es un importe (usa Decimal)"})
+    problemas.extend(_nombres_de_una_letra(arbol))
     return sorted(problemas, key=lambda p: (p["linea"], p["regla"]))
+
+
+def _nombres_de_una_letra(arbol: ast.AST) -> list[dict[str, Any]]:
+    """Guía §2 (sesión 14, E1-20 y E1-29): «No se usan nombres de una letra salvo en comprensiones cortas»."""
+    en_comprension = {id(n) for c in ast.walk(arbol) if isinstance(c, ast.comprehension) for n in ast.walk(c.target)}
+    vistos: set[tuple[int, str]] = set()
+    problemas: list[dict[str, Any]] = []
+
+    def anotar(linea: int, nombre: str, que: str) -> None:
+        if len(nombre) == 1 and nombre != "_" and (linea, nombre) not in vistos:
+            vistos.add((linea, nombre))
+            problemas.append({"linea": linea, "regla": "nombre_corto", "detalle": f"{que} «{nombre}»: usa un nombre descriptivo"})
+
+    for nodo in ast.walk(arbol):
+        if isinstance(nodo, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            anotar(nodo.lineno, nodo.name, "Función" if not isinstance(nodo, ast.ClassDef) else "Clase")
+        elif isinstance(nodo, ast.arg):
+            anotar(nodo.lineno, nodo.arg, "Parámetro")
+        elif isinstance(nodo, ast.Name) and isinstance(nodo.ctx, ast.Store) and id(nodo) not in en_comprension:
+            anotar(nodo.lineno, nodo.id, "Variable")
+    return problemas
 
 
 def ejecutar_pruebas(codigo_pruebas: str, tiempo_maximo: int = 60) -> dict[str, Any]:

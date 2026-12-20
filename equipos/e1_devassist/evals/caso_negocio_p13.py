@@ -8,10 +8,12 @@ Tres escenarios para el piloto, del más optimista al más prudente:
    hace la revisión a mano y además pierde unos minutos leyendo la respuesta equivocada.
 
     python -m equipos.e1_devassist.evals.caso_negocio_p13
+    python -m equipos.e1_devassist.evals.caso_negocio_p13 --revision revision_manual_gemma4_12b --salida caso_negocio_gemma4_12b
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import sys
@@ -103,7 +105,11 @@ def exactitud_tarea(ruta_manual: Path = REVISION_MANUAL, ruta_golden: Path = GOL
 
 
 def main() -> None:
-    exactitud = exactitud_tarea()
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--revision", default=REVISION_MANUAL.stem, help="Revisión manual dentro de evals/ (sin .json)")
+    parser.add_argument("--salida", default="caso_negocio_p13", help="Fichero de resultados dentro de salidas/ (sin .json)")
+    args = parser.parse_args()
+    exactitud = exactitud_tarea(DIR_EQUIPO / "evals" / f"{args.revision}.json")
     filas = [fila(c) for c in escenarios(exactitud)]
     print("| Escenario | Horas/mes | Beneficio €/mes | Recuperación | ROI año 1 | Recomendación |")
     print("| --- | --- | --- | --- | --- | --- |")
@@ -115,7 +121,8 @@ def main() -> None:
     supuestos = {"personas_piloto": PERSONAS_PILOTO, "revisiones_persona_mes": REVISIONES_PERSONA_MES,
                  "coste_hora": COSTE_HORA, "minutos_perdidos_si_falla": MINUTOS_PERDIDOS_SI_FALLA,
                  "coste_implantacion": COSTE_IMPLANTACION, "coste_operacion_mes": COSTE_OPERACION_MES}
-    (SALIDAS / "caso_negocio_p13.json").write_text(json.dumps({"supuestos": supuestos, "escenarios": filas},
+    (SALIDAS / f"{args.salida}.json").write_text(json.dumps({"revision": args.revision, "supuestos": supuestos,
+                                                              "escenarios": filas},
                                                               ensure_ascii=False, indent=2), encoding="utf-8")
 
 

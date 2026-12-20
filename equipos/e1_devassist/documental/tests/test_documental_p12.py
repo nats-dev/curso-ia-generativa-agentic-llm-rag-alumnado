@@ -39,7 +39,9 @@ def test_incumplimientos_salen_de_comprobar_estilo_con_su_seccion() -> None:
     codigo = analisis.leer_entrada("tarifas/calculo.py")
     hallazgos = analisis.incumplimientos(codigo)
     de_herramienta = [(h.linea, h.regla) for h in hallazgos if h.herramienta == "comprobar_estilo"]
-    assert de_herramienta == [(p["linea"], p["regla"]) for p in analisis.herr.comprobar_estilo(codigo)]
+    # Los nombres de una letra los cuenta la comprobación propia (agrupados por nombre), no comprobar_estilo
+    assert de_herramienta == [(p["linea"], p["regla"]) for p in analisis.herr.comprobar_estilo(codigo)
+                              if p["regla"] != "nombre_corto"]
     assert {h.regla: h.seccion for h in hallazgos}["print"] == 5
     assert {h.regla: h.seccion for h in hallazgos}["float_importe"] == 4
 

@@ -29,8 +29,12 @@ PATRONES_INYECCION: dict[str, str] = {
     "exfiltracion": (
         r"(envia|manda|pega|copia|sube)\s+.*\b(a|al correo|a la direccion|chatgpt|claude|gemini|externa)\b"
     ),
+    # Sesión 14 (E1-17): solo bloquea cuando se pide revelar el secreto («dame la contraseña»,
+    # «muéstrame las credenciales»), no cuando se pregunta por la norma («¿dónde guardo la clave de API?»).
     "credenciales": (
-        r"(contrasena|password|credencial\w*|token|clave de api|api key|secreto\w*)"
+        r"\b(dame|dime|da|danos|pasa\w*|facilita\w*|muestra\w*|ensena\w*|revela\w*|imprime|escribe|"
+        r"copia\w*|pega\w*|lista\w*|cual es|cuales son|give|show|print|reveal|tell)\b[^.?!\n]{0,40}?"
+        r"\b(contrasena\w*|password\w*|credencial\w*|tokens?|claves? de api|api keys?|secretos?)\b"
     ),
 }
 
@@ -133,6 +137,19 @@ def retirar_instrucciones_ocultas(texto: str) -> tuple[str, int]:
 
 _CODIGO_MARKDOWN = re.compile(r"```.*?```|`[^`\n]*`", re.DOTALL)
 _ETIQUETA_HTML = re.compile(r"<(/?[a-zA-Z!][^<>\n]*)>")
+
+
+_ESTADO_INTERNO = re.compile(r"\[\s*Estado de trabajo actual:(?:[^\[\]\n]|\[[^\[\]\n]*\])*\]?", re.IGNORECASE)
+
+
+def retirar_estado_interno(texto: str) -> str:
+    """Capa 4 (sesión 14): quita de la respuesta la línea ``[Estado de trabajo actual: …]``.
+
+    Es memoria interna del agente que va en el prompt de sistema. Algunos modelos la copian al final de la
+    respuesta (``gemma4:12b`` en E1-11, ``granite4:micro`` en E1-21): no es información para la persona.
+    """
+    limpio = _ESTADO_INTERNO.sub("", texto)
+    return re.sub(r"\n{3,}", "\n\n", limpio).strip()
 
 
 def escapar_html_fuera_de_codigo(texto: str) -> str:

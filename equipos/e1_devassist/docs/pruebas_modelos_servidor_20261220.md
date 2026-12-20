@@ -3,6 +3,8 @@
 **Fecha:** 20/12/2026
 **Rama:** `DevAssist`
 
+> **Decisión posterior:** con la revisión manual de las 32 respuestas (`evals/revision_manual_gemma4_12b.json`), `gemma4:12b` acierta el **84,4 %** y pasa a ser el modelo principal, con `granite4:micro` local de plan B ([ADR-006](adr/ADR-006.md)). Las cifras de este documento son las automáticas del 20/12; las oficiales están en el [informe de evaluación](informe_evaluacion.md).
+
 ## Resumen
 
 Se comprobó la generación, se evaluó DevAssist con 32 casos dorados, se ejecutó red teaming y se midió carga hasta cuatro usuarios para dos modelos. `gemma4:12b` obtuvo mejores resultados del juez v2; la carga mostró diferencias según la concurrencia.
@@ -98,7 +100,7 @@ Es una sola pasada de muestra pequeña con prompts cortos del script de carga; n
 - Las puntuaciones de los dos jueces son automáticas. Pueden discrepar de una persona y no sustituyen la exactitud oficial revisada manualmente.
 - La p50 y la p95 corresponden al tiempo del asistente por caso, no incluyen el tiempo que tarda el juez.
 - La suite reunió 146 pruebas: 145 pasaron y una integración real se omitió por defecto; esa integración se ejecutó por separado contra Ollama local y pasó.
-- La prueba de carga solo llegó a cuatro usuarios; la revisión manual de las 64 respuestas también sigue pendiente.
+- La prueba de carga solo llegó a cuatro usuarios. La revisión manual se hizo después para las 32 respuestas de `gemma4:12b`; las de `qwen3:8b` no se revisan porque se descarta.
 - Un primer intento de evaluación de `qwen3:8b` se interrumpió por la codificación de salida de la consola. Se repitió con UTF-8; solo los resultados completos de la repetición aparecen en las métricas.
 
 ## Resultados completos

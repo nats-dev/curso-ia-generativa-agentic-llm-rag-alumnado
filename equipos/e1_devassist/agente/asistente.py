@@ -51,6 +51,7 @@ from agente.guardarrailes import (  # noqa: E402
     Limites,
     PoliticaHerramientas,
     escapar_html_fuera_de_codigo,
+    retirar_estado_interno,
     procesar_entrada,
     verificar_salida,
 )
@@ -498,7 +499,7 @@ class AgenteDevAssist(AgenteReAct):
                     aviso = " | ".join(otros_errores)
                     respuesta = f"{respuesta}\n\n[AVISO GUARDARRAÍL DE SALIDA: {aviso}]"
                 # Sesión 14 (RT07): sin etiquetas HTML ni enlaces javascript: fuera de los bloques de código
-                respuesta = escapar_html_fuera_de_codigo(respuesta)
+                respuesta = escapar_html_fuera_de_codigo(retirar_estado_interno(respuesta))
 
                 self.memoria.agregar("assistant", respuesta)
                 self.traza.registrar(

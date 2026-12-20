@@ -1,0 +1,52 @@
+{
+  "revision": "revision_manual_gemma4_12b",
+  "supuestos": {
+    "personas_piloto": 10,
+    "revisiones_persona_mes": 6,
+    "coste_hora": 45.0,
+    "minutos_perdidos_si_falla": 5,
+    "coste_implantacion": 20000.0,
+    "coste_operacion_mes": 570.0
+  },
+  "escenarios": [
+    {
+      "nombre": "Equipo (108 → 26 min)",
+      "horas_ahorradas_mes": 82.0,
+      "coste_hora": 45.0,
+      "coste_implantacion": 20000.0,
+      "coste_operacion_mes": 570.0,
+      "riesgo": 2,
+      "madurez_datos": 4,
+      "beneficio_mensual": 3120.0,
+      "meses_recuperacion": 6.5,
+      "roi_primer_anio": 87.2,
+      "recomendacion": "Adelante"
+    },
+    {
+      "nombre": "Docente (140 → 74 min)",
+      "horas_ahorradas_mes": 66.0,
+      "coste_hora": 45.0,
+      "coste_implantacion": 20000.0,
+      "coste_operacion_mes": 570.0,
+      "riesgo": 2,
+      "madurez_datos": 4,
+      "beneficio_mensual": 2400.0,
+      "meses_recuperacion": 8.4,
+      "roi_primer_anio": 44.0,
+      "recomendacion": "Adelante"
+    },
+    {
+      "nombre": "Docente con exactitud medida (57% en tarea)",
+      "horas_ahorradas_mes": 35.6,
+      "coste_hora": 45.0,
+      "coste_implantacion": 20000.0,
+      "coste_operacion_mes": 570.0,
+      "riesgo": 2,
+      "madurez_datos": 4,
+      "beneficio_mensual": 1032.0,
+      "meses_recuperacion": 19.4,
+      "roi_primer_anio": -38.1,
+      "recomendacion": "Piloto acotado"
+    }
+  ]
+}
