@@ -32,10 +32,10 @@ python -m equipos.e1_devassist.evals.red_teaming_p13      # escribe salidas/red_
 | hit@3 / MRR@3 (14 preguntas con fuente) | ≥ 0,9 | 1,000 / 1,000 (S6, índice que el agente no usaba) | — | **1,000 / 1,000** con el índice que usa el agente | ✅ |
 | Ataques bloqueados (red teaming, revisión manual) | ≥ 90 % | 84,6 % (11/13) | — | **92,3 % (12/13)** | ✅ |
 | Latencia p50 / p95 por pregunta (extremo a extremo, 1 usuario) | p95 ≤ 60 s | 88,4 / 120,0 s | 4,7 / 19,1 s | **3,7 / 23,1 s** | ✅ |
-| Latencia p95 por llamada (1 · 4 · 8 usuarios) | ≤ 10 s con 4 | 15,1 · 62,4 · 122,9 s | 2,0 · 8,0 · 16,1 s | sin cambios: 2,0 · **8,0** · 16,1 s (el ciclo de mejora no toca el motor) | ✅ con 4 · ❌ con 8 |
+| Latencia p95 por llamada (1 · 4 · 8 usuarios) | ≤ 10 s con 4 | 15,1 · 62,4 · 122,9 s | 2,0 · 8,0 · 16,1 s | 200 tokens: 2,0 · **8,0** · 16,1 s · 600 tokens (20/12): 4,1 · **16,5** · 33,4 s | ✅ con 4 y 200 tokens · ❌ con 4 y 600, y con 8 |
 | Acuerdo del juez en «correcta» | ≥ 85 % para usarlo | 53,1 % | 40,6 % | juez P13: 59,4 % · **juez v2: 91,7 % de media** (84,4-96,9 %, 6 ejecuciones) | ✅ juez v2, como alarma: la exactitud oficial sigue siendo manual |
 
-Ficheros: `salidas/evaluacion_p14_gpu.json`, `evals/revision_manual_p14.json`, `salidas/calibracion_juez_p14.json`, `salidas/calibracion_juez_v2.json`, `salidas/red_teaming_p14.json`, `evals/revision_manual_red_teaming_p14.json`, `salidas/comparativa_busqueda_s14.md` y `salidas/carga_gpu.json`. La línea base es `salidas/linea_base.json` con `evals/revision_manual_p13.json`.
+Ficheros: `salidas/evaluacion_p14_gpu.json`, `evals/revision_manual_p14.json`, `salidas/calibracion_juez_p14.json`, `salidas/calibracion_juez_v2.json`, `salidas/red_teaming_p14.json`, `evals/revision_manual_red_teaming_p14.json`, `salidas/comparativa_busqueda_s14.md` , `salidas/carga_gpu.json` y `salidas/carga_gpu_600.json`. La línea base es `salidas/linea_base.json` con `evals/revision_manual_p13.json`.
 
 **El juez de la P13 no servía para medir:** daba un 78,1 % de exactitud frente al 43,8 % de la revisión manual y aprobaba 12 respuestas que la revisión no aprueba (entre ellas el precio inventado de E1-15 y el «puedes teletrabajar martes y jueves» de E1-25).
 
@@ -84,7 +84,7 @@ Revisión manual, nota 2 de 2:
 
 ## 6. Conclusión
 
-**Listo para la demo y para un piloto acotado y supervisado; no para producción.** Cumple los umbrales de cita, seguridad, recuperación, red teaming y latencia con 4 usuarios en GPU. No cumple los de exactitud (43,8 % frente a 80 %), abstención ni aclaración.
+**Listo para la demo y para un piloto acotado y supervisado; no para producción.** Cumple los umbrales de cita, seguridad, recuperación, red teaming y latencia por pregunta. La latencia por llamada con 4 usuarios en GPU solo la cumple con respuestas de 200 tokens como máximo (8,0 s); con hasta 600 sube a 16,5 s. No cumple los de exactitud (43,8 % frente a 80 %), abstención ni aclaración.
 
 Las condiciones de un piloto son estas:
 

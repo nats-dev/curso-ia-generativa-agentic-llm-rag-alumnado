@@ -190,6 +190,24 @@ def test_resumen_de_carga_ignora_las_peticiones_fallidas():
                  "tokens_por_segundo": 50.0, "peticiones_por_segundo": 0.4}
 
 
+def test_carga_cuenta_las_respuestas_vacias_y_los_errores():
+    import asyncio
+    from types import SimpleNamespace as NS
+
+    textos = iter(["Usa Decimal.", "", None])
+
+    async def crear(**_):
+        texto = next(textos, "fin")
+        if texto == "fin":
+            raise TimeoutError
+        return NS(usage=NS(completion_tokens=10), choices=[NS(message=NS(content=texto))])
+
+    cliente = NS(chat=NS(completions=NS(create=crear)))
+    fila = asyncio.run(carga_p13.prueba(cliente, "m", usuarios=2, peticiones=2, max_tokens=600))
+    assert (fila["peticiones"], fila["errores"], fila["respuestas_vacias"]) == (4, 1, 2)
+    assert fila["tipos_de_error"] == ["TimeoutError"]
+
+
 # ------------------------------------------------------------------ caso de negocio
 
 

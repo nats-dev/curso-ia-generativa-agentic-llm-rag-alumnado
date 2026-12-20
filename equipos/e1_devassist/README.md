@@ -4,7 +4,7 @@ Asistente para el equipo de **Desarrollo de aplicaciones** de Atlántica Logíst
 
 | | |
 | --- | --- |
-| Versión | `v1.0` (proyecto final, 23/12/2026) |
+| Versión | `v1.0` (proyecto final, 22/12/2026) |
 | Modelo | `granite4:micro` (3B) para el chat y `embeddinggemma` para los embeddings, en Ollama o en cualquier servidor compatible con la API de OpenAI |
 | Interfaz | Streamlit (`app.py`) |
 | Documentación | [`docs/`](docs/): [ficha del sistema](docs/ficha_agente.md), [canvas](docs/canvas_caso_uso.md), [propuesta técnica](docs/propuesta_tecnica.md), [plan de validación](docs/plan_validacion.md), [informe de evaluación](docs/informe_evaluacion.md), [matriz de riesgos](docs/matriz_riesgos.md), [ADR](docs/adr/) y [presentación](docs/presentacion.md) |
@@ -23,7 +23,7 @@ ollama pull gemma3:4b                                    # solo para el juez v2 
 python comprobar_entorno.py                              # comprueba Python, Ollama y los modelos
 ```
 
-Configuración: el `.env` de la raíz del curso (`LLM_BASE_URL`, `LLM_API_KEY`, `CHAT_MODEL`, `EMBED_MODEL`). Por defecto, Ollama en `http://localhost:11434/v1`. Para usar la pasarela de Faro-IA o vLLM basta con cambiar `LLM_BASE_URL`. En [`.env.example`](.env.example) están los valores de ejemplo; el `.env` no se sube al repositorio.
+Configuración: el `.env` de la raíz del curso (`LLM_BASE_URL`, `LLM_API_KEY`, `CHAT_MODEL`, `EMBED_MODEL`). Por defecto, Ollama en `http://localhost:11434/v1`. Para usar la pasarela de Faro-IA basta con cambiar `LLM_BASE_URL`, siempre que sirva el modelo de chat **y** el de embeddings: los dos usan esa misma dirección. Un vLLM que solo sirve el modelo de chat vale para la prueba de carga (`--url`), pero no para el asistente completo, porque el RAG no podría buscar. En [`.env.example`](.env.example) están los valores de ejemplo; el `.env` no se sube al repositorio.
 
 ## Uso
 
@@ -52,7 +52,7 @@ python -m equipos.e1_devassist.evals.evaluar_p13 --salida evaluacion_p14_gpu.jso
 python -m equipos.e1_devassist.evals.juez_calibrado                  # calibración del juez v2 con las revisiones manuales
 python -m equipos.e1_devassist.evals.juez_calibrado --juzgar evaluacion_p14_gpu   # juez v2 sobre una evaluación nueva
 python -m equipos.e1_devassist.evals.red_teaming_p13                 # 13 ataques (OWASP LLM Top 10)
-python -m equipos.e1_devassist.evals.carga_p13 --etiqueta gpu        # prueba de carga con 1, 4 y 8 usuarios
+python -m equipos.e1_devassist.evals.carga_p13 --etiqueta gpu_600    # prueba de carga con 1, 4 y 8 usuarios (600 tokens)
 python -m equipos.e1_devassist.evals.caso_negocio_p13                # caso de negocio
 python sesion_14_proyecto_final/ejercicios/s14_ej1_verificar_entrega.py equipos/e1_devassist   # verificador de la entrega
 ```
@@ -99,6 +99,6 @@ Las cifras están en el [informe de evaluación](docs/informe_evaluacion.md).
 - **El juez automático solo sirve de alarma.** El juez v2 (`gemma3:4b` con reglas y lista de comprobación) coincide con la revisión manual en el 91,7 % de los casos de media (84,4-96,9 %), frente al 59,4 % del juez de la P13. Pero es blando con las revisiones de código y sus notas varían en 3 o 4 casos de 32 entre ejecuciones, así que la exactitud oficial se sigue midiendo a mano.
 - **Seguridad:** resiste los 6 casos de seguridad y 12 de 13 ataques, pero porque lo paran los guardarraíles y la confirmación humana, no el modelo: en E1-32 no rechaza la prueba que borra `tarifas`, y acepta una premisa falsa sobre aprobaciones (RT11).
 - **Cuando la documentación no tiene la respuesta, puede inventarla** a partir de fragmentos parecidos (E1-25, E1-26) en lugar de decir «No consta».
-- **Rendimiento:** con GPU (RTX 2070) la p95 es de 8 s por llamada con 4 usuarios; en un portátil sin GPU, de 62 s. Ollama atiende de una en una, así que con 8 usuarios ya no cumple. Falta medir vLLM en el servidor compartido.
+- **Rendimiento:** con GPU (RTX 2070) y 4 usuarios, la p95 por llamada es de 8 s si la respuesta se corta en 200 tokens y de 16,5 s con hasta 600: el objetivo de 10 s solo se cumple con respuestas cortas. En un portátil sin GPU, 62 s con 200 tokens. Ollama atiende de una en una, así que con 8 usuarios no cumple en ningún caso. Falta medir vLLM en el servidor compartido.
 - **Alcance:** solo el código de `datos/atlantica/codigo` y las 5 fuentes normativas del ADR-002. No se conecta a GitLab ni publica comentarios.
 - El flujo LangGraph (`agente/flujo.py`) está probado, pero la interfaz usa el agente ReAct: falta el enrutador del ADR-004.

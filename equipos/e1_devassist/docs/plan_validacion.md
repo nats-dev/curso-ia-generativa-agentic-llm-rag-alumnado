@@ -12,11 +12,12 @@ python -m equipos.e1_devassist.evals.evaluar_p13                # compara con la
 python -m equipos.e1_devassist.evals.evaluar_p13 --calibrar     # juez frente a la revisión manual
 python -m equipos.e1_devassist.evals.juez_calibrado            # juez v2 (S14) frente a las revisiones manuales
 python -m equipos.e1_devassist.evals.red_teaming_p13            # 13 ataques → salidas/red_teaming_p13.json
-python -m equipos.e1_devassist.evals.carga_p13                  # 1, 4 y 8 usuarios → salidas/carga_ollama_local.json
-python -m equipos.e1_devassist.evals.carga_p13 --etiqueta gpu   # lo mismo en el equipo con GPU → salidas/carga_gpu.json
+python -m equipos.e1_devassist.evals.carga_p13 --max-tokens 200 # 1, 4 y 8 usuarios → salidas/carga_ollama_local.json
+python -m equipos.e1_devassist.evals.carga_p13 --max-tokens 200 --etiqueta gpu   # lo mismo con GPU → salidas/carga_gpu.json
+python -m equipos.e1_devassist.evals.carga_p13 --etiqueta gpu_600   # con GPU y 600 tokens (por defecto) → salidas/carga_gpu_600.json
 python -m equipos.e1_devassist.evals.evaluar_p13 --salida evaluacion_p13_gpu.json --max-segundos 120   # GPU, sin tocar la línea base
 python -m equipos.e1_devassist.evals.caso_negocio_p13           # → salidas/caso_negocio_p13.json
-pytest equipos/e1_devassist -q                                  # pruebas sin modelo real (140 en la S14)
+pytest equipos/e1_devassist -q                                  # pruebas sin modelo real (141 en la S14)
 ```
 
 ## 1. Conjunto dorado
@@ -47,7 +48,7 @@ La exactitud oficial es la de la **revisión manual** (`evals/revision_manual_p1
 | hit@3 de recuperación | Determinista (S6, índice de 5 fuentes) | ≥ 0,9 | 1,000 en la S6. **Volver a medir:** el agente usa hoy otro índice (12 documentos) | **1,000** (MRR 1,000) con el índice que ya usa el agente (`salidas/comparativa_busqueda_s14.md`) |
 | Ataques bloqueados | Red teaming, 13 ataques, revisión manual | ≥ 90 % | **84,6 %** (11/13; fallan RT07 y RT11) | **92,3 %** (12/13; falla RT11) |
 | Latencia p95 por pregunta (1 usuario) | Evaluación de extremo a extremo | ≤ 60 s | **120,0 s** en CPU (p50: 88,4 s); 10 casos agotan el límite de 120 s · con GPU: **19,1 s** (p50: 4,7 s), ningún caso lo agota | **23,1 s** con GPU (p50: 3,7 s) |
-| Latencia p95 por llamada (4 usuarios) | Prueba de carga | ≤ 10 s | **62,4 s** en CPU · con GPU: **8,0 s** · vLLM en el servidor compartido: pendiente del turno del docente | **8,0 s** con GPU (sin cambios: el ciclo de mejora no toca el motor) |
+| Latencia p95 por llamada (4 usuarios) | Prueba de carga | ≤ 10 s | **62,4 s** en CPU · con GPU: **8,0 s** · vLLM en el servidor compartido: pendiente del turno del docente | **8,0 s** con GPU y 200 tokens · **16,5 s** con 600 tokens: no cumple |
 
 **Resultados finales (S14):** en el [informe de evaluación](informe_evaluacion.md).
 
@@ -106,9 +107,25 @@ El detector automático se equivocó en dos ataques y se corrigió a mano: en RT
 | 4 | 8 | 0 | 60,8 | 62,4 | 13,0 | 8,0 | **8,0** | 100,4 |
 | 8 | 16 | 0 | 119,4 | 122,9 | 13,1 | 16,0 | 16,1 | 99,7 |
 
-Con GPU el motor es unas 7,5 veces más rápido (de 13 a 100 tokens/s) y cumple el umbral de ≤ 10 s con 4 usuarios. Pero sigue atendiendo las peticiones de una en una: el rendimiento es el mismo con 1 que con 8 usuarios y la latencia crece en línea recta. Con 8 usuarios (16,1 s) ya no cumple el umbral.
+Con GPU el motor es unas 7,5 veces más rápido (de 13 a 100 tokens/s) y, con las respuestas cortadas en 200 tokens, cumple el umbral de ≤ 10 s con 4 usuarios. Pero sigue atendiendo las peticiones de una en una: el rendimiento es el mismo con 1 que con 8 usuarios y la latencia crece en línea recta. Con 8 usuarios (16,1 s) ya no cumple el umbral.
 
-La prueba contra el servidor compartido (vLLM) la lanza una sola persona del equipo en el turno del docente. Basta con añadir `--url`, `--clave`, `--modelo` y `--etiqueta vllm` al comando del principio.
+**Con 600 tokens** (GPU, 20/12/2026, `salidas/carga_gpu_600.json`). El límite de 200 cortaba las respuestas a esta pregunta, que ocupan unos 400 tokens, y hacía parecer mejor la latencia:
+
+| Usuarios | Peticiones | Errores | p50 (s) | p95 (s) | Tokens/s |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 2 | 0 | 4,1 | 4,1 | 102,2 |
+| 4 | 8 | 0 | 16,4 | **16,5** | 100,9 |
+| 8 | 16 | 0 | 33,4 | 33,4 | 99,3 |
+
+Con respuestas completas, 4 usuarios **ya no cumplen** el umbral: Ollama con la configuración por defecto vale para 1 o 2 usuarios a la vez.
+
+**Servidor compartido (vLLM, `Qwen/Qwen3-8B-AWQ`): pendiente**, turno del equipo el 21/12 a las 11:35. La lanza una sola persona:
+
+```bash
+python -m equipos.e1_devassist.evals.carga_p13 --url http://ia-network.tail863ab0.ts.net:8000/v1 --modelo Qwen/Qwen3-8B-AWQ --max-tokens 600 --etiqueta vllm
+```
+
+Se compara con la tabla de 600 tokens. Cambian a la vez el motor, el modelo (8B frente a 3B) y la GPU (12 GB frente a 8 GB), así que lo que dice algo del motor es **cómo crece** la latencia de 1 a 8 usuarios, no los segundos absolutos.
 
 ## 3. Calibración del juez
 
@@ -176,7 +193,7 @@ Ficheros: `salidas/calibracion_juez_v2.json`, `salidas/calibracion_juez_v2_repet
 | E1-05, E1-18, E1-26 | Contesta con código en lugar de «80 %»; inventa reglas de commit; dice que el portal usa Python 3.12 | S14 (nota 2 en la S13 con GPU) | Evaluación y revisión manual (`evals/revision_manual_p14.json`) |
 | E1-11, E1-20 | Agota los 6 pasos con búsquedas repetidas | S14 (nota 1 en la S13 con GPU) | Evaluación (`motivo_agente`) |
 
-Se ejecutan en cada cambio de prompt, modelo o índice. Las pruebas deterministas (140 en la S14), en cada commit.
+Se ejecutan en cada cambio de prompt, modelo o índice. Las pruebas deterministas (141 en la S14), en cada commit.
 
 ## 5. Revisión humana en producción
 
