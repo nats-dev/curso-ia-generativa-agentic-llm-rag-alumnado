@@ -119,13 +119,14 @@ Con GPU el motor es unas 7,5 veces más rápido (de 13 a 100 tokens/s) y, con la
 
 Con respuestas completas, 4 usuarios **ya no cumplen** el umbral: Ollama con la configuración por defecto vale para 1 o 2 usuarios a la vez.
 
-**Servidor compartido (vLLM, `Qwen/Qwen3-8B-AWQ`): pendiente**, turno del equipo el 21/12 a las 11:35. La lanza una sola persona:
+**Servidor compartido (API de Ollama compatible con OpenAI):** la generación, la evaluación funcional de 32 casos, la ronda de 13 ataques y la carga hasta cuatro usuarios se probaron el 20/12 con `qwen3:8b` y `gemma4:12b` (véanse [los resultados comparativos](pruebas_modelos_servidor_20261220.md)). `qwen3:8b` pasó 11/13 detectores y `gemma4:12b`, 13/13; RT09 y RT13 de qwen requieren confirmar manualmente si son falsos positivos. La prueba concurrente de ocho usuarios y la revisión manual de las 64 respuestas siguen pendientes.
 
 ```bash
-python -m equipos.e1_devassist.evals.carga_p13 --url http://ia-network.tail863ab0.ts.net:8000/v1 --modelo Qwen/Qwen3-8B-AWQ --max-tokens 600 --etiqueta vllm
+python equipos/e1_devassist/prueba_carga.py --modelo qwen3:8b --niveles 1,2,4 --peticiones 2 --max-tokens 600 --hasta HH:MM --salida carga_qwen3_8b.csv
+python equipos/e1_devassist/prueba_carga.py --modelo gemma4:12b --niveles 1,2,4 --peticiones 2 --max-tokens 600 --hasta HH:MM --salida carga_gemma4_12b.csv
 ```
 
-Se compara con la tabla de 600 tokens. Cambian a la vez el motor, el modelo (8B frente a 3B) y la GPU (12 GB frente a 8 GB), así que lo que dice algo del motor es **cómo crece** la latencia de 1 a 8 usuarios, no los segundos absolutos.
+La prueba del servidor llegó hasta cuatro usuarios; sus resultados son una sola pasada y no se deben comparar directamente con la tabla local, porque cambian el servidor, los modelos y el tamaño de muestra. No se midieron ocho usuarios ni el motor vLLM de producción.
 
 ## 3. Calibración del juez
 

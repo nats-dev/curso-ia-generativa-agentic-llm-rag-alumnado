@@ -1,0 +1,4 @@
+﻿fecha,modelo,concurrencia,peticiones,errores,lat_media_s,lat_p95_s,lat_max_s,tok_s_por_peticion,tok_s_total,duracion_s
+2026-12-20 19:24:24,gemma4:12b,1,2,0,6.07,8.01,8.23,77.1,75.6,12.1
+2026-12-20 19:24:50,gemma4:12b,2,4,0,8.99,11.3,11.45,58.3,103.9,20.1
+2026-12-20 19:25:23,gemma4:12b,4,8,0,10.81,18.09,18.13,49.3,139.0,28.0

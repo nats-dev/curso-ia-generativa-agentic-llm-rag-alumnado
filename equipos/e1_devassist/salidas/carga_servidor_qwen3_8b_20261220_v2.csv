@@ -1,0 +1,4 @@
+﻿fecha,modelo,concurrencia,peticiones,errores,lat_media_s,lat_p95_s,lat_max_s,tok_s_por_peticion,tok_s_total,duracion_s
+2026-12-20 19:23:12,qwen3:8b,1,2,0,10.33,12.97,13.26,39.8,33.4,20.7
+2026-12-20 19:23:34,qwen3:8b,2,4,0,6.94,10.41,10.5,57.8,93.6,17.3
+2026-12-20 19:23:58,qwen3:8b,4,8,0,6.97,11.75,11.9,50.6,148.4,19.1
