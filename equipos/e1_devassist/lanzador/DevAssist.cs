@@ -184,7 +184,8 @@ static class DevAssist
         psi.Arguments = "-m streamlit run equipos\\e1_devassist\\app.py" +
                         " --server.headless true --server.port " + puerto +
                         " --browser.gatherUsageStats false --server.fileWatcherType none" +
-                        " --theme.base light --client.toolbarMode minimal";
+                        " --theme.base light --theme.primaryColor \"#1F7BBF\"" +
+                        " --client.toolbarMode minimal";
         psi.WorkingDirectory = raiz;
         psi.UseShellExecute = false;
         psi.CreateNoWindow = true;
