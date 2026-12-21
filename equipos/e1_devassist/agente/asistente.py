@@ -240,9 +240,13 @@ class AgenteDevAssist(AgenteReAct):
 
     # -- Decisión humana tomada fuera del bucle (interfaz Streamlit, práctica 11) ---------------------
 
-    def ejecutar_pruebas_aprobadas(self, codigo_pruebas: str) -> dict[str, Any]:
-        """Ejecuta las pruebas que la persona ha aprobado y deja constancia en la traza y en la memoria."""
-        self.traza.registrar("confirmacion_humana", herramienta="ejecutar_pruebas", decision="aprobada")
+    def ejecutar_pruebas_aprobadas(self, codigo_pruebas: str, revisor: str | None = None) -> dict[str, Any]:
+        """Ejecuta las pruebas que la persona ha aprobado y deja constancia en la traza y en la memoria.
+
+        ``revisor`` es el nombre que la persona escribe en la interfaz: queda en la traza quién aprobó.
+        """
+        self.traza.registrar("confirmacion_humana", herramienta="ejecutar_pruebas", decision="aprobada",
+                             revisor=revisor or "sin_nombre")
         inicio = time.perf_counter()
         resultado = herr_devassist.ejecutar_pruebas(codigo_pruebas)
         self.estado.pruebas_propuestas = codigo_pruebas
@@ -263,9 +267,10 @@ class AgenteDevAssist(AgenteReAct):
         )
         return resultado
 
-    def registrar_rechazo(self, herramienta: str) -> None:
-        """Deja constancia de que la persona ha rechazado una acción pendiente."""
-        self.traza.registrar("confirmacion_humana", herramienta=herramienta, decision="rechazada")
+    def registrar_rechazo(self, herramienta: str, revisor: str | None = None) -> None:
+        """Deja constancia de que la persona ha rechazado una acción pendiente (y de quién la rechazó)."""
+        self.traza.registrar("confirmacion_humana", herramienta=herramienta, decision="rechazada",
+                             revisor=revisor or "sin_nombre")
         self.memoria.agregar("assistant", f"La persona rechazó la ejecución de {herramienta}: no se ha ejecutado.")
 
     def _construir_registro(self) -> Registro:

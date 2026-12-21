@@ -19,6 +19,7 @@ for ruta in (str(RAIZ), str(DIR_EQUIPO)):
         sys.path.insert(0, ruta)
 
 from agente.asistente import AgenteDevAssist  # noqa: E402
+from comun import llm  # noqa: E402
 from agente.contratos import ArgsEjecutarPruebas  # noqa: E402
 from agente.guardarrailes import extraer_bloques_python  # noqa: E402
 from pydantic import ValidationError  # noqa: E402
@@ -42,6 +43,18 @@ EJEMPLOS_DEMO = [
 PATRON_LINEA_FUENTE = re.compile(
     r"(?i)^\s*(?:[-*]\s*)?(?:>\s*)?(?:\*\*)?fuentes?(?:\*\*)?\s*:.*$"
 )
+
+
+def _modelo_en_uso() -> tuple[str, str]:
+    """(modelo de chat, dónde se ejecuta) según la configuración activa (.env o variables de entorno)."""
+    local = any(host in llm.URL_BASE for host in ("localhost", "127.0.0.1"))
+    donde = "Ollama local (plan B)" if local else "servidor del curso"
+    return llm.MODELO_CHAT, donde
+
+
+def _revisor() -> str:
+    """Nombre de la persona revisora escrito en la barra lateral (vacío si no lo ha puesto)."""
+    return st.session_state.get("revisor", "").strip()
 
 
 @st.cache_data
@@ -174,25 +187,29 @@ def _mostrar_confirmacion() -> None:
         f"`codigo_referencia/` · **Límite:** 60 s · **Líneas de código:** {len(codigo.splitlines())}"
     )
     st.code(codigo, language="python")
+    revisor = _revisor()
+    if not revisor:
+        st.info("Escribe tu nombre en «Persona revisora» (barra lateral) para aprobar o rechazar: "
+                "queda registrado quién decide.")
     aprobar, rechazar = st.columns(2)
-    if aprobar.button("Aprobar ejecución", key="aprobar_pruebas"):
+    if aprobar.button("Aprobar ejecución", key="aprobar_pruebas", disabled=not revisor):
         with st.spinner("Ejecutando pytest en una copia temporal..."):
-            resultado = agente.ejecutar_pruebas_aprobadas(codigo)
+            resultado = agente.ejecutar_pruebas_aprobadas(codigo, revisor=revisor)
         st.session_state["accion_pendiente"] = None
         st.session_state["mensajes"].append({
             "rol": "assistant",
-            "texto": "Has aprobado la ejecución. Este es el resultado real de pytest.",
+            "texto": f"Ejecución aprobada por **{revisor}**. Este es el resultado real de pytest.",
             "fuentes": [],
             "herramientas": [],
             "ejecucion": resultado,
         })
         st.rerun()
-    if rechazar.button("Rechazar ejecución", key="rechazar_pruebas"):
-        agente.registrar_rechazo(pendiente["herramienta"])
+    if rechazar.button("Rechazar ejecución", key="rechazar_pruebas", disabled=not revisor):
+        agente.registrar_rechazo(pendiente["herramienta"], revisor=revisor)
         st.session_state["accion_pendiente"] = None
         st.session_state["mensajes"].append({
             "rol": "assistant",
-            "texto": "Has rechazado la ejecución. Las pruebas no se han ejecutado.",
+            "texto": f"Ejecución rechazada por **{revisor}**. Las pruebas no se han ejecutado.",
             "fuentes": [],
             "herramientas": [],
         })
@@ -207,6 +224,10 @@ if "agente" not in st.session_state:
     _iniciar_conversacion()
 
 with st.sidebar:
+    modelo, donde = _modelo_en_uso()
+    st.markdown(f"**Modelo:** `{modelo}`  \n{donde}")
+    st.text_input("Persona revisora", key="revisor", placeholder="Tu nombre",
+                  help="Obligatorio para aprobar o rechazar la ejecución de pruebas; queda en la traza.")
     st.subheader("Sesión")
     if st.button("Nueva conversación"):
         _iniciar_conversacion()
