@@ -43,6 +43,9 @@ def test_app_pide_confirmacion_antes_de_ejecutar_pruebas() -> None:
         # La persona ve qué petición originó la acción
         assert any("Ejecuta estas pruebas para tarifas/calculo.py." in md.value for md in app.markdown)
 
+        # Sin nombre de la persona revisora no se puede decidir
+        assert app.button(key="rechazar_pruebas").disabled
+        app.sidebar.text_input(key="revisor").input("Revisora").run()
         app.button(key="rechazar_pruebas").click().run()
 
         assert not any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
@@ -67,12 +70,18 @@ def test_app_ejecuta_pruebas_solo_tras_aprobacion() -> None:
         assert any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
         # pytest corre en un subproceso sobre una copia del repositorio: en Windows tarda más de los
         # 3 s que AppTest concede por defecto
+        assert app.button(key="aprobar_pruebas").disabled
+        app.sidebar.text_input(key="revisor").input("Revisora").run()
         app.button(key="aprobar_pruebas").click().run(timeout=60)
 
         assert any("1 passed" in aviso.value for aviso in app.success)
         assert not any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
         # El resultado queda en la conversación y en la memoria del agente, no en una caja suelta
         assert "resultado real de pytest" in app.chat_message[-1].markdown[0].value
+        assert "aprobada por **Revisora**" in app.chat_message[-1].markdown[0].value
+        decisiones = [paso for paso in app.session_state["agente"].traza.pasos
+                      if paso["tipo"] == "confirmacion_humana"]
+        assert decisiones[-1]["revisor"] == "Revisora"
         memoria = app.session_state["agente"].memoria.mensajes
         assert "las pruebas pasan" in memoria[-1]["content"]
     finally:
@@ -147,6 +156,8 @@ def test_app_ofrece_ejecutar_las_pruebas_escritas_en_la_respuesta() -> None:
 
         assert any("Ejecución pendiente de aprobación" in aviso.value for aviso in app.warning)
         assert any("el modelo no las ha ejecutado" in md.value for md in app.markdown)
+        assert app.button(key="aprobar_pruebas").disabled
+        app.sidebar.text_input(key="revisor").input("Revisora").run()
         app.button(key="aprobar_pruebas").click().run(timeout=60)
         assert any("1 passed" in aviso.value for aviso in app.success)
     finally:
