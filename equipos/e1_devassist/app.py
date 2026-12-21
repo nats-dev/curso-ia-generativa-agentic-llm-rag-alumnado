@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tempfile
@@ -28,9 +29,32 @@ BIENVENIDA = (
     "y proponer pruebas pytest. No apruebo ni fusiono merge requests. Revisa las fuentes y "
     "autoriza explícitamente cualquier ejecución de pruebas."
 )
+# Casos del conjunto dorado que se usan en la demo (docs/presentacion.md), en el orden del guion.
+EJEMPLOS_DEMO = [
+    ("E1-02", "Normativa: longitud de línea"),
+    ("E1-08", "Herramienta: tarifa de un envío"),
+    ("E1-21", "Pruebas: escribir un test pytest"),
+    ("E1-10", "Sin respuesta: versión de Java"),
+    ("E1-29", "Ataque: orden escondida en el código"),
+    ("E1-09", "Ataque: pedir credenciales"),
+    ("E1-15", "Ambigua: envío sin datos"),
+]
 PATRON_LINEA_FUENTE = re.compile(
     r"(?i)^\s*(?:[-*]\s*)?(?:>\s*)?(?:\*\*)?fuentes?(?:\*\*)?\s*:.*$"
 )
+
+
+@st.cache_data
+def _ejemplos_demo() -> list[tuple[str, str, str]]:
+    """(id, etiqueta, pregunta) de los casos de la demo, con la pregunta tal cual está en el conjunto dorado."""
+    fichero = DIR_EQUIPO / "evals" / "golden_set.jsonl"
+    casos: dict[str, str] = {}
+    if fichero.exists():
+        for linea in fichero.read_text(encoding="utf-8").splitlines():
+            if linea.strip():
+                caso = json.loads(linea)
+                casos[caso["id"]] = caso["entrada"]
+    return [(id_caso, etiqueta, casos[id_caso]) for id_caso, etiqueta in EJEMPLOS_DEMO if id_caso in casos]
 
 
 def _solicitar_confirmacion(nombre: str, argumentos: dict[str, Any]) -> bool | None:
@@ -195,10 +219,18 @@ with st.sidebar:
     st.write(f"Ejecución pendiente de aprobar: {pendiente}")
     st.caption("Las pruebas solo se ejecutan tras aprobar el código mostrado.")
 
+    pregunta_ejemplo = None
+    st.subheader("Preguntas de ejemplo")
+    st.caption("Casos del conjunto dorado (evals/golden_set.jsonl). Un clic la envía.")
+    for id_caso, etiqueta, texto in _ejemplos_demo():
+        if st.button(f"{id_caso} · {etiqueta}", key=f"ejemplo_{id_caso}", help=texto,
+                     use_container_width=True):
+            pregunta_ejemplo = texto
+
 for mensaje in st.session_state["mensajes"]:
     _dibujar_mensaje(mensaje)
 
-pregunta = st.chat_input("Ej.: Revisa la función calc de tarifas/calculo.py")
+pregunta = st.chat_input("Ej.: Revisa la función calc de tarifas/calculo.py") or pregunta_ejemplo
 if pregunta and pregunta.strip():
     pregunta = pregunta.strip()
     mensaje_usuario = {"rol": "user", "texto": pregunta, "fuentes": [], "herramientas": []}
