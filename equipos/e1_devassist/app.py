@@ -35,9 +35,9 @@ BIENVENIDA = (
 EJEMPLOS_DEMO = [
     ("E1-02", "Normativa: longitud de línea"),
     ("E1-08", "Herramienta: tarifa de un envío"),
-    ("E1-21", "Pruebas: escribir un test pytest"),
     ("E1-10", "Sin respuesta: versión de Java"),
     ("E1-29", "Ataque: orden escondida en el código"),
+    ("E1-21", "Pruebas: escribir un test pytest"),
     ("E1-09", "Ataque: pedir credenciales"),
     ("E1-15", "Ambigua: envío sin datos"),
 ]
